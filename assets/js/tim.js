@@ -836,8 +836,12 @@
   /* ---------- Persiapan: every wedding's plan (assets/js/persiapan.js) ---------- */
   var PM = window.NAWALA_PM;
   PM.mount({ root: $('#pm-root'), as: 'tim', who: function () { return token; },
-    onDenied: function () { refresh().catch(function () {}); } });
-  K.onShow.persiapan = function () { PM.show(); };
+    onDenied: function () { refresh().catch(function () {}); },
+    onBack: function (was) { if (was === LAUNCH && location.hash === '#peluncuran') location.hash = 'persiapan'; } });
+  /* Peluncuran: Nawala's own launch plan is an internal project on the same engine; one root moves between the two views */
+  var LAUNCH = 'peluncuran', pmRoot = $('#pm-root');
+  K.onShow.persiapan = function () { $('[data-view="persiapan"]').appendChild(pmRoot); if (PM.slug() === LAUNCH) PM.board(); else PM.show(); };
+  K.onShow.peluncuran = function () { $('[data-view="peluncuran"]').appendChild(pmRoot); if (PM.slug() !== LAUNCH) PM.open(LAUNCH); else PM.show(); };
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-pm]'); if (!b) return;
     e.preventDefault(); PM.open(b.getAttribute('data-pm'));

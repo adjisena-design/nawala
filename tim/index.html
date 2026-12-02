@@ -8,7 +8,7 @@
 <title>Nawala, konsol tim</title>
 <link rel="icon" href="../assets/img/icon-64.png">
 <link rel="stylesheet" href="../assets/css/console.css?v=20261123p">
-<link rel="stylesheet" href="../assets/css/persiapan.css?v=20261123p1">
+<link rel="stylesheet" href="../assets/css/persiapan.css?v=20261202a">
 <link rel="stylesheet" href="../assets/css/kit.css?v=20261123n1">
 </head>
 <body class="k k--tim is-locked">
@@ -60,6 +60,7 @@
   <a href="#permintaan" data-ic="inbox"><span data-en="Requests">Permintaan</span><i id="badge-new" hidden></i></a>
   <a href="#undangan" data-ic="letter"><span data-en="Orders">Pesanan</span></a>
   <a href="#persiapan" data-ic="tasks"><span data-en="Plans">Persiapan</span><i id="badge-pm" hidden></i></a>
+  <a href="#peluncuran" data-ic="flag" data-need="super"><span data-en="Launch">Peluncuran</span></a>
   <a href="#tema" data-ic="themes"><span data-en="Themes">Tema</span></a>
   <a href="#kode" data-ic="key" data-need="super"><span data-en="Codes">Kode</span></a>
   <a href="#aktivitas" data-ic="pulse" data-need="super"><span data-en="Activity">Aktivitas</span></a>
@@ -224,6 +225,8 @@
 
   <!-- Persiapan: every wedding's plan (assets/js/persiapan.js draws it; supabase/migrations/20261123_persiapan.sql) -->
   <section class="view" data-view="persiapan"><div id="pm-root"></div></section>
+  <!-- Peluncuran: Nawala's own launch plan, an internal project on the same engine (supabase/migrations/20261202_peluncuran.sql); owner and superadmins -->
+  <section class="view" data-view="peluncuran" data-need="super"></section>
 
   <p class="k__sample g"><span id="foot-who"></span> <button type="button" class="link" id="reload" data-en="Reload the data">Muat ulang data</button> <button type="button" class="link" id="logout" data-en="Log out">Keluar</button></p>
 </main>
@@ -232,9 +235,9 @@
 <script src="../assets/js/origin.js?v=3"></script>
 <script src="../assets/js/db.js"></script>
 <script src="../assets/js/themes.js?v=20261128b"></script>
-<script src="../assets/js/console.js?v=20261123a"></script>
+<script src="../assets/js/console.js?v=20261202a"></script>
 <script src="../assets/js/builder.js?v=20261122a"></script>
-<script src="../assets/js/persiapan.js?v=20261123a"></script>
-<script src="../assets/js/tim.js?v=20261123q"></script>
+<script src="../assets/js/persiapan.js?v=20261202a"></script>
+<script src="../assets/js/tim.js?v=20261202a"></script>
 </body>
 </html>

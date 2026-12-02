@@ -17,6 +17,9 @@ window.NAWALA_PM = (function () {
   /* ---------------------------------------------------------------- small helpers */
   function team() { return H && H.as === 'tim'; }
   function canEdit() { return !S || S.edit !== false; }
+  /* an internal project (Nawala's own launch plan): team only, no couple, a target day instead of a wedding day */
+  function internal() { return !!(S && S.internal); }
+  function sName() { return S ? ((K.lang() === 'en' && S.couple_en) || S.couple) : ''; }
   function uid() {
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
     return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
@@ -41,6 +44,7 @@ window.NAWALA_PM = (function () {
   function memberName(id) { if (!id) return ''; if (id === 'pasangan') return t('Pasangan', 'Couple'); if (id === 'tim') return t('Tim Nawala', 'Nawala team'); var m = (S && S.members || B && B.members || []).filter(function (x) { return x.id === id; })[0]; return m ? m.name : ''; }
   function whoOpts() {
     var o = [['', t('Belum ditentukan', 'Not assigned')], ['pasangan', t('Pasangan', 'Couple')], ['tim', t('Tim Nawala', 'Nawala team')]];
+    if (internal()) o.splice(1, 1);
     (S && S.members || []).forEach(function (m) { o.push([m.id, m.name]); });
     return o;
   }
@@ -114,6 +118,8 @@ window.NAWALA_PM = (function () {
   function wire(it) { return { id: it.id, kind: it.kind, parent: it.parent || null, sort: it.sort || 0, team_only: !!it.team_only, data: it.data }; }
   function put(it) {
     if (!canEdit()) return;
+    /* the day a task was finished, however it was marked (kanban, the form): the weekly report reads it */
+    if (it.kind === 'tugas' && it.data) { if (it.data.status === 'selesai') { if (!it.data.done) it.data.done = todayStr(); } else delete it.data.done; }
     it.at = new Date().toISOString(); items[it.id] = it; queue[it.id] = wire(it); later();
   }
   function make(kind, data, parent, extra) {
@@ -222,6 +228,12 @@ window.NAWALA_PM = (function () {
       '<div class="stats pm-stats">' + stat(ws.length, t('Pernikahan', 'Weddings'), t('pesanan aktif', 'active orders')) + stat(late.length, t('Lewat tenggat', 'Overdue'), t('tugas dan pembayaran', 'tasks and payments')) +
         stat(week.length, t('7 hari ke depan', 'Next 7 days'), t('jatuh tempo', 'falling due')) + stat(waiting.length, t('Obrolan', 'Chats'), t('menunggu balasan', 'waiting for a reply')) + '</div></div>';
 
+    /* Nawala's own projects (owner and superadmins) */
+    (d.projects || []).forEach(function (j) {
+      var pj = j.tasks ? j.done / j.tasks : 0;
+      h += '<button type="button" class="card g pm-card pm-proj" data-open="' + esc(j.slug) + '"><span class="pm-proj__t"><b>' + esc((K.lang() === 'en' && j.name_en) || j.name) + '</b><small>' + (j.date ? fdate(j.date) + ' · ' + hmin(j.date) + ' · ' : '') + t('proyek internal', 'internal project') + '</small></span>' +
+        '<span class="meter"><i style="--v:' + pj.toFixed(3) + '"></i></span><span class="pm-wc__f"><span>' + j.done + '/' + j.tasks + ' ' + t('tugas', 'tasks') + '</span>' + (j.late ? '<span class="pill pill--pink">' + j.late + ' ' + t('lewat tenggat', 'overdue') + '</span>' : '') + (j.waiting ? '<span class="pill pill--baru">' + j.waiting + ' ' + t('keputusan menunggu', 'decisions waiting') + '</span>' : '') + '</span></button>';
+    });
     /* all weddings on one timeline */
     h += '<section class="card g pm-card"><div class="card__h"><div><h2>' + t('Semua pernikahan', 'All weddings') + '</h2><p>' + t('Dari tugas pertama sampai hari H. Ketuk untuk membuka.', 'From the first task to the wedding day. Tap to open.') + '</p></div></div>';
     if (!ws.length) h += '<div class="empty"><b>' + t('Belum ada pesanan.', 'No orders yet.') + '</b>' + t('Persiapan muncul di sini setelah pesanan dibuat di Pesanan.', 'Plans appear here once an order is made under Orders.') + '</div>';
@@ -294,14 +306,14 @@ window.NAWALA_PM = (function () {
     var rem = reminders(), un = (S.unread.bersama || 0) + (S.unread.tim || 0);
     var h = '<div class="pm-one"><div class="panel g pm-head">' +
       '<div class="pm-head__top">' + (team() ? '<button type="button" class="btn btn--line btn--sm pm-back" data-back>' + svg(IC.back) + t('Semua', 'All') + '</button>' : '') +
-        '<div class="pm-head__t"><h1>' + esc(S.couple) + '</h1><p>' + (S.date ? fdate(S.date) + ' · <b>' + hmin(S.date) + '</b>' : t('Tanggal pernikahan belum diisi. Isi di halaman Undangan agar jadwal bisa dihitung.', 'No wedding date yet. Fill it in on the Invitation page so the schedule can be worked out.')) +
+        '<div class="pm-head__t"><h1>' + esc(sName()) + '</h1><p>' + (S.date ? (internal() ? t('Peluncuran ', 'Launch ') : '') + fdate(S.date) + ' · <b>' + hmin(S.date) + '</b>' : internal() ? t('Tanggal peluncuran belum diisi.', 'No launch date yet.') : t('Tanggal pernikahan belum diisi. Isi di halaman Undangan agar jadwal bisa dihitung.', 'No wedding date yet. Fill it in on the Invitation page so the schedule can be worked out.')) +
           ' · <span class="pm-save">' + t('Tersimpan', 'Saved') + '</span></p></div>' +
         '<button type="button" class="pm-bell" data-tab-go="ingat" aria-label="' + t('Pengingat', 'Reminders') + '">' + svg(IC.bell) + (rem.length ? '<i>' + rem.length + '</i>' : '') + '</button></div>' +
-      '<div class="pm-head__m"><span class="meter"><i style="--v:' + p.toFixed(3) + '"></i></span><b>' + Math.round(p * 100) + '%</b><span class="pill' + (S.full ? ' pill--tayang' : '') + '">' + (S.full ? t('Undangan + pernikahan penuh', 'Invitation + full wedding') : t('Undangan', 'Invitation')) + '</span>' +
-        (team() && S.money ? '<button type="button" class="switch pm-full" role="switch" aria-checked="' + !!S.full + '" data-full><span>' + t('Perencanaan pernikahan penuh', 'Full wedding planning') + '</span><i></i></button>' : '') + '</div>' +
+      '<div class="pm-head__m"><span class="meter"><i style="--v:' + p.toFixed(3) + '"></i></span><b>' + Math.round(p * 100) + '%</b><span class="pill' + (S.full ? ' pill--tayang' : '') + '">' + (internal() ? t('Proyek internal, hanya pemilik dan superadmin', 'Internal project, owner and superadmins only') : S.full ? t('Undangan + pernikahan penuh', 'Invitation + full wedding') : t('Undangan', 'Invitation')) + '</span>' +
+        (team() && S.money && !internal() ? '<button type="button" class="switch pm-full" role="switch" aria-checked="' + !!S.full + '" data-full><span>' + t('Perencanaan pernikahan penuh', 'Full wedding planning') + '</span><i></i></button>' : '') + '</div>' +
       '<div class="gbar pm-tabs" role="tablist">' + TABS.map(function (x) {
         var n = x[0] === 'obrolan' && un ? '<i class="pm-n">' + un + '</i>' : x[0] === 'setuju' ? waitN() : '';
-        return '<button type="button" role="tab" aria-selected="' + (tab === x[0]) + '" data-tab-go="' + x[0] + '">' + t(x[1], x[2]) + n + '</button>';
+        return '<button type="button" role="tab" aria-selected="' + (tab === x[0]) + '" data-tab-go="' + x[0] + '">' + (internal() && x[0] === 'setuju' ? t('Keputusan', 'Decisions') : t(x[1], x[2])) + n + '</button>';
       }).join('') + '</div></div><div class="pm-body" id="pm-body"></div></div>';
     root.innerHTML = h;
     var sel = root.querySelector('.pm-tabs [aria-selected="true"]'); if (sel) sel.scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -331,7 +343,7 @@ window.NAWALA_PM = (function () {
     var rabs = all('rab'), plan = rabs.reduce(function (a, r) { return a + num(r.data.plan); }, 0), act = rabs.reduce(function (a, r) { return a + actual(r); }, 0);
     var dueP = all('bayar').filter(function (p) { return !p.data.paid && p.data.due; }).sort(function (a, c) { return a.data.due < c.data.due ? -1 : 1; }).slice(0, 5);
     var branches = roots('tugas');
-    var h = '<div class="pm-grid2">';
+    var h = (internal() ? vCapacity() : '') + '<div class="pm-grid2">';
     h += card(t('Kemajuan per bagian', 'Progress by part'), t('Dari WBS: setiap bagian adalah rata-rata tugasnya', 'From the WBS: each part averages its tasks'),
       '<div class="pm-load">' + (branches.length ? branches.map(function (r) { var pp = prog(r.id); return '<button type="button" class="pm-load__r" data-tab-go="wbs"><span>' + esc(W.code[r.id] + ' ' + label(r)) + '</span><span class="meter"><i style="--v:' + pp.toFixed(3) + '"></i></span><b>' + Math.round(pp * 100) + '%</b></button>'; }).join('') : empty(t('Belum ada tugas.', 'No tasks yet.'))) + '</div>');
     h += card(t('Tugas berikutnya', 'Next tasks'), t('Yang belum selesai, paling dekat tenggatnya', 'Not done yet, nearest deadline first'),
@@ -343,13 +355,14 @@ window.NAWALA_PM = (function () {
     h += card(t('Perlu perhatian', 'Needs attention'), '',
       '<div class="rows">' +
         '<button type="button" class="row pm-row" data-tab-go="obrolan"><span class="row__t"><b>' + t('Obrolan', 'Chat') + '</b><small>' + ((S.unread.bersama || 0) + (S.unread.tim || 0)) + ' ' + t('pesan belum dibaca', 'unread messages') + '</small></span></button>' +
-        '<button type="button" class="row pm-row" data-tab-go="setuju"><span class="row__t"><b>' + t('Persetujuan', 'Approvals') + '</b><small>' + appr.length + ' ' + t('menunggu jawaban', 'waiting for an answer') + '</small></span></button>' +
+        '<button type="button" class="row pm-row" data-tab-go="setuju"><span class="row__t"><b>' + (internal() ? t('Keputusan', 'Decisions') : t('Persetujuan', 'Approvals')) + '</b><small>' + appr.length + ' ' + (internal() ? t('menunggu keputusan pemilik', 'waiting for the owner') : t('menunggu jawaban', 'waiting for an answer')) + '</small></span></button>' +
         '<button type="button" class="row pm-row" data-tab-go="ingat"><span class="row__t"><b>' + t('Pengingat', 'Reminders') + '</b><small>' + reminders().length + ' ' + t('dalam beberapa hari ke depan', 'in the next few days') + '</small></span></button>' +
       '</div>' +
-      '<div class="pm-acts">' + (S.date && canEdit() ? '<button type="button" class="btn btn--line btn--sm" data-reschedule>' + svg(IC.cal) + t('Hitung ulang tanggal dari hari H', 'Re-plan dates from the wedding day') + '</button>' : '') +
+      '<div class="pm-acts">' + (S.date && canEdit() ? '<button type="button" class="btn btn--line btn--sm" data-reschedule>' + svg(IC.cal) + (internal() ? t('Hitung ulang tanggal dari hari peluncuran', 'Re-plan dates from launch day') : t('Hitung ulang tanggal dari hari H', 'Re-plan dates from the wedding day')) + '</button>' : '') +
+        (internal() ? '<button type="button" class="btn btn--line btn--sm" data-weekly>' + svg(IC.copy) + t('Salin laporan mingguan', 'Copy the weekly report') + '</button>' : '') +
         '<button type="button" class="btn btn--line btn--sm" data-ics-all>' + svg(IC.cal) + t('Semua tenggat ke kalender', 'All deadlines to a calendar') + '</button></div>');
     h += '</div>';
-    if (team() && S.money) {
+    if (team() && S.money && !internal()) {
       h += card(t('Akses pasangan', 'Couple\'s access'), t('Halaman Persiapan pasangan terbuka sampai tanggal ini (bawaan: 30 hari setelah hari H).', 'The couple\'s Plan page stays open until this date (default: 30 days after the wedding).'),
         '<div class="pm-acts"><label class="field pm-f"><input type="date" data-until value="' + esc(S.until_set ? S.until || '' : '') + '"></label><span class="small muted">' + (S.until ? t('Sekarang: ', 'Now: ') + fdate(S.until) : t('Tanpa tanggal hari H, akses tetap terbuka.', 'Without a wedding date, access stays open.')) + '</span></div>', '', 'pm-narrow');
     }
@@ -396,6 +409,7 @@ window.NAWALA_PM = (function () {
   function vKanban(b) {
     var who = ui.kanWho, ls = leaves().filter(function (l) { return !who || (l.data.who || '') === who; }).sort(function (a, c) { return (a.data.due || '9999') < (c.data.due || '9999') ? -1 : (a.data.due || '9999') > (c.data.due || '9999') ? 1 : 0; });
     var chips = [['', t('Semua', 'All')], ['pasangan', t('Pasangan', 'Couple')], ['tim', t('Tim Nawala', 'Nawala team')]];
+    if (internal()) chips.splice(1, 1);
     if (team() && S.ref) chips.splice(1, 0, [S.ref, t('Saya', 'Me')]);
     var h = '<div class="pm-kan__tools"><div class="gbar">' + chips.map(function (c) { return '<button type="button" data-kanwho="' + c[0] + '" aria-pressed="' + (who === c[0]) + '">' + c[1] + '</button>'; }).join('') + '</div>' + addBtn('tugas', t('Tugas baru', 'New task')) + '</div><div class="pm-kan">';
     STATUS.forEach(function (s, si) {
@@ -446,7 +460,7 @@ window.NAWALA_PM = (function () {
       '<div class="pm-g__axis"><span class="pm-g__lab"></span><div class="pm-g__scale" style="width:' + W2 + 'px">' + axis + '</div></div>' +
       '<div class="pm-g__rows" style="--w:' + W2 + 'px">' +
         months(lo, hi).map(function (m) { return '<i class="pm-g__ml" style="left:' + (labW + x(m[0])) + 'px"></i>'; }).join('') +
-        '<i class="pm-g__today" style="left:' + (labW + x(today)) + 'px"></i>' + (S.date ? '<i class="pm-g__day" style="left:' + (labW + x(S.date)) + 'px"><span>' + t('Hari H', 'Wedding') + '</span></i>' : '');
+        '<i class="pm-g__today" style="left:' + (labW + x(today)) + 'px"></i>' + (S.date ? '<i class="pm-g__day" style="left:' + (labW + x(S.date)) + 'px"><span>' + (internal() ? t('Peluncuran', 'Launch') : t('Hari H', 'Wedding')) + '</span></i>' : '');
     rows.forEach(function (r) {
       var leaf = isLeaf(r), sp = span(r.id), d = r.data, s = leaf ? (d.start || d.due) : sp[0], e = leaf ? (d.due || d.start) : sp[1];
       h += '<div class="pm-g__r' + (leaf ? '' : ' is-sum') + '"><button type="button" class="pm-g__lab" data-edit="' + r.id + '" style="--dep:' + W.depth[r.id] + '"><small>' + esc(W.code[r.id]) + '</small>' + esc(label(r)) + '</button><div class="pm-g__lane">';
@@ -570,12 +584,14 @@ window.NAWALA_PM = (function () {
   function vSetuju(b) {
     var rs = all('setuju').sort(function (a, c) { var w = function (x) { return (x.data.status || 'menunggu') === 'menunggu' ? 0 : 1; }; return w(a) - w(c) || ((a.at || '') < (c.at || '') ? 1 : -1); });
     var h = rs.map(function (r) {
-      var d = r.data, st = d.status || 'menunggu', mine = (r.made || 'tim') === H.as;
+      var d = r.data, st = d.status || 'menunggu', mine = !internal() && (r.made || 'tim') === H.as;
       return '<article class="pm-ap g"><div class="pm-ap__h"><button type="button" class="pm-vc__t" data-edit="' + r.id + '"><small>' + (d.asked ? t('Diminta oleh ', 'Asked by ') + esc(d.asked) : '') + '</small><b>' + esc(d.title || '') + lockMark(r) + '</b></button><span class="pill' + (st === 'disetujui' ? ' pill--tayang' : st === 'revisi' ? ' pill--pink' : ' pill--baru') + '">' + pick(APPR, st) + '</span></div>' +
         (d.body ? '<p>' + esc(d.body) + '</p>' : '') + filesStrip(d.files) + (d.reply ? '<p class="pm-ap__re"><b>' + esc(d.by || '') + ':</b> ' + esc(d.reply) + '</p>' : '') +
-        (st === 'menunggu' && canEdit() && !mine ? '<div class="pm-ap__a"><label class="field pm-f"><input type="text" maxlength="400" data-ap-reply="' + r.id + '" placeholder="' + esc(t('Catatan (boleh kosong)', 'A note (optional)')) + '"></label><button type="button" class="btn btn--main btn--sm" data-ap="disetujui" data-id="' + r.id + '">' + t('Setujui', 'Approve') + '</button><button type="button" class="btn btn--line btn--sm" data-ap="revisi" data-id="' + r.id + '">' + t('Minta perubahan', 'Ask for changes') + '</button></div>' :
+        (st === 'menunggu' && canEdit() && !mine ? '<div class="pm-ap__a"><label class="field pm-f"><input type="text" maxlength="400" data-ap-reply="' + r.id + '" placeholder="' + esc(t('Catatan (boleh kosong)', 'A note (optional)')) + '"></label><button type="button" class="btn btn--main btn--sm" data-ap="disetujui" data-id="' + r.id + '">' + (internal() ? t('Sudah diputuskan', 'Decided') : t('Setujui', 'Approve')) + '</button>' + (internal() ? '' : '<button type="button" class="btn btn--line btn--sm" data-ap="revisi" data-id="' + r.id + '">' + t('Minta perubahan', 'Ask for changes') + '</button>') + '</div>' :
           st === 'menunggu' ? '<p class="small muted">' + t('Menunggu jawaban ', 'Waiting for ') + (H.as === 'tim' ? t('pasangan', 'the couple') : t('tim Nawala', 'the Nawala team')) + '</p>' : '') + '</article>';
     }).join('');
+    if (internal()) { b.innerHTML = card(t('Keputusan', 'Decisions'), t('Hal yang hanya bisa diputuskan pemilik. Tulis keputusannya di kolom catatan, lalu tandai sudah diputuskan. Tugas yang menunggu keputusan tidak bisa selesai sebelum ini.', 'Things only the owner can decide. Write the decision in the note, then mark it decided. Tasks that wait on a decision cannot finish before it.'),
+      h ? '<div class="pm-aps">' + h + '</div>' : empty(t('Tidak ada keputusan yang menunggu.', 'No decisions waiting.')), '<div class="panel__tools">' + addBtn('setuju', t('Keputusan baru', 'New decision')) + '</div>'); return; }
     b.innerHTML = card(t('Persetujuan', 'Approvals'), t('Satu pihak meminta, pihak lain menyetujui atau meminta perubahan. Contoh: desain undangan, konsep dekorasi, penawaran vendor.', 'One side asks, the other approves or asks for changes. For example: the invitation design, the decor concept, a vendor quote.'),
       h ? '<div class="pm-aps">' + h + '</div>' : empty(t('Belum ada yang perlu disetujui.', 'Nothing to approve yet.')), '<div class="panel__tools">' + addBtn('setuju', t('Minta persetujuan', 'Ask for approval')) + '</div>');
   }
@@ -684,7 +700,7 @@ window.NAWALA_PM = (function () {
     leaves().forEach(function (l) { if (l.data.status !== 'selesai') evs = evs.concat(evOf(l.id)); });
     all('rab').forEach(function (r) { evs = evs.concat(evOf(r.id)); });
     all('ingat').forEach(function (r) { if (!r.data.done && !(r.data.for === 'pasangan' && team()) && !(r.data.for === 'tim' && !team())) evs = evs.concat(evOf(r.id)); });
-    if (S.date) evs.push({ uid: 'hari-' + S.slug, date: S.date, title: t('Hari H ', 'Wedding day ') + S.couple, desc: 'Nawala' });
+    if (S.date) evs.push({ uid: 'hari-' + S.slug, date: S.date, title: (internal() ? '' : t('Hari H ', 'Wedding day ')) + sName(), desc: 'Nawala' });
     if (!evs.length) { K.toast(t('Belum ada tanggal untuk dimasukkan ke kalender.', 'No dates to put in a calendar yet.')); return; }
     save(new Blob([icsText(evs)], { type: 'text/calendar' }), 'persiapan-' + S.slug + '.ics');
   }
@@ -694,6 +710,7 @@ window.NAWALA_PM = (function () {
   function vChat(b) {
     var rooms = team() ? [['bersama', t('Tim dan pasangan', 'Team and couple')], ['tim', t('Khusus tim', 'Team only')]] : [];
     if (!team()) ui.room = 'bersama';
+    if (internal()) { ui.room = 'tim'; rooms = []; }
     var h = (rooms.length ? '<div class="pm-kan__tools"><div class="gbar">' + rooms.map(function (r) { var n = S.unread[r[0]] || 0; return '<button type="button" data-room="' + r[0] + '" aria-pressed="' + (ui.room === r[0]) + '">' + r[1] + (n ? '<i class="pm-n">' + n + '</i>' : '') + '</button>'; }).join('') + '</div><span class="small muted">' + (ui.room === 'tim' ? t('Pasangan tidak melihat ruang ini.', 'The couple does not see this room.') : t('Pasangan melihat ruang ini.', 'The couple sees this room.')) + '</span></div>' : '') +
       '<section class="g pm-chat"><div class="pm-chat__list" id="pm-chat-list"><div class="pm-wait">' + t('Memuat obrolan...', 'Loading the chat...') + '</div></div>' +
       (canEdit() ? '<form class="pm-chat__in" id="pm-chat-form"><label class="pm-chat__att" aria-label="' + t('Lampirkan', 'Attach') + '">' + svg(IC.clip) + '<input type="file" accept="image/*,application/pdf" data-chat-file></label><textarea id="pm-chat-text" rows="1" maxlength="4000" placeholder="' + esc(t('Tulis pesan...', 'Write a message...')) + '"></textarea><button type="submit" class="btn btn--main btn--sm" aria-label="' + t('Kirim', 'Send') + '">' + svg(IC.send) + '</button></form>' : '') + '</section>';
@@ -750,9 +767,10 @@ window.NAWALA_PM = (function () {
   var FORMS = {
     tugas: [['title', 'Nama pekerjaan', 'Work item', 'text', { req: 1 }], ['status', 'Status', 'Status', 'select', { opts: function () { return opts(STATUS); }, leaf: 1 }],
       ['who', 'Dikerjakan oleh', 'Done by', 'select', { opts: whoOpts }], ['start', 'Mulai', 'Start', 'date', { leaf: 1 }], ['due', 'Tenggat', 'Due', 'date', { leaf: 1 }],
+      ['jam', 'Perkiraan jam kerja', 'Estimated hours', 'number', { leaf: 1, proj: 1 }],
       ['parent', 'Di bawah bagian', 'Under part', 'parent'], ['notes', 'Catatan', 'Notes', 'area'], ['tim.note', 'Catatan internal', 'Internal note', 'area', { tim: 1 }]],
     rab: [['item', 'Nama pos', 'Line', 'text', { req: 1 }], ['cat', 'Kategori', 'Category', 'text', { list: function () { return VCAT; } }], ['plan', 'Rencana (Rp)', 'Planned (Rp)', 'money'],
-      ['actual', 'Realisasi (Rp), bila tanpa tahap bayar', 'Actual (Rp), when there are no payment stages', 'money'], ['payer', 'Dibayar oleh', 'Paid by', 'select', { opts: function () { return opts(PAYER); } }],
+      ['actual', 'Realisasi (Rp), bila tanpa tahap bayar', 'Actual (Rp), when there are no payment stages', 'money'], ['payer', 'Dibayar oleh', 'Paid by', 'select', { opts: function () { return opts(PAYER); }, nikah: 1 }],
       ['vendor', 'Vendor', 'Vendor', 'select', { opts: function () { return [['', '-']].concat(all('vendor').map(function (v) { return [v.id, v.data.name || '?']; })); } }],
       ['wbs', 'Bagian WBS', 'WBS part', 'select', { opts: function () { return [['', '-']].concat(W.order.filter(function (id) { return !isLeaf(items[id]) || !items[id].parent; }).map(function (id) { return [id, W.code[id] + ' ' + label(items[id])]; })); } }],
       ['notes', 'Catatan', 'Notes', 'area'], ['tim.cost', 'Biaya internal (Rp)', 'Internal cost (Rp)', 'money', { tim: 1 }], ['tim.note', 'Catatan internal', 'Internal note', 'area', { tim: 1 }]],
@@ -773,6 +791,7 @@ window.NAWALA_PM = (function () {
   function field(f, d) {
     var k = f[0], type = f[3], o = f[4] || {}, v = k === 'parent' ? (draft.parent || '') : get(d, k), lab = t(f[1], f[2]);
     if (o.tim && !team()) return '';
+    if (o.proj && !internal() || o.nikah && internal()) return '';
     if (o.leaf && draft.kind === 'tugas' && items[draft.id] && !isLeaf(items[draft.id])) return '';
     var idA = 'pmf-' + k.replace('.', '-'), timTag = o.tim ? ' <span class="pm-lock">' + svg(IC.lock) + t('hanya tim', 'team only') + '</span>' : '';
     if (type === 'select' || type === 'parent') {
@@ -829,7 +848,8 @@ window.NAWALA_PM = (function () {
     var d = draft.data, f = FORMS[draft.kind] || [];
     var h = '<div class="pm-fgrid">' + f.map(function (x) { return field(x, d); }).join('') + '</div>';
     if (draft.kind === 'rab') h += payRows();
-    if (team() && draft.kind !== 'berkas') h += '<button type="button" class="switch pm-sw" role="switch" aria-checked="' + !!draft.team_only + '" data-teamonly><span>' + svg(IC.lock) + t('Hanya untuk tim (pasangan tidak melihat)', 'Team only (the couple does not see it)') + '</span><i></i></button>';
+    if (internal()) h += '';
+    else if (team() && draft.kind !== 'berkas') h += '<button type="button" class="switch pm-sw" role="switch" aria-checked="' + !!draft.team_only + '" data-teamonly><span>' + svg(IC.lock) + t('Hanya untuk tim (pasangan tidak melihat)', 'Team only (the couple does not see it)') + '</span><i></i></button>';
     else if (team()) h += '<button type="button" class="switch pm-sw" role="switch" aria-checked="' + !!draft.team_only + '" data-teamonly><span>' + svg(IC.lock) + t('Hanya untuk tim', 'Team only') + '</span><i></i></button>';
     if (draft.by && !isNew) h += '<p class="small muted">' + t('Terakhir diubah oleh ', 'Last changed by ') + esc(draft.by) + (draft.at ? ', ' + K.ago(draft.at) : '') + '</p>';
     var bodyEl = pop.querySelector('#pm-pop-body'); bodyEl.innerHTML = h;
@@ -877,7 +897,8 @@ window.NAWALA_PM = (function () {
     var x = e.target.closest('button, a, [data-open], [data-edit]'); if (!x || !root.contains(x)) return;
     var a = function (n) { return x.getAttribute(n); };
     if (x.hasAttribute('data-open')) { open(a('data-open')); if (a('data-tab')) tab = a('data-tab'); return; }
-    if (x.hasAttribute('data-back')) { board(); return; }
+    if (x.hasAttribute('data-back')) { var was = slug; board(); if (H.onBack) H.onBack(was); return; }
+    if (x.hasAttribute('data-weekly')) { weekly(); return; }
     if (x.hasAttribute('data-tab-go')) { e.preventDefault(); tab = a('data-tab-go'); root.querySelectorAll('.pm-tabs [data-tab-go]').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-tab-go') === tab)); }); body(); return; }
     if (x.hasAttribute('data-edit')) { edit(a('data-edit')); return; }
     if (x.hasAttribute('data-full')) {
@@ -934,6 +955,11 @@ window.NAWALA_PM = (function () {
       x.value = ''; return;
     }
     if (x.hasAttribute('data-chat-file')) { uploadMany(x.files, function (out) { out.forEach(function (f) { say('', f); }); }); x.value = ''; return; }
+    if (x.hasAttribute('data-proj')) {
+      var patch = {}; patch[x.getAttribute('data-proj')] = x.value;
+      flush().then(function () { return DB.rpc('pm_set', { p_who: H.who(), p_slug: slug, p_patch: patch }); }).then(function (d) { if (d) { take(d); draw(); K.toast(t('Tersimpan.', 'Saved.')); } }, function () { K.offline(); });
+      return;
+    }
     if (x.hasAttribute('data-until')) {
       DB.rpc('pm_set', { p_who: H.who(), p_slug: slug, p_patch: { until: x.value || null } }).then(function (d) { if (d) { take(d); draw(); K.toast(t('Batas akses diperbarui.', 'Access end updated.')); } }, function () { K.offline(); });
     }
@@ -1008,7 +1034,7 @@ window.NAWALA_PM = (function () {
       var due = addDays(S.date, +d.off), st = addDays(due, -((+d.dur || 1) - 1));
       if (d.due !== due || d.start !== st) { d.due = due; d.start = st; put(it); n++; }
     });
-    draw(); K.toast(n ? n + t(' tugas dijadwalkan ulang dari hari H.', ' tasks re-planned from the wedding day.') : t('Jadwal sudah sesuai hari H.', 'The schedule already matches the wedding day.'));
+    draw(); K.toast(n ? n + (internal() ? t(' tugas dijadwalkan ulang dari hari peluncuran.', ' tasks re-planned from launch day.') : t(' tugas dijadwalkan ulang dari hari H.', ' tasks re-planned from the wedding day.')) : t('Jadwal sudah sesuai.', 'The schedule already matches.'));
   }
   function runCopy() {
     var rs = all('acara').sort(function (a, c) { return ((a.data.day || '') + (a.data.start || '')) < ((c.data.day || '') + (c.data.start || '')) ? -1 : 1; }), last = '', out = [t('Rundown ', 'Rundown ') + S.couple];
@@ -1017,6 +1043,47 @@ window.NAWALA_PM = (function () {
     (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { K.toast(t('Rundown disalin. Tempel di WhatsApp.', 'Rundown copied. Paste it into WhatsApp.')); }, function () { K.toast(t('Tidak bisa menyalin di peramban ini.', 'Copying is not available in this browser.')); });
   }
 
+  /* ---------------------------------------------------------------- internal project: hours against capacity, the weekly report */
+  function hrs(l) { return Math.max(0, parseFloat(String(l.data.jam == null ? '' : l.data.jam).replace(',', '.')) || 0); }
+  function monday(s) { var d = day(s), w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w); return iso(d); }
+  function capacity() {
+    var today = todayStr(), open = leaves().filter(function (l) { return l.data.status !== 'selesai'; });
+    var need = open.reduce(function (a, l) { return a + hrs(l); }, 0);
+    var per = +S.hours || 10, daysLeft = S.date ? Math.max(0, diff(today, S.date) + 1) : 0, have = Math.round(daysLeft / 7 * per);
+    var noEst = open.filter(function (l) { return !hrs(l); }).length;
+    /* hours per week by due date; anything overdue lands in this week */
+    var wk = {}, w0 = monday(today);
+    open.forEach(function (l) { var k = l.data.due ? monday(l.data.due) : ''; if (k && k < w0) k = w0; if (!k) return; (wk[k] = wk[k] || { h: 0, n: 0 }); wk[k].h += hrs(l); wk[k].n++; });
+    return { need: need, per: per, have: have, daysLeft: daysLeft, noEst: noEst, weeks: Object.keys(wk).sort().map(function (k) { return { start: k, h: wk[k].h, n: wk[k].n }; }), late: open.filter(function (l) { return overdue(l.data); }) };
+  }
+  function vCapacity() {
+    var c = capacity(), over = c.need - c.have, mx = Math.max.apply(null, c.weeks.map(function (w) { return w.h; }).concat([c.per, 1]));
+    var h = '<div class="pm-money pm-cap"><div><small>' + t('Sisa pekerjaan', 'Work left') + '</small><b>' + c.need + ' ' + t('jam', 'h') + '</b></div><div><small>' + t('Tersedia sampai peluncuran', 'Available until launch') + '</small><b>' + c.have + ' ' + t('jam', 'h') + '</b></div>' +
+      '<div><small>' + (over > 0 ? t('Kekurangan', 'Short by') : t('Cadangan', 'Spare')) + '</small><b' + (over > 0 ? ' class="pm-over"' : '') + '>' + Math.abs(over) + ' ' + t('jam', 'h') + '</b></div></div>' +
+      (over > 0 ? '<p class="pm-warn">' + t('Rencana ini tidak muat. Dengan ' + c.per + ' jam seminggu, ' + over + ' jam pekerjaan tidak akan selesai sebelum peluncuran. Pilih yang ditunda di tab Keputusan, geser tanggal, atau tambah jam.', 'This plan does not fit. At ' + c.per + ' hours a week, ' + over + ' hours of work will not be done before launch. Choose what to postpone under Decisions, move the date, or add hours.') + '</p>' : '') +
+      (c.noEst ? '<p class="small muted">' + c.noEst + ' ' + t('tugas terbuka belum punya perkiraan jam, jadi tidak ikut dihitung.', 'open tasks have no hour estimate and are not counted.') + '</p>' : '') +
+      '<div class="pm-load pm-weeks">' + c.weeks.map(function (w) { var ov = w.h > c.per; return '<button type="button" class="pm-load__r" data-tab-go="kanban"><span>' + t('Minggu ', 'Week of ') + fdate(w.start, true) + ' · ' + w.n + ' ' + t('tugas', 'tasks') + '</span><span class="meter' + (ov ? ' meter--over' : '') + '"><i style="--v:' + (w.h / mx).toFixed(3) + '"></i></span><b' + (ov ? ' class="pm-over"' : '') + '>' + w.h + ' / ' + c.per + '</b></button>'; }).join('') + '</div>' +
+      '<div class="pm-acts pm-projset"><label class="pm-fl"><span>' + t('Hari peluncuran', 'Launch day') + '</span><input type="date" data-proj="date" value="' + esc(S.date || '') + '"></label><label class="pm-fl"><span>' + t('Jam per minggu', 'Hours a week') + '</span><input type="number" min="1" max="80" step="1" data-proj="hours" value="' + esc(c.per) + '"></label></div>';
+    return card(t('Kapasitas', 'Capacity'), t('Perkiraan jam dari tugas yang belum selesai, dibanding jam yang tersedia. Per minggu menurut tenggat.', 'Estimated hours of unfinished tasks against the hours available. Per week by due date.'), h, '', 'pm-capcard');
+  }
+  /* plain text for WhatsApp or for the weekly review with Claude */
+  function weekly() {
+    var c = capacity(), today = todayStr(), w0 = monday(today), w1 = addDays(w0, 7), w2 = addDays(w0, 14), ls = leaves();
+    var line = function (l) { return '- ' + (W.code[l.id] || '') + ' ' + (l.data.title || '') + ' (' + (l.data.due ? fdate(l.data.due, true) : '-') + ', ' + hrs(l) + ' jam, ' + stName(l.data.status) + ')'; };
+    var doneW = ls.filter(function (l) { return l.data.status === 'selesai' && (l.data.done || '') >= addDays(today, -7); });
+    var late = c.late, thisW = ls.filter(function (l) { return l.data.status !== 'selesai' && l.data.due && l.data.due >= today && l.data.due < w1; }), nextW = ls.filter(function (l) { return l.data.status !== 'selesai' && l.data.due && l.data.due >= w1 && l.data.due < w2; });
+    var dec = all('setuju').filter(function (a) { return (a.data.status || 'menunggu') === 'menunggu'; });
+    var fin = ls.filter(function (l) { return l.data.status === 'selesai'; }).length;
+    var out = ['Laporan mingguan ' + S.couple + ', ' + fdate(today), 'Peluncuran ' + (S.date ? fdate(S.date) + ' (' + hmin(S.date) + ')' : '-'),
+      'Kemajuan: ' + fin + ' dari ' + ls.length + ' tugas selesai', 'Kapasitas: sisa ' + c.need + ' jam, tersedia ' + c.have + ' jam (' + c.per + ' jam seminggu)' + (c.need > c.have ? ', kurang ' + (c.need - c.have) + ' jam' : ''), '',
+      'Selesai 7 hari terakhir (' + doneW.length + '):'].concat(doneW.map(line), ['', 'Lewat tenggat (' + late.length + '):'], late.map(line), ['', 'Jatuh tempo minggu ini (' + thisW.length + '):'], thisW.map(line), ['', 'Minggu depan (' + nextW.length + '):'], nextW.map(line),
+      ['', 'Keputusan menunggu pemilik (' + dec.length + '):'], dec.map(function (a) { return '- ' + (a.data.title || ''); }),
+      ['', 'Sisa jam per bagian:'], roots('tugas').map(function (r) { var hh = (W.leaves[r.id] || []).reduce(function (a, id) { var l = items[id]; return a + (l && l.data.status !== 'selesai' ? hrs(l) : 0); }, 0); return '- ' + W.code[r.id] + ' ' + (r.data.title || '') + ': ' + hh + ' jam, ' + Math.round(prog(r.id) * 100) + '%'; }));
+    var txt = out.join('\n');
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { K.toast(t('Laporan mingguan disalin.', 'Weekly report copied.')); }, function () { K.toast(t('Tidak bisa menyalin di peramban ini.', 'Copying is not available in this browser.')); });
+    return txt;
+  }
+
   function reset() { stop(); clearTimeout(qTimer); queue = {}; S = null; B = null; items = {}; slug = null; tab = 'ringkasan'; chat = { msgs: [], last: 0, room: '' }; if (root) root.innerHTML = ''; if (pop && pop.open) pop.close(); }
-  return { mount: mount, show: show, open: open, board: board, flush: flush, stop: stop, reset: reset };
+  return { mount: mount, show: show, open: open, board: board, flush: flush, stop: stop, reset: reset, slug: function () { return slug; }, tab: function (x) { tab = x; } };
 })();

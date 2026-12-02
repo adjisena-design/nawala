@@ -271,7 +271,8 @@
 
 /* the editor dialog: dark green on the team console, ivory in the couple's room (like every .pop there) */
 .pm-pop{width:min(96vw,760px)}
-.k--tim .pm-pop{--fbg:rgba(244,166,192,.098);--fline:rgba(244,166,192,.308);--fink:#FFFFFF;--flab:rgba(255,255,255,.8);--ffocus:var(--sun)}
+/* the team console went white on 23 Nov 2026; its form writes in ink too (white ink on the white box was unreadable) */
+.k--tim .pm-pop{--fbg:rgba(58,48,53,.05);--fline:rgba(58,48,53,.18);--fink:var(--forest-deep);--flab:rgba(58,48,53,.8);--ffocus:var(--rose)}
 .k--ruang .pm-pop{--fbg:rgba(58,48,53,.06);--fline:rgba(58,48,53,.18);--fink:var(--forest-deep);--flab:rgba(58,48,53,.8);--ffocus:var(--forest);
   --kg:rgba(58,48,53,.78);--kg-hover:rgba(58,48,53,.9);--kg-edge:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.09)}
 .k--ruang .pm-pop .pop__box{color:var(--forest-deep)}
@@ -284,7 +285,6 @@
 .pm-fl{display:grid;gap:.25rem;font-size:.8125rem;font-weight:650;color:var(--flab)}
 .pm-fl--wide{grid-column:1 / -1;margin-top:.7rem}
 .pm-fl input,.pm-fl select,.pm-fl textarea,.pm-payr input,.pm-payr select,.pm-act input{min-height:44px;width:100%;padding:.5rem .8rem;border:0;border-radius:14px;background:var(--fbg);box-shadow:inset 0 0 0 1.5px var(--fline);color:var(--fink);font:500 .9375rem/1.4 var(--body);outline:0;color-scheme:light}
-.k--tim .pm-fl input,.k--tim .pm-fl select,.k--tim .pm-fl textarea,.k--tim .pm-payr input,.k--tim .pm-payr select,.k--tim .pm-act input{color-scheme:dark}
 .pm-fl select option{color:#3A3035;background:#FBF6EA}
 .pm-fl textarea{resize:vertical;min-height:84px}
 .pm-fl input:focus,.pm-fl select:focus,.pm-fl textarea:focus,.pm-payr input:focus,.pm-payr select:focus,.pm-act input:focus{box-shadow:inset 0 0 0 2px var(--ffocus)}
@@ -307,3 +307,19 @@
   .pm-chat{height:calc(100svh - 420px);min-height:320px}
   .pm-rab__r > span[data-l]{white-space:nowrap;font-size:.8125rem}
 }
+
+/* ---- Peluncuran: an internal project (2 Dec 2026). Capacity card, its week rows, the project card on the board ---- */
+.pm-capcard{margin-bottom:1rem}
+.pm-cap{flex-wrap:wrap}
+.pm-over{color:var(--rose)}
+.meter--over i{background:var(--rose)}
+.pm-warn{margin:.2rem 0 .7rem;padding:.7rem .9rem;border-radius:14px;background:rgba(216,67,107,.08);box-shadow:inset 0 0 0 1px rgba(216,67,107,.28);font-size:.875rem;line-height:1.5}
+.pm-weeks .pm-load__r{grid-template-columns:minmax(0,1.3fr) 1fr 64px}
+.pm-projset .pm-fl{display:grid;gap:.25rem;font-size:.8125rem}
+.pm-projset input{min-height:40px;padding:.4rem .7rem;border-radius:12px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--line);font:inherit}
+.pm-proj{display:grid;gap:.6rem;width:100%;margin-bottom:1rem;text-align:left;transition:transform .25s var(--ease)}
+.pm-proj:hover{transform:translateY(-2px)}
+.pm-proj__t b{display:block;font:560 1.125rem/1.3 var(--display)}
+.pm-proj__t small{color:var(--muted);font-size:.8125rem}
+.pm-proj .pm-wc__f{justify-content:flex-start;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){.pm-proj{transition:none}.pm-proj:hover{transform:none}}
