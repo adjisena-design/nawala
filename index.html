@@ -25,10 +25,27 @@ if(q.get('font')==='2')d.classList.add('font-b');
 try{var l=q.get('lang')||localStorage.getItem('nawala-lang');if(l==='en')d.lang='en'}catch(e){}
 d.classList.add('js');})();
 </script>
+<script>
+/* Layanan in 3D (assets/jalan/): only for machines that can carry it. Desktops with four cores or more, iPhones from the
+   X on, Android phones reporting 8 GB and eight cores. Everyone else, data saver and reduced motion keep the cards.
+   ?3d=1 and ?3d=0 force it either way for testing. */
+(function(){var d=document.documentElement,n=navigator,ok=false;
+try{var f=new URLSearchParams(location.search).get('3d');
+if(f==='1')ok=true;else if(f!=='0'){
+var mem=n.deviceMemory,cores=n.hardwareConcurrency||0,fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+var ios=/iP(hone|ad|od)/.test(n.userAgent)||(n.platform==='MacIntel'&&n.maxTouchPoints>1);
+var able=fine?(cores>=4&&(mem===undefined||mem>=4)):ios?Math.max(screen.width,screen.height)>=812:(mem>=8&&cores>=8);
+if(able&&!(n.connection&&n.connection.saveData)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+var c=document.createElement('canvas'),g=c.getContext('webgl2')||c.getContext('webgl');
+if(g){ok=true;var x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext();}}}
+}catch(e){}
+if(ok)d.classList.add('has-jalan');})();
+</script>
 <link rel="stylesheet" href="assets/css/site.css?v=20261123p7">
 <link rel="stylesheet" href="assets/css/kit.css?v=20261123n1">
 <link rel="stylesheet" href="assets/css/tanya.css?v=2">
 <link rel="stylesheet" href="assets/css/rasa.css?v=10">
+<link rel="stylesheet" href="assets/css/jalan.css?v=1">
 </head>
 <body>
 
@@ -203,6 +220,48 @@ d.classList.add('js');})();
     <div class="services__shade"></div>
   </div>
   <div class="fade-top" aria-hidden="true"></div>
+
+  <!-- Layanan as one walkthrough in 3D (owner, 2 to 7 Dec 2026): Nawala follows one guest, Dinda, through seven scenes.
+       Engine and scenes in assets/jalan/, styles in assets/css/jalan.css. Shown when html has .has-jalan (set in the head);
+       otherwise the cards below stay. -->
+  <div class="jalan">
+    <div class="jl-buka">
+      <h2 data-en="One letter, the whole wedding day.">Satu surat, untuk seluruh hari pernikahan.</h2>
+      <p data-en="Each guest receives one link. It is their invitation first, and on the day it becomes their entry pass, their table finder, their souvenir voucher and their way to share photos. Follow one guest, Dinda, through the day: scroll, press Next, or pick a number.">Setiap tamu menerima satu tautan. Awalnya itu undangan mereka; di hari H tautan yang sama menjadi tanda masuk, penunjuk meja, penukar souvenir, dan cara berbagi foto. Ikuti satu tamu, Dinda, sepanjang hari itu: gulir, tekan Lanjut, atau pilih satu nomor.</p>
+    </div>
+    <div id="jl-adegan" role="group" aria-label="Perjalanan Dinda">
+      <div class="jl-tetap">
+        <div class="jl-teks" id="jl-teks">
+          <ol id="jl-nav" aria-label="Tujuh adegan"></ol>
+          <div class="jl-isi">
+            <h3 id="jl-judul" data-en="Sent: one link in her name">Terkirim: satu tautan atas namanya</h3>
+            <p id="jl-para" data-en="You fill in the guest list once. Every name gets a personal link of its own, sent over WhatsApp.">Kalian mengisi daftar tamu sekali. Setiap nama mendapat tautan pribadinya sendiri, dikirim lewat WhatsApp.</p>
+            <div id="jl-kini" aria-live="polite"><div class="titik" aria-hidden="true"></div><b></b><span></span></div>
+            <div class="jl-aksi" id="jl-aksi"></div>
+          </div>
+        </div>
+        <div class="jl-kartu">
+          <div id="jl-panggung">
+            <svg id="jl-garis" aria-hidden="true"></svg>
+            <div id="jl-label"></div>
+          </div>
+          <p id="jl-hitung" aria-hidden="true"></p>
+          <div class="jl-suara">
+            <button class="btn btn--quiet" id="jl-musik" type="button" aria-pressed="false" data-en="Music">Musik</button>
+            <button class="btn btn--quiet" id="jl-narasi" type="button" aria-pressed="false" data-en="Narration" hidden>Narasi</button>
+          </div>
+          <p id="jl-keterangan" aria-live="polite"></p>
+          <div class="jl-kendali">
+            <button class="btn btn--quiet" id="jl-kembali" type="button" data-en="Back">Kembali</button>
+            <button class="btn btn--quiet" id="jl-putar" type="button" aria-pressed="false" data-en="Play automatically">Putar otomatis</button>
+            <button class="btn btn--glow" id="jl-lanjut" type="button" data-en="Next">Lanjut</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="jl-tutup" aria-hidden="true"></div>
+  </div>
+
   <div class="wrap services__grid">
 
     <!-- Every item carries one big line figure that plays its own story (pass D, 23 Nov 2026): assets/js/garis.js, sources in assets/js/garis-src/. -->
@@ -577,5 +636,12 @@ d.classList.add('js');})();
 <script src="assets/js/slaid.js?v=1" defer></script>
 <script src="assets/js/tanya.js?v=1" defer></script>
 <script src="assets/js/site.js?v=20261128b" defer></script>
+<script>
+/* Layanan in 3D: the engine (three.js and the seven scenes) is fetched only when the section is near; if it cannot load, the cards come back. */
+window.NARASI=["n1-1","n1-2","n1-3","n1-4","n2-1","n2-2","n2-3","n2-4","n2-5","n3-1","n3-2","n3-3","n3-4","n3-5","n4-1","n4-2","n4-3","n4-4","n5-1","n5-2","n5-3","n5-4","n5-5","n6-1","n6-2","n6-3","n6-4","n7-1","n7-2","n7-3","n7-4"];
+(function(){var d=document.documentElement,s=document.getElementById('layanan');if(!d.classList.contains('has-jalan')||!s)return;
+function go(){import('./assets/jalan/adegan.js?v=1').catch(function(){d.classList.remove('has-jalan','jl-in');});}
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();go();}},{rootMargin:'150% 0px'});io.observe(s);}else go();})();
+</script>
 </body>
 </html>
