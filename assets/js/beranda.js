@@ -1,0 +1,105 @@
+/* Nawala home page (reset of 10 Dec 2026). Loaded before gerak.js (the motion kit), because the language has to be
+   in place before headings are split into lines.
+   The one action: a couple types two names and opens a working sample invitation that already carries them.
+   The names travel in this tab's sessionStorage: "nawala-imajinasi" (the Imagination Room's own set, read by
+   undangan/imajinasi.js) and "nawala-coba" (tells undangan/pesan.js to show the order bar). Nothing is sent anywhere. */
+(function () {
+  'use strict';
+  var d = document, root = d.documentElement, WA = '6281379211628';
+  var en = root.lang === 'en';
+  function $(s, el) { return (el || d).querySelector(s); }
+  function $$(s, el) { return Array.prototype.slice.call((el || d).querySelectorAll(s)); }
+
+  /* ---------- language: Indonesian in the page, English in data-en; a change reloads ---------- */
+  if (en) {
+    $$('[data-en]').forEach(function (el) { el.textContent = el.getAttribute('data-en'); });
+    d.title = 'Nawala, a digital wedding invitation that feels like you';
+    $$('#f-b, #f-g').forEach(function (i) { i.setAttribute('lang', 'en'); });
+  }
+  $$('[data-lang]').forEach(function (b) {
+    b.setAttribute('aria-pressed', String((b.getAttribute('data-lang') === 'en') === en));
+    b.addEventListener('click', function () {
+      try { localStorage.setItem('nawala-lang', b.getAttribute('data-lang')); } catch (e) {}
+      location.href = location.pathname + (b.getAttribute('data-lang') === 'en' ? '?lang=en' : '?lang=id');
+    });
+  });
+
+  /* ---------- the names ---------- */
+  var fb = $('#f-b'), fg = $('#f-g'), pb = $('#p-b'), pg = $('#p-g'), names = $('.phone__names'), form = $('#coba');
+  function clean(v) { return String(v || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24); }
+  function read() { return { b: clean(fb.value), g: clean(fg.value) }; }
+  var beat = 0;
+  function paint() {
+    var n = read();
+    pb.textContent = n.b || 'Laras';
+    pg.textContent = n.g || 'Bima';
+    names.classList.remove('is-ganti'); clearTimeout(beat);
+    beat = setTimeout(function () { void names.offsetWidth; names.classList.add('is-ganti'); }, 260);
+  }
+  function keep() {
+    var n = read();
+    try {
+      if (n.b || n.g) {
+        var old = null; try { old = JSON.parse(sessionStorage.getItem('nawala-imajinasi') || 'null'); } catch (e) {}
+        var set = old && typeof old === 'object' ? old : {};
+        if (n.b) set.bride = n.b; if (n.g) set.groom = n.g;
+        sessionStorage.setItem('nawala-imajinasi', JSON.stringify(set));
+      }
+      sessionStorage.setItem('nawala-coba', JSON.stringify(n));
+    } catch (e) {}
+    return n;
+  }
+  try {
+    var was = JSON.parse(sessionStorage.getItem('nawala-coba') || 'null');
+    if (was) { if (was.b) fb.value = was.b; if (was.g) fg.value = was.g; }
+  } catch (e) {}
+  paint();
+  [fb, fg].forEach(function (i) { i.addEventListener('input', paint); });
+  fb.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !fg.value) { e.preventDefault(); fg.focus(); } });
+
+  /* the button opens the first design; a card opens its own. Both carry the names. */
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    keep();
+    location.href = $('.card').getAttribute('href') + (en ? '&lang=en' : '');
+  });
+  $$('.card').forEach(function (a) {
+    a.addEventListener('click', function () { keep(); if (en) a.href = a.getAttribute('href').replace(/&lang=en$/, '') + '&lang=en'; });
+  });
+  $$('[data-fokus]').forEach(function (a) {
+    a.addEventListener('click', function () { setTimeout(function () { try { fb.focus({ preventScroll: true }); } catch (e) { fb.focus(); } }, 650); });
+  });
+
+  /* ---------- WhatsApp: every link ends in a written message, with the names when we have them ---------- */
+  function wa() {
+    var n = read(), who = n.b && n.g ? ' Kami ' + n.b + ' & ' + n.g + '.' : '';
+    $$('[data-wa]').forEach(function (a) {
+      a.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(a.getAttribute('data-wa') + who);
+    });
+  }
+  wa(); [fb, fg].forEach(function (i) { i.addEventListener('change', wa); });
+
+  /* ---------- questions: all motion is in CSS, this only flips the state ---------- */
+  $$('[data-panel]').forEach(function (panel) {
+    var btn = $('.panel-toggle', panel);
+    btn.addEventListener('click', function () {
+      var open = !panel.hasAttribute('data-open'), stack = panel.closest('[data-single]');
+      if (open && stack) $$('[data-panel][data-open]', stack).forEach(function (p) { p.removeAttribute('data-open'); $('.panel-toggle', p).setAttribute('aria-expanded', 'false'); });
+      panel.toggleAttribute('data-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+    });
+  });
+
+  /* ---------- small things ---------- */
+  var top = $('.top'), down = false;
+  addEventListener('scroll', function () { var v = scrollY > 8; if (v !== down) { down = v; top.classList.toggle('is-down', v); } }, { passive: true });
+
+  /* the phone leans a little toward the pointer on desktop (transform only; never on touch or reduced motion) */
+  var phone = $('#phone');
+  if (phone && matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    addEventListener('pointermove', function (e) {
+      var x = (e.clientX / innerWidth - .5), y = (e.clientY / innerHeight - .5);
+      phone.style.transform = 'perspective(1200px) rotateY(' + (x * -9).toFixed(2) + 'deg) rotateX(' + (y * 6).toFixed(2) + 'deg)';
+    }, { passive: true });
+  }
+})();

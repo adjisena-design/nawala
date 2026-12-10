@@ -27,7 +27,9 @@
   if (PS && !/[?&]still=1(&|$)/.test(location.search)) {
     try { picked = sessionStorage.getItem(PS.KEY); } catch (e) { picked = null; }
     if (!PS.sets[picked]) picked = null;
-    if (!set) { pair = picked || PS.match(slugNow()); if (!PS.fill(D, pair, slugNow())) pair = null; }
+    /* names typed on the home page come without photos: the sample couple's pictures stay, the names are replaced below */
+    var bare = set && !(set.photos && Object.keys(set.photos).length);
+    if (!set || bare) { pair = picked || PS.match(slugNow()); if (!PS.fill(D, pair, slugNow())) pair = null; }
   }
 
   /* ---------- merge, before the engine reads the couple file ---------- */
