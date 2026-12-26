@@ -488,3 +488,12 @@ Where this section and an older one disagree, this one is right. The path is: ho
 - **Samples**: every full-screen sample carries "Ubah" and "Pesan desain ini" (`pesan.js`). The review sheet (levels, wording, theme picker) shows only with `?tinjau=1`. `muat.js` shrinks long names until they fit.
 - **Terms**: two rounds of revision and payment in full before work starts, on every page. The three prices are still Claude's proposals.
 - **Reading pages**: the home page's look (white, Jakarta only, no sky). `tools/halaman.py` no longer writes the home page. `demo/` is a real page with three demos. The kept wedding-day story `layanan/hari-h/` lost its comparison, packages and questions.
+
+## Repairs of 26 Dec 2026 (after the code and security audit)
+- `supabase/migrations/20261226_perbaikan.sql` goes in **before** the pages that came with it (`ruang.js` calls `room_guests_edit`). Safe to run twice.
+- **Text from couples is never HTML.** Tooltips (`data-tip`) are plain text. Every seating plan passes `NAWALA_DENAH.clean()` (`undangan/denah-lihat.js`) before it is drawn, and `private.seat_shape()` before it is saved: a new kind of piece or a new field must be added to `clean()` (and its number fields to `seat_shape`), or it is dropped.
+- **Guest list**: one change at a time through `room_guests_edit` (add, del, sent), which answers the list as it now stands. `room_guests_save` (whole list) stays only for pages opened before the change.
+- **Leads** come in through `lead_door` only.
+- **Team door**: the overall limit no longer shuts out an address that opened the door in the last 30 days (`private.door_known`, a hash of the address, 30 days). An address the team has not used before still waits.
+- **Persiapan**: a couple who deletes an item with team-only rows under it hides that branch from themselves; the team keeps it. Dates that do not exist are dropped.
+- `_config.yml` keeps the notes, `supabase/`, `cloudflare/` and `tools/` off the site. Add new non-page folders there.
