@@ -25,7 +25,7 @@
 .tanya__none{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin-top:.6rem;padding:1rem 1.1rem;border-radius:18px;background:rgba(251,220,230,.45)}
 .tanya__none[hidden]{display:none}
 .tanya__link{margin-top:.5rem}
-.tanya__copy{min-height:40px;padding:0;border:0;background:none;color:rgba(58,48,53,.7);font:inherit;font-size:.9375rem;font-weight:650;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.tanya__copy{min-height:44px;padding:0;border:0;background:none;color:rgba(58,48,53,.7);font:inherit;font-size:.9375rem;font-weight:650;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .tanya__copy:hover,.tanya__copy.is-done{color:#D8436B}
 .tanya__copy.is-done{text-decoration:none}
 /* a question opened from a link glows once */

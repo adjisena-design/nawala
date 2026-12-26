@@ -12,7 +12,7 @@ no all-caps labels, no middle-dot taglines, no arrows inside buttons.
 import html, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = '20261226a'   # bump when halaman.css / halaman.js change
+V = '20261226b'   # bump when halaman.css / halaman.js change
 
 def esc(s): return html.escape(s, quote=True)
 def T(p, tag='span', cls='', attrs=''):
@@ -137,7 +137,7 @@ try{{var l=q.get('lang')||localStorage.getItem('nawala-lang');if(l==='en')d.lang
 </script>
 <link rel="stylesheet" href="{B}assets/css/halaman.css?v={V}">
 <link rel="stylesheet" href="{B}assets/css/kit.css?v=20261123n1">
-<link rel="stylesheet" href="{B}assets/css/tanya.css?v=1">
+<link rel="stylesheet" href="{B}assets/css/tanya.css?v=2">
 {g}</head>
 <body>
 <a class="skip" href="#isi" data-en="Skip to content">Langsung ke isi</a>

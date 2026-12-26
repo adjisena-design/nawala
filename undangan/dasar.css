@@ -539,3 +539,7 @@ html:not([data-art="lukis"]) .gflow i{background:var(--accent);-webkit-mask:url(
 
 /* Photographs of the couple in the gallery (live invitations and the sample couples, 28 Nov 2026): fill the frame */
 .shot--photo img.ph{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;filter:none}
+
+/* The names on the closed letter: the mist has to sit above the picture, so the head is its own layer. */
+.gate__head{isolation:isolate}
+.gate__head::before{width:150%;height:250%;background:radial-gradient(closest-side,var(--halo) 0,var(--halo) 42%,transparent 100%)}
