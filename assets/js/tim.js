@@ -376,7 +376,7 @@
   function chipsOf(name, items, val) { return '<div class="chips" data-set="' + name + '">' + items.map(function (x) { return '<button type="button" class="chip" data-v="' + x[0] + '" aria-pressed="' + (String(val) === String(x[0])) + '">' + x[1] + '</button>'; }).join('') + '</div>'; }
   function summary(o, body) {
     var built = themeRows().filter(function (x) { return x.kit && !x.deleted_at; });
-    var opts = [['umum', t('Tema Umum Nawala (Premium)', 'General Nawala theme (Premium)')]].concat(built.map(function (x) { return [x.slug, (K.lang() === 'en' ? x.name_en : x.name_id) + ' (' + K.tierName(x.tier) + ')']; }));
+    var opts = [['umum', t('Tema Umum Nawala (Dunia)', 'General Nawala theme (Dunia)')]].concat(built.map(function (x) { return [x.slug, (K.lang() === 'en' ? x.name_en : x.name_id) + ' (' + K.tierName(x.tier) + ')']; }));
     var chosen = o.theme && !opts.some(function (x) { return x[0] === o.theme; }) ? [[o.theme, themeLabel(o.theme) + ' ' + t('(belum ada undangan)', '(no invitation yet)')]] : [];
     var ck = checks(o), d = B.norm(o.draft);
     var msg = 'Halo ' + o.couple + ', isi data undangan kalian di ' + DB.site + 'ruang/ dengan kode ' + o.code + '. Di sana kalian juga bisa mengunggah foto dan menyusun daftar tamu.';
@@ -534,7 +534,7 @@
       '<label class="bf__f"><span>' + t('Nama', 'Name') + ' (EN)</span><span class="field"><input id="tp-name-en" maxlength="40"></span></label>' +
       '<label class="bf__f bf__f--wide"><span>' + t('Deskripsi', 'Description') + ' (ID)</span><span class="field field--area"><textarea id="tp-desc-id" rows="2" maxlength="300"></textarea></span></label>' +
       '<label class="bf__f bf__f--wide"><span>' + t('Deskripsi', 'Description') + ' (EN)</span><span class="field field--area"><textarea id="tp-desc-en" rows="2" maxlength="300"></textarea></span></label></div>' +
-      '<span class="small" style="font-weight:600">' + t('Tingkat', 'Tier') + '</span>' + chipsOf('tier', [['dasar', 'Dasar'], ['premium', 'Premium'], ['eksklusif', t('Eksklusif', 'Exclusive')]], e.tier) +
+      '<span class="small" style="font-weight:600">' + t('Tingkat', 'Tier') + '</span>' + chipsOf('tier', [['dasar', 'Klasik'], ['premium', 'Dunia'], ['eksklusif', t('Eksklusif', 'Exclusive')]], e.tier) +
       (e.tier === 'premium' ? '<span class="small" style="font-weight:600">' + t('Keluarga', 'Family') + '</span>' + chipsOf('family', FAMS.map(function (f) { return [f[0], t(f[1], f[2])]; }), e.family) : '') +
       '<div class="tp-media"><div class="ph"><div class="ph__img">' + (e.cover || e.slug ? '<img src="' + esc(e.cover ? e.cover + '-m.webp' : '../assets/img/cover-' + e.slug + '-m.webp') + '" alt="">' : '<span>' + t('Belum ada sampul', 'No cover yet') + '</span>') + '</div>' +
         '<b>' + t('Sampul', 'Cover') + (e.isNew ? ' <i class="req">*</i>' : '') + '</b><span class="ph__acts"><label class="btn btn--line btn--sm">' + t('Unggah gambar', 'Upload a picture') + '<input type="file" accept="image/*" id="tp-cover" hidden></label></span>' +
