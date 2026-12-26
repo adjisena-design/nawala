@@ -196,7 +196,7 @@ h2.duo{font-size:clamp(30px,4.6vw,52px)}
 @media (min-width:760px){.foot{grid-template-columns:auto 1fr auto;align-items:start}}
 
 /* glass blur off on small screens, as everywhere on Nawala */
-@media (max-width:899px){.top,.pill{-webkit-backdrop-filter:none;backdrop-filter:none}.top{background:rgba(255,255,255,.96)}.pill{background:rgba(255,255,255,.9)}}
+@media (max-width:899px){.top,.pill{-webkit-backdrop-filter:none;backdrop-filter:none}.top{background:#fff}.pill{background:rgba(255,255,255,.9)}}
 
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
