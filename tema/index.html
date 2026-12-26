@@ -3,168 +3,81 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Koleksi tema Nawala</title>
-<meta name="description" content="Jelajahi tema undangan pernikahan Nawala: lukisan, foto, dan dunia yang bisa dimasuki. Simpan yang kalian suka, lalu buka undangan contohnya.">
-<meta name="theme-color" content="#FBF7F4">
-<meta property="og:title" content="Koleksi tema Nawala">
-<meta property="og:description" content="Tema undangan pernikahan Nawala, dari yang sederhana sampai yang hanya untuk satu pasangan.">
-<meta property="og:image" content="../assets/img/og.jpg">
+<title>Semua desain undangan Nawala</title>
+<meta name="description" content="Pilih desain undangan pernikahan digital dan langsung lihat dengan nama kalian. Klasik Rp449rb, Dunia Rp799rb.">
+<meta name="theme-color" content="#FFFFFF">
+<meta property="og:title" content="Semua desain undangan Nawala">
+<meta property="og:description" content="Pilih desainnya dan langsung lihat dengan nama kalian.">
+<meta property="og:image" content="https://nawalainvite.com/assets/img/og.jpg">
 <link rel="icon" href="../assets/img/icon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="../assets/img/icon-180.png">
 <link rel="preload" href="../assets/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="../assets/img/putih/plate-sky-mobile-sm.webp" media="(max-width: 899px)">
-<link rel="preload" as="image" href="../assets/img/putih/plate-sky-desktop-sm.webp" media="(min-width: 900px)">
 <script>
 (function(){var d=document.documentElement,q=new URLSearchParams(location.search);
+if(q.get('masuk')==='1')location.replace('../ruang/');
 try{var l=q.get('lang')||localStorage.getItem('nawala-lang');if(l==='en')d.lang='en'}catch(e){}
-d.classList.add('js');window.NAWALA_BASE='../';})();
+window.NAWALA_BASE='../';})();
 </script>
-<link rel="stylesheet" href="../assets/css/tema.css?v=20261123q1">
-<link rel="stylesheet" href="../assets/css/kit.css?v=20261123n1">
+<link rel="stylesheet" href="../assets/css/beranda.css?v=3">
+<link rel="stylesheet" href="../assets/css/tema.css?v=20261226a">
 </head>
-<body class="tm">
-<a class="skip" href="#koleksi" data-en="Skip to the themes">Langsung ke tema</a>
-
-<!-- the sky of the home page's first screen; behind it, faintly, the theme nearest the middle of the screen -->
-<div class="sky" aria-hidden="true">
-  <i class="sky__theme" id="bg-a"></i><i class="sky__theme" id="bg-b"></i>
-  <i class="sky__veil"></i>
-</div>
+<body>
 
 <header class="top">
-  <div class="top__bar">
-    <a class="top__brand" href="../" aria-label="Nawala, kembali ke halaman utama" data-en-label="Nawala, back to the home page">
-      <img src="../assets/img/nawala-hero-480.webp" width="480" height="413" alt=""><b>nawala</b>
-    </a>
-    <div class="top__end">
-      <button class="item" type="button" id="saved-chip" aria-label="Tema tersimpan" data-en-label="Saved themes">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5c-5-3.6-8-6.5-8-10a4.3 4.3 0 0 1 8-2.3 4.3 4.3 0 0 1 8 2.3c0 3.5-3 6.4-8 10z"/></svg>
-        <span id="saved-n">0</span>
-      </button>
-      <div class="lang" role="group" aria-label="Bahasa" data-en-label="Language">
-        <button type="button" data-lang="id">ID</button><button type="button" data-lang="en">EN</button>
-      </div>
-      <button class="item item--key" type="button" data-unlock id="key-btn">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4"/><path d="m10.4 12.6 8.6-8.6M15.5 7.5l2.5 2.5M18 5l2 2"/></svg>
-        <span data-en="Log in">Masuk</span>
-      </button>
-    </div>
-  </div>
+  <a class="mark" href="../" aria-label="Nawala, halaman utama" data-en-label="Nawala, home page"><img src="../assets/img/icon-64.png" width="28" height="28" alt=""><span>Nawala</span></a>
+  <nav class="top__nav" aria-label="Menu">
+    <a href="./" aria-current="page" data-en="Designs">Desain</a>
+    <a href="../#harga" data-en="Price">Harga</a>
+  </nav>
+  <a class="pill pill--sm" id="wa" href="https://wa.me/6281379211628" target="_blank" rel="noopener">WhatsApp</a>
 </header>
 
-<main class="page" id="koleksi">
-  <section class="intro">
-    <h1 data-en="The Nawala theme collection">Koleksi tema Nawala</h1>
-    <p class="intro__lead" id="intro-lead" data-en="Paintings, photographs and worlds to walk into. Save the ones you love, open their sample invitations, and tell us the number when you are ready.">Lukisan, foto, dan dunia yang bisa dimasuki. Simpan yang kalian suka, buka undangan contohnya, dan sebutkan nomornya saat kalian siap.</p>
-  </section>
+<main class="semua">
+  <h1 class="duo"><span data-en="Pick a design.">Pilih desain.</span><span class="soft" data-en="It opens with your names.">Langsung dengan nama kalian.</span></h1>
 
-  <div class="bar" id="bar">
-    <div class="bar__in">
-      <div class="gbar tabs" role="tablist" aria-label="Tingkat tema" data-en-label="Theme tiers" id="tabs">
-        <button type="button" role="tab" data-tier="semua" data-en="All">Semua</button>
-        <button type="button" role="tab" data-tier="dasar" data-en="Basic">Dasar</button>
-        <button type="button" role="tab" data-tier="premium">Premium</button>
-        <button type="button" role="tab" data-tier="eksklusif" data-en="Exclusive">Eksklusif</button>
-        <button type="button" role="tab" data-tier="kustom" data-en="Custom">Kustom</button>
-      </div>
-
+  <div class="pilah">
+    <div class="jenis" role="group" aria-label="Jenis undangan" data-en-label="Kind of invitation" id="jenis">
+      <button type="button" data-j="" data-en="All">Semua</button>
+      <button type="button" data-j="klasik">Klasik</button>
+      <button type="button" data-j="dunia">Dunia</button>
     </div>
+    <label class="cari"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr" data-en="Search designs">Cari desain</span>
+      <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Cari nama atau suasana" data-en-placeholder="Search a name or a mood"></label>
+    <div class="suasana" role="group" aria-label="Suasana" data-en-label="Mood" id="suasana"></div>
   </div>
-  <div class="filters" id="filters">
-    <div class="bar__row">
-      <label class="search">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <span class="sr" data-en="Search themes">Cari tema</span>
-        <input id="q" type="search" autocomplete="off" placeholder="Cari nomor, nama, atau #tag" data-en-placeholder="Search a number, a name or a #tag">
-      </label>
-      <button class="btn btn--glass" type="button" id="saring" aria-expanded="false" aria-controls="drawer">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
-        <span data-en="Filter">Saring</span><b id="saring-n" hidden></b>
-      </button>
-    </div>
-    <div class="drawer" id="drawer" data-from="#saring" hidden>
-      <div class="gbar fams" id="fams" aria-label="Keluarga tema" data-en-label="Theme families"></div>
-    </div>
+  <p class="arti" id="arti" aria-live="polite"></p>
+
+  <ul class="grid" id="grid"></ul>
+  <p class="lagi"><button class="pill" type="button" id="lagi" data-en="Show more">Tampilkan lagi</button></p>
+
+  <div class="kosong" id="kosong" hidden>
+    <p data-en="No design fits that yet.">Belum ada desain yang cocok dengan itu.</p>
+    <button class="pill" type="button" id="ulang" data-en="Show all designs">Lihat semua desain</button>
   </div>
 
-  <div class="avail-row">
-    <div class="gbar avail" id="avail" role="group" aria-label="Ketersediaan" data-en-label="Availability">
-      <button type="button" data-a="all" aria-pressed="true" data-en="All">Semua</button>
-      <button type="button" data-a="ready" aria-pressed="false" data-en="Sample ready">Ada contohnya</button>
-      <button type="button" data-a="soon" aria-pressed="false" data-en="Coming soon">Segera</button>
-    </div>
-    <p class="count" id="count" aria-live="polite"></p>
-  </div>
-  <div id="groups"></div>
-
-  <!-- Custom: the four steps -->
-  <section class="custom" id="custom" hidden>
-    <h2 data-en="Made for you, from nothing">Dibuat untuk kalian, dari nol</h2>
-    <ol class="custom__steps">
-      <li><b data-en="Send us your inspiration">Kirim inspirasi kalian</b><span data-en="Photos, videos, colours or simply your story, on WhatsApp.">Foto, video, warna, atau cukup cerita kalian, lewat WhatsApp.</span></li>
-      <li><b data-en="A video call">Panggilan video</b><span data-en="We listen until we truly understand what you want.">Kami mendengarkan sampai benar-benar paham yang kalian inginkan.</span></li>
-      <li><b data-en="The concept">Konsep</b><span data-en="We send the scenes and the journey for you to approve.">Kami kirim rancangan adegan dan alurnya untuk kalian setujui.</span></li>
-      <li><b data-en="Production">Produksi</b><span data-en="The theme is built from scratch, for you alone.">Tema dibuat dari nol, hanya untuk kalian.</span></li>
-    </ol>
-    <a class="btn btn--glow" id="custom-wa" target="_blank" rel="noopener" data-en="Start on WhatsApp">Mulai lewat WhatsApp</a>
+  <section class="khusus">
+    <h2 data-en="Want one nobody else has?">Ingin yang tidak dimiliki siapa pun?</h2>
+    <p data-en="Kustom is made for one couple only, after a video call. From Rp2.5m.">Kustom dibuat hanya untuk satu pasangan, setelah panggilan video. Mulai Rp2,5jt.</p>
+    <a class="pill" id="kustom" href="https://wa.me/6281379211628" target="_blank" rel="noopener" data-en="Ask about Kustom">Tanya Kustom</a>
   </section>
 </main>
 
 <footer class="foot">
-  <a href="../" data-en="Back to the home page">Kembali ke halaman utama</a>
+  <div class="foot__brand"><a class="mark" href="../"><img src="../assets/img/icon-64.png" width="28" height="28" alt=""><span>Nawala</span></a></div>
+  <nav class="foot__links" aria-label="Lainnya" data-en-label="More">
+    <a href="../" data-en="Home">Halaman utama</a>
+    <a href="../faq/" data-en="Questions">Pertanyaan</a>
+    <a href="../ruang/" data-en="Couple's room">Ruang pasangan</a>
+  </nav>
+  <p class="foot__lang"><button type="button" data-lang="id">Indonesia</button><button type="button" data-lang="en">English</button></p>
 </footer>
+<noscript><p style="padding:24px">Daftar desain memerlukan JavaScript. <a href="../">Kembali ke halaman utama</a>.</p></noscript>
 
-<!-- one theme -->
-<dialog class="sheet" id="detail" aria-labelledby="d-name">
-  <div class="sheet__box">
-    <button class="sheet__x" type="button" data-close aria-label="Tutup" data-en-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-    <div class="d">
-      <div class="d__cover" id="d-cover"></div>
-      <div class="d__text">
-        <p class="d__no" id="d-no"></p>
-        <h2 id="d-name"></h2>
-        <p class="d__fam" id="d-fam"></p>
-        <p class="tags" id="d-tags"></p>
-        <p id="d-desc"></p>
-        <p class="d__one" id="d-one" hidden></p>
-        <div class="d__actions">
-          <a class="btn btn--glow" id="d-open" data-en="Open the invitation">Buka undangan</a>
-          <button class="btn btn--glass" type="button" id="d-save" data-en="Save">Simpan</button>
-          <a class="btn btn--glass" id="d-imj" data-en="Try it with your photos">Coba dengan foto kalian</a>
-          <a class="btn btn--glass" id="d-use" data-en="Use this theme">Gunakan tema ini</a>
-        </div>
-        <p class="d__msg" id="d-msg" hidden></p>
-      </div>
-    </div>
-  </div>
-</dialog>
-
-<!-- access code -->
-<dialog class="sheet sheet--small" id="unlock" aria-labelledby="u-h">
-  <div class="sheet__box">
-    <button class="sheet__x" type="button" data-close aria-label="Tutup" data-en-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-    <h2 id="u-h" data-en="Open the whole collection">Buka seluruh koleksi</h2>
-    <p data-en="Every theme opens with an access code. Fill in your name, WhatsApp number and wedding month once and you receive it straight away, free. With it, your saved themes are also kept in your own room with Nawala.">Semua tema terbuka dengan kode akses. Isi nama, nomor WhatsApp, dan bulan pernikahan sekali saja, dan kodenya langsung kalian terima, tanpa biaya. Dengan kode itu, tema yang kalian simpan juga tersimpan di ruang kalian di Nawala.</p>
-    <button type="button" class="btn btn--glow" data-pintu="kode" data-source="tema" data-en="Get my code now">Dapatkan kode sekarang</button>
-    <a class="btn btn--glass" id="u-wa" target="_blank" rel="noopener" data-en="Or ask on WhatsApp">Atau minta lewat WhatsApp</a>
-    <form class="u__form" id="u-form" novalidate>
-      <label for="u-code" data-en="I already have a code">Saya sudah punya kode</label>
-      <div class="u__row">
-        <input id="u-code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NAWALA-XXXXXXXX" maxlength="24">
-        <button class="btn btn--glass" type="submit" data-en="Open">Buka</button>
-      </div>
-      <p class="d__msg" id="u-msg" hidden></p>
-    </form>
-  </div>
-</dialog>
-
-<script src="../assets/js/origin.js?v=3"></script>
-<script src="../assets/js/db.js?v=20261121o" defer></script>
-<script src="../assets/js/simpan.js?v=20261121o" defer></script>
-<script src="../assets/js/pintu.js?v=1" defer></script>
-<script src="../assets/js/themes.js?v=20261128b" defer></script>
-<script src="../assets/js/tema-tags.js?v=20261128b" defer></script>
-<script src="../assets/js/tema.js?v=20261123q1" defer></script>
+<script src="../assets/js/db.js?v=20261121o"></script>
+<script src="../assets/js/simpan.js?v=20261121o"></script>
+<script src="../assets/js/themes.js?v=20261128e"></script>
+<script src="../assets/js/tema-tags.js?v=20261128b"></script>
+<script src="../assets/js/pilihan.js?v=1"></script>
+<script src="../assets/js/tema.js?v=20261226a"></script>
 </body>
 </html>

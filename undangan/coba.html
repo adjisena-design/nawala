@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Ruang Imajinasi Nawala: lihat undangan kalian</title>
+<meta name="description" content="Masukkan nama, foto, dan pilihan kalian, lalu lihat undangannya langsung berubah. Gratis, tanpa mendaftar.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<meta property="og:title" content="Lihat undangan kami di Nawala">
+<meta property="og:description" content="Undangan ini masih contoh. Ketuk untuk melihat dan mengubahnya.">
+<meta property="og:image" content="https://nawalainvite.com/assets/img/og.jpg">
+<link rel="icon" href="../assets/img/icon-64.png" type="image/png">
+<link rel="preload" href="../assets/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+(function(){var d=document.documentElement;window.NAWALA_BASE='../';
+try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('nawala-lang');if(l==='en')d.lang='en'}catch(e){}})();
+</script>
+<link rel="stylesheet" href="coba.css?v=1">
+</head>
+<body>
+
+<header class="atas">
+  <a class="atas__balik" id="balik" href="../tema/" aria-label="Kembali ke semua desain" data-en-label="Back to all designs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span data-en="All designs">Semua desain</span></a>
+  <h1 class="atas__nama"><b id="nama-desain">Sage</b> <span id="harga-desain">Klasik, Rp449rb</span></h1>
+  <a class="btn-main" id="pesan" href="https://wa.me/6281379211628" target="_blank" rel="noopener" data-en="Order">Pesan</a>
+</header>
+
+<main class="ruang">
+
+  <!-- the invitation itself, running -->
+  <section class="lihat" aria-label="Undangan kalian" data-en-label="Your invitation">
+    <div class="hp" id="hp"><div class="hp__layar" id="layar"></div></div>
+    <div class="aksi">
+      <a class="aksi__b" id="penuh" href="dasar.html?tema=sage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span data-en="Full screen">Layar penuh</span></a>
+      <button class="aksi__b" type="button" id="bagi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v6h14v-6"/></svg><span data-en="Share">Bagikan</span></button>
+      <button class="aksi__b" type="button" id="simpan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19.5h14"/></svg><span data-en="Save picture">Simpan gambar</span></button>
+    </div>
+  </section>
+
+  <!-- what can be changed: four short parts; tabs on a phone, all four in one column from 760px -->
+  <section class="ubah" aria-label="Yang bisa diubah" data-en-label="What you can change">
+    <div class="tab" role="tablist" id="tab">
+      <button type="button" role="tab" id="tab-nama" aria-controls="p-nama" data-tab="nama" data-en="Names">Nama</button>
+      <button type="button" role="tab" id="tab-foto" aria-controls="p-foto" data-tab="foto" data-en="Photos">Foto</button>
+      <button type="button" role="tab" id="tab-desain" aria-controls="p-desain" data-tab="desain" data-en="Design">Desain</button>
+      <button type="button" role="tab" id="tab-gaya" aria-controls="p-gaya" data-tab="gaya" data-en="Style">Gaya</button>
+    </div>
+    <div class="panel" id="p-nama" data-panel="nama">
+      <h2 data-en="Names and date">Nama dan tanggal</h2>
+      <div class="dua">
+        <label><span data-en="Bride">Mempelai wanita</span><input id="i-b" type="text" maxlength="24" placeholder="Laras" autocomplete="off" enterkeyhint="next"></label>
+        <label><span data-en="Groom">Mempelai pria</span><input id="i-g" type="text" maxlength="24" placeholder="Bima" autocomplete="off" enterkeyhint="done"></label>
+      </div>
+      <label><span data-en="Wedding date, if you know it">Tanggal pernikahan, kalau sudah ada</span><input id="i-t" type="date"></label>
+    </div>
+    <div class="panel" id="p-foto" data-panel="foto">
+      <h2 data-en="Photos">Foto</h2>
+      <div class="geser" id="foto"></div>
+      <p class="kecil" id="foto-kata" data-en="Pick several at once. They stay on this device.">Boleh pilih beberapa sekaligus. Fotonya tetap di perangkat ini.</p>
+    </div>
+    <div class="panel" id="p-desain" data-panel="desain">
+      <h2 data-en="Design">Desain</h2>
+      <div class="geser" id="desain"></div>
+    </div>
+    <div class="panel" id="p-gaya" data-panel="gaya">
+      <h2 data-en="Lettering and colour">Huruf dan warna</h2>
+      <div class="geser geser--huruf" id="huruf"></div>
+      <div class="warna" id="warna" role="group" aria-label="Warna" data-en-label="Colour"></div>
+    </div>
+  </section>
+</main>
+
+<p class="kabar" id="kabar" role="status" aria-live="polite"></p>
+<noscript><p style="padding:24px">Ruang Imajinasi memerlukan JavaScript. <a href="dasar.html?tema=sage">Lihat undangan contoh</a> atau <a href="https://wa.me/6281379211628">hubungi kami lewat WhatsApp</a>.</p></noscript>
+
+<script src="../assets/js/origin.js?v=3"></script>
+<script src="../assets/js/db.js?v=20261121o"></script>
+<script src="../assets/js/themes.js?v=20261128e"></script>
+<script src="../assets/js/pilihan.js?v=1"></script>
+<script src="../assets/js/pintu.js?v=2" defer></script>
+<script src="pasangan.js?v=20261128c"></script>
+<script src="coba.js?v=1"></script>
+</body>
+</html>

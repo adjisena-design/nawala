@@ -373,7 +373,7 @@
 
     wall();
     $('#sample-note').hidden = !D.sample;
-    $('#review').hidden = !D.sample;
+    $('#review').hidden = !D.sample || !/[?&]tinjau=1(&|$)/.test(location.search);   /* the review sheet is ours, not the visitor's */
   }
 
   function wording() {
@@ -731,13 +731,14 @@
   /* the couple's design (fonts, boxes, frames, opening, Nawala, added elements): assets/js/desain.js */
   if (window.NAWALA_DESIGN) NAWALA_DESIGN.apply(D.design);
   /* the editor (sunting.html) shows this page in a frame with ?edit=1: no opening, no music, everything visible */
-  var editing = /[?&]edit=1(&|$)/.test(location.search);
+  var editing = /[?&]edit=1(&|$)/.test(location.search), room = !!window.NAWALA_COBA;   /* room: the live preview in coba.html */
   window.NAWALA_PAGE = { replay: replay, inside: inside, setTheme: setTheme, setLevel: setLevel, editing: editing };
   if (editing) {
     root.classList.add('is-edit'); inside(); thrifty = true;
     $$('.rv').forEach(function (el) { el.classList.add('is-in'); });
     $$('.scene').forEach(function (s) { s.classList.add('is-near', 'is-live'); });
   }
+  if (room) { thrifty = true; inside(); }
   if (state.guest) { nameIn.value = state.guest; nameIn.dataset.auto = '1'; }
   showMusic(); refresh(); press(); tick();
 })();

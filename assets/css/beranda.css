@@ -9,7 +9,7 @@
 @property --a{syntax:"<angle>";initial-value:0deg;inherits:false}
 
 :root{
-  --bg:#fff; --ink:#3A3035; --muted:#8E8388; --lede:#5E5257; --line:#EFE9EA; --soft:#FBF7F8;
+  --bg:#fff; --ink:#3A3035; --muted:#75696F; --lede:#5E5257; --line:#EFE9EA; --soft:#FBF7F8;
   --pink:#F4A6C0; --blush:#FBDCE6; --seal:#D8436B;
   --rainbow:#F4A6C0,#F6C445,#9FE0C2,#9CC8F5,#C8A8F0,#F27BA6,#F4A6C0;
   --ease-expo:cubic-bezier(.16,1,.3,1); --ease-out:cubic-bezier(.22,1,.36,1); --ease-in-out:cubic-bezier(.65,0,.35,1); --dur:560ms;
