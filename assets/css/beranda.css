@@ -62,6 +62,8 @@ h2.duo{font-size:clamp(30px,4.6vw,52px)}
 .top.is-down{border-color:var(--line)}
 .mark{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.03em;text-decoration:none;min-height:44px}
 .mark img{border-radius:8px}
+/* Logo saja (ponsel) lebarnya 28px: area sentuh 44px tanpa menggeser apa pun. */
+.mark{padding-inline:8px;margin-inline:-8px}
 .top__nav{display:flex;gap:4px;margin-left:auto}
 .top__nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;font-size:16px;font-weight:500;text-decoration:none;color:var(--lede);transition:background-color .2s,color .2s}
 @media (hover:hover){.top__nav a:hover{background:var(--soft);color:var(--ink)}}
@@ -148,6 +150,8 @@ h2.duo{font-size:clamp(30px,4.6vw,52px)}
 .harga__isi{margin-top:26px;max-width:66ch;color:var(--lede)}
 .harga__lain{margin-top:14px;color:var(--lede)}
 .harga__lain a{font-weight:600;color:var(--ink)}
+/* 26 Des 2026: dua tautan dalam kalimat ini tingginya 22px. Tampilannya tetap, area sentuhnya 44px. */
+.harga__lain a{display:inline-block;padding:11px 0;margin:-11px 0}
 @media (min-width:760px){.harga{grid-template-columns:repeat(3,1fr);gap:16px}}
 
 /* ---------- 6. trust ---------- */
@@ -183,6 +187,8 @@ h2.duo{font-size:clamp(30px,4.6vw,52px)}
 .foot__brand p{margin-top:4px;font-size:15px;color:var(--muted)}
 .foot__links{display:flex;flex-wrap:wrap;gap:0 22px}
 .foot__links a{display:inline-flex;align-items:center;min-height:44px;font-size:16px;text-decoration:none}
+/* Tautan pendek ("Tim") lebarnya 26px: 9px area sentuh di tiap sisi, jarak antar tautan tetap. */
+.foot__links a{padding-inline:9px;margin-inline:-9px}
 @media (hover:hover){.foot__links a:hover{color:var(--ink);text-decoration:underline}}
 .foot__lang{display:flex;gap:6px}
 .foot__lang button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font:inherit;font-size:15px;color:var(--lede);cursor:pointer}
