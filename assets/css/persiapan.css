@@ -323,3 +323,5 @@
 .pm-proj__t small{color:var(--muted);font-size:.8125rem}
 .pm-proj .pm-wc__f{justify-content:flex-start;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){.pm-proj{transition:none}.pm-proj:hover{transform:none}}
+/* the team console went white; the timeline's frozen name column was left dark behind dark writing */
+.k--tim .pm-g__lab,.k--tim .pm-g__axis .pm-g__lab{background:#FFFDFB}

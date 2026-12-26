@@ -99,7 +99,7 @@ window.K = (function () {
   function tipShow(el) {
     if (!tipEl) { tipEl = doc.createElement('div'); tipEl.className = 'tip'; doc.body.appendChild(tipEl); }
     var r = el.getBoundingClientRect(), top = el.getAttribute('data-tip-top');
-    tipEl.innerHTML = el.getAttribute('data-tip');
+    tipEl.textContent = el.getAttribute('data-tip');   /* text only: tips carry titles that couples write */
     tipEl.style.left = Math.min(window.innerWidth - 90, Math.max(90, r.left + r.width / 2)) + 'px';
     tipEl.style.top = (r.top + (top ? r.height * (1 - parseFloat(top)) : 0) - 8) + 'px';
     tipEl.classList.add('is-on');

@@ -1,0 +1,14 @@
+# GitHub Pages: files that live in the repository but are not pages of the site. This keeps them off nawalainvite.com;
+# the repository itself is public, so anything secret must never be committed at all.
+exclude:
+  - CLAUDE.md
+  - PRODUCT.md
+  - README.md
+  - cloudflare
+  - supabase
+  - tools
+  - docs/sayembara-spec.md
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor/bundle

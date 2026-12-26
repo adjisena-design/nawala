@@ -181,7 +181,7 @@ button.chip:hover{background:var(--track)}
 .flow li:first-child i{background:var(--sun);opacity:1}
 
 /* lists */
-.rows{display:grid}
+.rows{display:grid;grid-template-columns:minmax(0,1fr)}
 .row{display:flex;align-items:center;gap:.8rem;padding:.6rem 0;border-top:1px solid var(--line);min-height:60px}
 .row:first-child{border-top:0}
 .row__t{min-width:0;flex:1}
@@ -776,3 +776,9 @@ body{font-size:.9375rem;line-height:1.5}
 /* the theme demo: the page's own stepper already shows the four stages */
 .is-demo-tema .demo-bar__steps{display:none}
 @media (min-width:900px){.cmp__art{aspect-ratio:auto;height:clamp(240px,calc(100svh - 560px),460px)}}
+/* guest list on phones: the name takes its own line, its three buttons sit under it (they used to run off the screen) */
+@media (max-width:699px){
+  #g-list .row{flex-wrap:wrap}
+  #g-list .row__t{flex:1 1 100%}
+  #g-list .row__t span{white-space:normal}
+}
