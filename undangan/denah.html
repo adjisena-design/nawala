@@ -103,6 +103,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="../assets/js/db.js?v=20261122s"></script>
+<script src="denah-lihat.js?v=20261226a"></script>
 <script>
 {
 const EN=/[?&]lang=en\b/.test(location.search)||(()=>{try{return (localStorage.getItem('nawala-lang')||'')==='en'}catch(e){return false}})();
@@ -166,9 +167,9 @@ function mk(type,o){const T=TYPES[type];const it=Object.assign({id:nid('i'),type
 function fitRows(it){it.w=r2(it.cols*.6);it.h=r2(it.rows*.65)}
 const plainRoom=()=>({id:nid('L'),name:t('Resepsi','Reception'),room:{w:20,h:20},bg:null,bgOn:true,bgOp:.35,items:[]});
 function fromServer(d){const sv=d.seating||{},guests=(d.guests||[]).map(g=>({id:g.id,name:g.name,size:g.party||1,group:g.grp||'',rsvp:RSVP[g.answer]||'belum'}));
- const groups=Array.isArray(sv.groups)?sv.groups.filter(g=>g&&g.name).map(g=>({id:g.name,name:g.name,color:g.color||'#8a8f99'})):[];
+ const groups=Array.isArray(sv.groups)?sv.groups.filter(g=>g&&g.name).map(g=>({id:String(g.name),name:String(g.name),color:NAWALA_DENAH.color(g.color,'#8a8f99')})):[];
  guests.forEach(g=>{if(g.group&&!groups.some(x=>x.id===g.group))groups.push({id:g.group,name:g.group,color:COLORS[groups.length%COLORS.length]})});
- const layouts=Array.isArray(sv.layouts)&&sv.layouts.length?sv.layouts:[plainRoom()];
+ const layouts=Array.isArray(sv.layouts)&&sv.layouts.length?sv.layouts.map(NAWALA_DENAH.clean):[plainRoom()];
  const ids=new Set(guests.map(g=>g.id));
  layouts.forEach(l=>(l.items||[]).forEach(it=>{if(Array.isArray(it.seat))it.seat=it.seat.map(x=>x&&ids.has(x)?x:null);if(!Array.isArray(it.off)&&isTblType(it.type))it.off=[]}));
  return{groups,guests,active:0,layouts,showPlan:sv.showPlan!==false}}
@@ -284,7 +285,7 @@ function zoomAt(f,cx,cy){const n=Math.max(6,Math.min(160,vp.s*f));vp.tx=cx-(cx-v
 function visibleGuests(ignoreSeat){return S.guests.filter(g=>{if(filt.rsvp&&g.rsvp!=='hadir')return false;if(filt.hide.has(g.group))return false;if(filt.q&&!g.name.toLowerCase().includes(filt.q))return false;if(!ignoreSeat){const r=remaining(g);if(filt.seat==='un'&&!r)return false;if(filt.seat==='in'&&r===g.size)return false}return true})}
 function renderGuests(){const all=S.guests.filter(g=>!filt.rsvp||g.rsvp==='hadir'),ppl=all.reduce((a,g)=>a+g.size,0),seated=all.reduce((a,g)=>a+g.size-remaining(g),0);
  $('#gTotal').textContent=t(`${seated}/${ppl} orang duduk`,`${seated}/${ppl} seated`);
- $('#gChips').innerHTML=S.groups.map(g=>`<button class="gchip" data-g="${g.id}" aria-pressed="${!filt.hide.has(g.id)}"><i style="background:${g.color}"></i>${esc(g.name)}</button>`).join('');
+ $('#gChips').innerHTML=S.groups.map(g=>`<button class="gchip" data-g="${esc(g.id)}" aria-pressed="${!filt.hide.has(g.id)}"><i style="background:${g.color}"></i>${esc(g.name)}</button>`).join('');
  const list=visibleGuests(),selIt=L().items.find(i=>i.id===sel);
  $('#gList').innerHTML=list.length?list.map(g=>{const n=g.size-remaining(g),hl=selIt&&selIt.seat&&selIt.seat.includes(g.id);
   return `<li data-g="${g.id}" class="${hl?'hl':''}"><i style="background:${GR(g.group).color}"></i><div><div class="nm">${esc(g.name)}</div><div class="sub">${g.size} ${t('orang','people')}${g.rsvp==='hadir'?'':`<span class="tag ${g.rsvp==='tidak'?'no':'q'}">${g.rsvp==='tidak'?t('tidak hadir','not coming'):t('belum jawab','no answer yet')}</span>`}</div></div><span class="cnt ${n===g.size?'full':''}">${n}/${g.size}</span><button class="gedit" data-ge="${g.id}" aria-label="${t('Ubah jumlah dan grup','Change size and group')}">&#8942;</button></li>`}).join(''):`<li class="empty">${filt.seat==='un'?t('Semua tamu di daftar ini sudah duduk.','Everyone in this list is seated.'):t('Tidak ada tamu yang cocok.','No guest matches.')}</li>`}

@@ -27,7 +27,7 @@ window.NAWALA_PM = (function () {
   function el(html) { var d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; }
   function todayStr() { var d = new Date(); return iso(d); }
   function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-  function day(s) { if (!s || !/^\d{4}-\d{2}-\d{2}/.test(s)) return null; var p = s.slice(0, 10).split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 12); }
+  function day(s) { if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(s)) return null; var p = s.slice(0, 10).split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 12); }
   function addDays(s, n) { var d = day(s); d.setDate(d.getDate() + n); return iso(d); }
   function diff(a, b) { return Math.round((day(b) - day(a)) / 86400000); }
   function fdate(s, short) { var d = day(s); return d ? K.date(d, short) + (short ? '' : ' ' + d.getFullYear()) : '-'; }
@@ -68,7 +68,7 @@ window.NAWALA_PM = (function () {
   var VSTAT = [['calon', 'Calon', 'Candidate'], ['dihubungi', 'Dihubungi', 'Contacted'], ['deal', 'Deal', 'Booked'], ['lunas', 'Lunas', 'Paid'], ['batal', 'Batal', 'Dropped']];
   var VCAT = ['Tempat', 'Katering', 'Dekorasi', 'MUA', 'Busana', 'Foto dan video', 'Musik', 'MC', 'Cincin', 'Suvenir', 'Undangan', 'Transportasi', 'Lain-lain'];
   var APPR = [['menunggu', 'Menunggu', 'Waiting'], ['disetujui', 'Disetujui', 'Approved'], ['revisi', 'Minta perubahan', 'Changes asked']];
-  function pick(list, k) { var s = list.filter(function (x) { return x[0] === k; })[0]; return s ? t(s[1], s[2]) : (k || ''); }
+  function pick(list, k) { var s = list.filter(function (x) { return x[0] === k; })[0]; return s ? t(s[1], s[2]) : ''; }
   function opts(list) { return list.map(function (x) { return [x[0], t(x[1], x[2])]; }); }
 
   var TABS = [['ringkasan', 'Ringkasan', 'Overview'], ['wbs', 'WBS', 'WBS'], ['kanban', 'Kanban', 'Kanban'], ['gantt', 'Gantt', 'Gantt'],
@@ -168,7 +168,11 @@ window.NAWALA_PM = (function () {
   /* ---------------------------------------------------------------- loading */
   function take(d) {
     S = d; items = {};
-    (d.items || []).forEach(function (i) { items[i.id] = i; });
+    (d.items || []).forEach(function (i) {
+      /* a start or due that is not a date would stop the timeline from drawing */
+      ['start', 'due'].forEach(function (k) { if (i.data && i.data[k] && !day(i.data[k])) delete i.data[k]; });
+      items[i.id] = i;
+    });
     Object.keys(queue).forEach(function (k) { var q = queue[k]; if (q.del) delete items[k]; else items[k] = Object.assign({}, items[k] || {}, q); });
   }
   function load(quiet) {
@@ -465,7 +469,7 @@ window.NAWALA_PM = (function () {
       var leaf = isLeaf(r), sp = span(r.id), d = r.data, s = leaf ? (d.start || d.due) : sp[0], e = leaf ? (d.due || d.start) : sp[1];
       h += '<div class="pm-g__r' + (leaf ? '' : ' is-sum') + '"><button type="button" class="pm-g__lab" data-edit="' + r.id + '" style="--dep:' + W.depth[r.id] + '"><small>' + esc(W.code[r.id]) + '</small>' + esc(label(r)) + '</button><div class="pm-g__lane">';
       if (s && e) {
-        var st = d.status || 'belum';
+        var st = STATUS.some(function (x) { return x[0] === d.status; }) ? d.status : 'belum';
         h += '<span class="pm-g__bar st-' + (leaf ? st : 'sum') + (leaf && overdue(d) ? ' is-late' : '') + '" data-bar="' + (leaf && canEdit() ? r.id : '') + '" style="left:' + x(s) + 'px;width:' + Math.max(pxd, (diff(s, e) + 1) * pxd) + 'px" data-tip="' + esc(label(r) + ': ' + fdate(s, true) + ' - ' + fdate(e, true)) + '">' +
           (leaf ? '' : '<i style="transform:scaleX(' + prog(r.id).toFixed(3) + ')"></i>') + (leaf && canEdit() ? '<b class="pm-g__h" data-end></b>' : '') + '</span>';
       } else if (leaf) h += '<span class="pm-g__none">' + t('tanpa tanggal', 'no dates') + '</span>';

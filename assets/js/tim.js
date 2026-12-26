@@ -177,7 +177,7 @@
     W.forEach(function (v, i) {
       var start = monday(now()); start.setDate(start.getDate() - (n - 1 - i) * 7);
       var label = K.date(start, true);
-      bars += '<button type="button" class="' + (i === n - 1 ? 'is-now' : '') + '" data-tip-top="' + (v / ceil).toFixed(3) + '" data-tip="' + esc(t('Minggu ', 'Week of ') + label + ': <b>' + v + '</b> ' + t('permintaan', 'requests')) + '"' +
+      bars += '<button type="button" class="' + (i === n - 1 ? 'is-now' : '') + '" data-tip-top="' + (v / ceil).toFixed(3) + '" data-tip="' + esc(t('Minggu ', 'Week of ') + label + ': ' + v + ' ' + t('permintaan', 'requests')) + '"' +
         ' aria-label="' + esc(t('Minggu ', 'Week of ') + label + ', ' + v + ' ' + t('permintaan', 'requests')) + '"><i style="--v:' + (v / ceil).toFixed(3) + '"></i></button>';
       xs += '<span>' + (i % 3 === 2 ? label : '') + '</span>';
     });
