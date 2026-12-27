@@ -1,8 +1,8 @@
 /* Nawala home page (reset of 10 Dec 2026). Loaded before gerak.js (the motion kit), because the language has to be
    in place before headings are split into lines.
-   The one action: a couple types two names and opens a working sample invitation that already carries them.
+   The one action: a couple types two names and lands in the Ruang Imajinasi (undangan/coba.html) with them filled in.
    The names travel in this tab's sessionStorage: "nawala-imajinasi" (the Imagination Room's own set, read by
-   undangan/imajinasi.js) and "nawala-coba" (tells undangan/pesan.js to show the order bar). Nothing is sent anywhere. */
+   undangan/coba.html and undangan/imajinasi.js) and "nawala-coba". Nothing is sent anywhere. */
 (function () {
   'use strict';
   var d = document, root = d.documentElement, WA = '6281379211628';
@@ -33,6 +33,9 @@
     var n = read();
     pb.textContent = n.b || 'Laras';
     pg.textContent = n.g || 'Bima';
+    names.style.fontSize = ''; [pb, pg].forEach(function (n) { n.style.cssText = 'white-space:nowrap;max-width:none'; });
+    var k = names.clientWidth / Math.max(pb.offsetWidth, pg.offsetWidth, 1);   /* a long name gets smaller, never breaks */
+    if (k < 1) names.style.fontSize = (parseFloat(getComputedStyle(names).fontSize) * k).toFixed(1) + 'px';
     names.classList.remove('is-ganti'); clearTimeout(beat);
     beat = setTimeout(function () { void names.offsetWidth; names.classList.add('is-ganti'); }, 260);
   }

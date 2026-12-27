@@ -182,7 +182,7 @@
 
     wall();
     $('#sample-note').hidden = !D.sample;
-    $('#review').hidden = !D.sample;
+    $('#review').hidden = !D.sample || !/[?&]tinjau=1(&|$)/.test(location.search);   /* the review sheet is ours, not the visitor's */
   }
 
   function wording() {
@@ -833,6 +833,12 @@
   if (state.guest) { nameIn.value = state.guest; nameIn.dataset.auto = '1'; }
   showMusic(); refresh(); press(); tick(); sinks();
   worlds.sky.classList.add('is-near'); fronts.sky.classList.add('is-near');
+  /* the live preview in coba.html: past the envelope at once, no film; the room asks for a step and for where we are */
+  window.NAWALA_PAGE = {
+    step: function () { var s = seq()[cur]; return s ? s.id : ''; },
+    go: function (id) { var i = seq().indexOf(document.getElementById(id)); if (i > -1) jump(i); }
+  };
+  if (window.NAWALA_COBA) { thrifty = true; enter(); }
   var later = function () { setTimeout(function () { primeFilm(); sinks(); }, 400); };
   if (document.readyState === 'complete') later(); else window.addEventListener('load', later);
 })();

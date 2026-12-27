@@ -24,10 +24,10 @@
     '.pintu[open]{display:grid}' +
     '.pintu::backdrop{background:rgba(70,48,58,.34)}' +
     '.pintu__box{position:relative;width:min(100%,30rem);height:fit-content;margin:auto;padding:1.5rem 1.3rem 1.4rem;border-radius:28px;background:#FFFDFB;color:#3A3035;' +
-      'font:400 17px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;box-shadow:0 0 0 1px rgba(216,67,107,.14),0 40px 90px -30px rgba(90,40,60,.45)}' +
+      'font:400 17px/1.55 "Plus Jakarta Sans","Jakarta",system-ui,sans-serif;box-shadow:0 0 0 1px rgba(216,67,107,.14),0 40px 90px -30px rgba(90,40,60,.45)}' +
     '.pintu__x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:#FBEFF3;color:#3A3035;cursor:pointer;display:grid;place-items:center}' +
     '.pintu__x svg,.pintu__ok svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}' +
-    '.pintu h2{margin:0 2.6rem .4rem 0;font:600 clamp(1.6rem,6vw,1.95rem)/1.12 Fraunces,Georgia,serif;letter-spacing:-.01em}' +
+    '.pintu h2{margin:0 2.6rem .4rem 0;font:650 clamp(1.5rem,5.6vw,1.85rem)/1.15 "Plus Jakarta Sans","Jakarta",system-ui,sans-serif;letter-spacing:-.03em}' +
     '.pintu p{margin:0}.pintu__lead{color:rgba(58,48,53,.82)}' +
     '.pintu form{display:grid;gap:.85rem;margin-top:1.1rem}' +
     '.pintu label{display:grid;gap:.3rem;font-weight:650}' +
@@ -46,7 +46,7 @@
     '.pintu__btn:hover{translate:0 -2px}.pintu__btn:active{translate:0 1px}' +
     '.pintu__btn--main{box-shadow:0 0 0 2px #fff,0 0 0 3.5px rgba(244,166,192,.9),0 0 22px rgba(244,166,192,.6),0 0 44px rgba(246,196,69,.35)}' +
     '.pintu__btn[disabled]{opacity:.6;cursor:default;translate:none}' +
-    '.pintu__small{font-size:17px;color:rgba(58,48,53,.7)}' +
+    '.pintu__small{font-size:15px;color:rgba(58,48,53,.7)}' +
     '.pintu__code{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin:1rem 0 .4rem;padding:.9rem 1rem;border-radius:20px;background:#FBEFF3}' +
     '.pintu__code b{font:700 clamp(1.25rem,5.4vw,1.6rem)/1.2 ui-monospace,Menlo,monospace;letter-spacing:.04em;color:#8E2F52;word-break:break-all}' +
     '.pintu__code .pintu__btn{min-height:44px;padding:.5rem 1rem;margin-left:auto}' +
@@ -60,7 +60,7 @@
     en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] };
   var X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>';
   var TITLE = {
-    kode: ['Buka semua tema', 'Open every theme'],
+    kode: ['Buka ruang pasangan', "Open a couple's room"],
     konsultasi: ['Konsultasi gratis', 'Free consultation'],
     harga: ['Daftar harga lengkap', 'The full price list'],
     imajinasi: ['Simpan gambar undangan kalian', 'Keep your invitation picture']
@@ -75,6 +75,7 @@
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
   }
 
+  function sendLabel() { return ctx.need === 'imajinasi' ? t('Kirim dan simpan gambar', 'Send and save the picture') : t('Kirim dan dapatkan kode', 'Send and get my code'); }
   function formView() {
     var y = new Date().getFullYear(), L = en() ? 'en' : 'id', need = ctx.need || 'kode';
     var months = MONTHS[L].map(function (m, i) { return '<option value="' + (i + 1) + '">' + m + '</option>'; }).join('');
@@ -82,20 +83,19 @@
     var tt = TITLE[need] || TITLE.kode;
     return '<button type="button" class="pintu__x" data-x aria-label="' + t('Tutup', 'Close') + '">' + X + '</button>' +
       '<h2 id="pintu-h">' + t(tt[0], tt[1]) + '</h2>' +
-      '<p class="pintu__lead">' + t('Isi sekali saja. Kalian langsung mendapat kode akses ke semua tema dan ruang pasangan, dan tim kami menghubungi lewat WhatsApp.',
-        'Fill this in once. You get an access code to every theme and the couple\'s room straight away, and our team contacts you on WhatsApp.') + '</p>' +
+      '<p class="pintu__lead">' + (need === 'imajinasi' ? t('Isi sekali saja, lalu gambarnya langsung tersimpan. Kami menyapa kalian lewat WhatsApp.', 'Fill this in once and the picture is saved. We say hello on WhatsApp.')
+        : t('Isi sekali saja. Kalian langsung mendapat kode ruang pasangan, dan kami menghubungi lewat WhatsApp.', "Fill this in once. You get a code for the couple's room straight away, and we contact you on WhatsApp.")) + '</p>' +
       '<form novalidate>' +
       '<label>' + t('Nama', 'Name') + '<input type="text" name="n" autocomplete="name" maxlength="80" placeholder="' + t('Nama kalian', 'Your name') + '"></label>' +
       '<label>' + t('Nomor WhatsApp', 'WhatsApp number') + '<input type="tel" name="w" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="0812 3456 7890"></label>' +
       '<fieldset><legend>' + t('Bulan pernikahan', 'Wedding month') + '</legend><div class="pintu__row"><select name="m" aria-label="' + t('Bulan', 'Month') + '">' + months + '</select>' +
         '<select name="y" aria-label="' + t('Tahun', 'Year') + '">' + years + '</select></div>' +
         '<label class="pintu__check"><input type="checkbox" name="tbd">' + t('Belum ditentukan', 'Not decided yet') + '</label></fieldset>' +
-      '<fieldset><legend>' + t('Yang kalian butuhkan', 'What you need') + '</legend>' +
-        '<label class="pintu__check"><input type="checkbox" checked disabled>' + t('Kode akses semua tema', 'An access code to every theme') + '</label>' +
+      (need === 'imajinasi' ? '' : '<fieldset><legend>' + t('Yang kalian butuhkan', 'What you need') + '</legend>' +
         '<label class="pintu__check"><input type="checkbox" name="konsultasi"' + (need === 'konsultasi' ? ' checked' : '') + '>' + t('Konsultasi gratis', 'A free consultation') + '</label>' +
-        '<label class="pintu__check"><input type="checkbox" name="harga"' + (need === 'harga' ? ' checked' : '') + '>' + t('Daftar harga lengkap', 'The full price list') + '</label></fieldset>' +
+        '<label class="pintu__check"><input type="checkbox" name="harga"' + (need === 'harga' ? ' checked' : '') + '>' + t('Daftar harga lengkap', 'The full price list') + '</label></fieldset>') +
       '<p class="pintu__err" role="alert" hidden></p>' +
-      '<button class="pintu__btn pintu__btn--main" type="submit">' + t('Kirim dan dapatkan kode', 'Send and get my code') + '</button>' +
+      '<button class="pintu__btn pintu__btn--main" type="submit">' + sendLabel() + '</button>' +
       '<p class="pintu__small">' + t('Data kalian hanya dipakai tim Nawala untuk menghubungi kalian.', 'Your details are only used by the Nawala team to contact you.') + '</p>' +
       '</form>';
   }
@@ -114,8 +114,7 @@
   function waHref(text) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text); }
 
   function doneView(a, c) {
-    var li = ['<li>' + t('Semua tema di koleksi Nawala terbuka di browser ini', 'Every theme in the Nawala collection is open in this browser') + '</li>',
-              '<li>' + t('Ruang pasangan: simpan, saring, dan bandingkan tema', "The couple's room: save, filter and compare themes") + '</li>'];
+    var li = ['<li>' + t('Kode ini membuka ruang pasangan: simpan dan bandingkan desain', "This code opens the couple's room: save and compare designs") + '</li>'];
     if (a.needs.indexOf('harga') >= 0) li.push('<li>' + t('Daftar harga lengkap kami kirim lewat WhatsApp', 'We send the full price list on WhatsApp') + '</li>');
     if (a.needs.indexOf('konsultasi') >= 0) li.push('<li>' + t('Tim kami menghubungi kalian untuk konsultasi', 'Our team contacts you for the consultation') + '</li>');
     var main = ctx.then ? '<button type="button" class="pintu__btn pintu__btn--main" data-go>' + esc(ctx.goLabel ? t(ctx.goLabel[0], ctx.goLabel[1]) : t('Lanjutkan', 'Continue')) + '</button>'
@@ -133,7 +132,8 @@
       '<h2 id="pintu-h" tabindex="-1">' + t('Kirim lewat WhatsApp', 'Send it on WhatsApp') + '</h2>' +
       '<p class="pintu__lead">' + t('Data kalian belum bisa kami simpan sekarang. Kirim pesan yang sudah kami siapkan, dan kami balas dengan kode akses kalian.',
         'We cannot save your details right now. Send the message we prepared, and we reply with your access code.') + '</p>' +
-      '<div class="pintu__acts" style="margin-top:1rem"><a class="pintu__btn pintu__btn--main" href="' + waHref(waText(a, '')) + '" target="_blank" rel="noopener">' + t('Buka WhatsApp', 'Open WhatsApp') + '</a></div>';
+      '<div class="pintu__acts" style="margin-top:1rem"><a class="pintu__btn pintu__btn--main" href="' + waHref(waText(a, '')) + '" target="_blank" rel="noopener">' + t('Buka WhatsApp', 'Open WhatsApp') + '</a>' +
+      (ctx.then ? '<button type="button" class="pintu__btn" data-go>' + esc(ctx.goLabel ? t(ctx.goLabel[0], ctx.goLabel[1]) : t('Lanjutkan', 'Continue')) + '</button>' : '') + '</div>';
   }
 
   function box() { return dlg.firstElementChild; }
@@ -160,8 +160,8 @@
       if (n.length < 2) return fail('Tulis nama kalian dulu.', 'Please write your name first.');
       if (w.length < 10 || w.length > 15) return fail('Nomor WhatsApp belum lengkap.', 'That WhatsApp number looks incomplete.');
       var a = { n: n.slice(0, 80), w: w, m: tbd.checked ? null : Number(f.elements.m.value), y: tbd.checked ? null : Number(f.elements.y.value), needs: ['kode'] };
-      if (f.elements.konsultasi.checked) a.needs.push('konsultasi');
-      if (f.elements.harga.checked) a.needs.push('harga');
+      if (f.elements.konsultasi && f.elements.konsultasi.checked) a.needs.push('konsultasi');
+      if (f.elements.harga && f.elements.harga.checked) a.needs.push('harga');
       if (ctx.need === 'imajinasi') a.needs.push('imajinasi');
       err.hidden = true;
       var DB = window.NAWALA_DB;
@@ -172,11 +172,12 @@
         .then(function (r) {
           if (r && r.code) {
             keep(r.code); render(doneView(a, r.code));
+            if (ctx.need === 'imajinasi' && ctx.then) ctx.then(r.code);   /* what they came for, at once */
             try { d.dispatchEvent(new CustomEvent('nawala-pintu', { detail: { code: r.code, needs: a.needs } })); } catch (x) {}
             var h = box().querySelector('h2'); if (h) try { h.focus(); } catch (x) {}
             return;
           }
-          if (r && r.denied === 'batas') { btn.disabled = false; btn.textContent = t('Kirim dan dapatkan kode', 'Send and get my code');
+          if (r && r.denied === 'batas') { btn.disabled = false; btn.textContent = sendLabel();
             return fail('Terlalu banyak percobaan dari jaringan ini. Coba lagi nanti, atau lanjut lewat WhatsApp.', 'Too many tries from this network. Try again later, or continue on WhatsApp.'); }
           render(handView(a));
         }, function () { render(handView(a)); });

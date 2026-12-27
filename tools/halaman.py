@@ -2,8 +2,8 @@
 """Nawala's reading pages, written from one place (owner, 23 Nov 2026: "more comprehensive explanation like Viding").
 
 Run from the repository root:  python3 tools/halaman.py
-It writes layanan/ (an overview and four product pages), faq/, mitra/, kabar/ (index and articles), and refreshes
-the blocks between <!-- gen:NAME --> and <!-- /gen:NAME --> in index.html (platform, paket, faq, kabar, footer links).
+It writes layanan/ (an overview and five product pages), faq/, mitra/, sayembara/, kabar/ (index and articles).
+The home page (index.html), tema/ and undangan/coba.html are written by hand; prices and terms here must match the home page.
 The site itself has no build step: the written files are committed. Edit the copy here, run this, commit both.
 Every visible string is a pair (Indonesian, English); the pages swap them with data-en (assets/js/halaman.js).
 Rules that hold here as everywhere: no invented evidence (no customers, testimonials or prices), no emojis,
@@ -12,7 +12,7 @@ no all-caps labels, no middle-dot taglines, no arrows inside buttons.
 import html, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = '20261123p2'   # bump when halaman.css / halaman.js change
+V = '20261226b'   # bump when halaman.css / halaman.js change
 
 def esc(s): return html.escape(s, quote=True)
 def T(p, tag='span', cls='', attrs=''):
@@ -123,26 +123,24 @@ def head(B, title, desc, title_en, garis=False, noindex=False):
 <title>{esc(title)}</title>
 <meta name="nawala-title-en" content="{esc(title_en)}">
 <meta name="description" content="{esc(desc)}">
-{ni}<meta name="theme-color" content="#FBF8F6">
+{ni}<meta name="theme-color" content="#FFFFFF">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
-<meta property="og:image" content="{B}assets/img/og.jpg">
+<meta property="og:image" content="https://nawalainvite.com/assets/img/og.jpg">
 <meta property="og:type" content="website">
 <link rel="icon" href="{B}assets/img/icon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="{B}assets/img/icon-180.png">
 <link rel="preload" href="{B}assets/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{B}assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 (function(){{var d=document.documentElement,q=new URLSearchParams(location.search);
 try{{var l=q.get('lang')||localStorage.getItem('nawala-lang');if(l==='en')d.lang='en'}}catch(e){{}}d.classList.add('js');}})();
 </script>
 <link rel="stylesheet" href="{B}assets/css/halaman.css?v={V}">
 <link rel="stylesheet" href="{B}assets/css/kit.css?v=20261123n1">
-<link rel="stylesheet" href="{B}assets/css/tanya.css?v=1">
+<link rel="stylesheet" href="{B}assets/css/tanya.css?v=2">
 {g}</head>
 <body>
 <a class="skip" href="#isi" data-en="Skip to content">Langsung ke isi</a>
-<div class="sky" aria-hidden="true"></div>
 '''
 
 def topbar(B, here=''):
@@ -152,17 +150,17 @@ def topbar(B, here=''):
         c = ' class="is-here"' if here == key else ''
         return f'<a{c} href="{href}" data-en="{esc(p[1])}">{esc(p[0])}</a>'
     links = (f'<details class="drop"><summary><span data-en="Services">Layanan</span>{CHEV}</summary><div class="drop__box">{drop}</div></details>'
-             + L('tema', B + 'tema/', ('Tema', 'Themes')) + L('paket', B + '#paket', ('Paket', 'Packages'))
-             + L('demo', B + '?buka=demo', ('Demo', 'Demo')) + L('faq', B + 'faq/', ('FAQ', 'FAQ')) + L('kabar', B + 'kabar/', ('Kabar', 'Journal')))
+             + L('tema', B + 'tema/', ('Desain', 'Designs')) + L('paket', B + '#harga', ('Harga', 'Price'))
+             + L('faq', B + 'faq/', ('Pertanyaan', 'Questions')) + L('kabar', B + 'kabar/', ('Kabar', 'Journal')))
     sheet = ''.join(f'<a href="{B}layanan/{s}/">{icon(ic)}<span data-en="{esc(n[1])}">{esc(n[0])}</span></a>' for s, ic, n, d in PRODUCTS)
     sheet += '<hr>' + ''.join(f'<a href="{h}">{icon(ic)}<span data-en="{esc(p[1])}">{esc(p[0])}</span></a>' for h, ic, p in [
-        (B + 'tema/', 'tema', ('Tema', 'Themes')), (B + '#paket', 'paket', ('Paket', 'Packages')), (B + '?buka=demo', 'demo', ('Coba demo', 'Try a demo')),
+        (B + 'tema/', 'tema', ('Desain', 'Designs')), (B + '#harga', 'paket', ('Harga', 'Price')), (B + 'demo/', 'demo', ('Coba demo', 'Try a demo')),
         (B + 'faq/', 'tanya', ('Pertanyaan umum', 'Questions')), (B + 'kabar/', 'kabar', ('Kabar Nawala', 'Nawala journal')),
         (B + 'mitra/', 'mitra', ('Kemitraan', 'Partnership')), (B + 'ruang/', 'ruang', ('Ruang pasangan', "The couple's room"))])
     sheet += '<hr><div class="lang" role="group" aria-label="Bahasa" data-en-label="Language"><button type="button" data-lang="id">ID</button><button type="button" data-lang="en">EN</button></div>'
     return f'''<header class="top">
   <div class="top__bar">
-    <a class="top__brand" href="{B}" aria-label="Nawala, halaman utama" data-en-label="Nawala, home page"><img src="{B}assets/img/nawala-hero-480.webp" width="480" height="413" alt=""><b>nawala</b></a>
+    <a class="top__brand" href="{B}" aria-label="Nawala, halaman utama" data-en-label="Nawala, home page"><img src="{B}assets/img/icon-64.png" width="28" height="28" alt=""><b>Nawala</b></a>
     <nav class="top__links" aria-label="Utama" data-en-label="Main">{links}</nav>
     <div class="lang lang--bar" role="group" aria-label="Bahasa" data-en-label="Language"><button type="button" data-lang="id">ID</button><button type="button" data-lang="en">EN</button></div>
     {wa_btn(('Pesan sekarang', 'Book now'), WA_BOOK, 'btn btn--glow top__cta-s')}
@@ -174,15 +172,15 @@ def topbar(B, here=''):
 def ajak(B, title, text, msg=WA_BOOK):
     return f'''<section class="ajak"><div class="wrap"><div class="ajak__box" data-rise>
   <div>{T(title, 'h2')}{T(text, 'p')}</div>
-  <div class="ajak__acts">{wa_btn(('Pesan sekarang', 'Book now'), msg)}<button type="button" class="btn btn--glass" data-pintu="konsultasi" data-en="Free consultation">Konsultasi gratis</button>{link_btn(('Coba demo gratis', 'Try a free demo'), B + '?buka=demo')}</div>
+  <div class="ajak__acts">{wa_btn(('Pesan sekarang', 'Book now'), msg)}<button type="button" class="btn btn--glass" data-pintu="konsultasi" data-en="Free consultation">Konsultasi gratis</button>{link_btn(('Coba dengan nama kalian', 'Try it with your names'), B + 'undangan/coba.html')}</div>
 </div></div></section>
 '''
 
 def footer(B):
     col1 = ''.join(f'<li><a href="{B}layanan/{s}/" data-en="{esc(n[1])}">{esc(n[0])}</a></li>' for s, ic, n, d in PRODUCTS)
-    col1 += f'<li><a href="{B}tema/" data-en="Themes">Tema</a></li><li><a href="{B}#paket" data-en="Packages">Paket</a></li>'
+    col1 += f'<li><a href="{B}tema/" data-en="Designs">Desain</a></li><li><a href="{B}#harga" data-en="Price">Harga</a></li>'
     col2 = ''.join(f'<li><a href="{h}" data-en="{esc(p[1])}">{esc(p[0])}</a></li>' for h, p in [
-        (B + 'faq/', ('Pertanyaan umum', 'Questions')), (B + '?buka=demo', ('Coba demo', 'Try a demo')), (B + 'mitra/', ('Kemitraan', 'Partnership')),
+        (B + 'faq/', ('Pertanyaan umum', 'Questions')), (B + 'demo/', ('Coba demo', 'Try a demo')), (B + 'mitra/', ('Kemitraan', 'Partnership')),
         (B + 'sayembara/', ('Sayembara karya', 'Art contest')), (B + 'kabar/', ('Kabar Nawala', 'Nawala journal')), (B + 'ruang/', ('Ruang pasangan', "The couple's room")), (B + 'tim/', ('Konsol tim', 'Team console'))])
     return f'''<footer class="foot">
   <div class="wrap">
@@ -201,7 +199,7 @@ def footer(B):
 
 def scripts(B, garis=False):
     g = f'<script type="module" src="{B}assets/js/garis.js?v=6"></script>\n' if garis else ''
-    return f'<script src="{B}assets/js/origin.js?v=3" defer></script>\n<script src="{B}assets/js/db.js" defer></script>\n<script src="{B}assets/js/pintu.js?v=1" defer></script>\n<script src="{B}assets/js/tanya.js?v=1" defer></script>\n<script src="{B}assets/js/halaman.js?v={V}" defer></script>\n{g}</body>\n</html>\n'
+    return f'<script src="{B}assets/js/origin.js?v=3" defer></script>\n<script src="{B}assets/js/db.js" defer></script>\n<script src="{B}assets/js/pintu.js?v=2" defer></script>\n<script src="{B}assets/js/tanya.js?v=1" defer></script>\n<script src="{B}assets/js/halaman.js?v={V}" defer></script>\n{g}</body>\n</html>\n'
 
 def crumb(B, items):
     out = [f'<a href="{B}" data-en="Home">Beranda</a>']
@@ -263,17 +261,15 @@ def phone(B, src, label=('Putar undangan contoh', 'Play the sample invitation'))
 
 # ---------- questions, one list reused by the FAQ page, the product pages and the home page ----------
 Q = {
- 'pesan': (('Bagaimana cara memesan?', 'How do I book?'), [
-   ('Jawab tiga pertanyaan di halaman utama, atau langsung chat kami lewat WhatsApp. Kami membalas, lalu mengirim kode akses ke ruang pasangan kalian. Di sana kalian memilih tema dan mengisi data, atau cukup mengirimnya lewat WhatsApp.',
-    'Answer three questions on the home page, or simply chat with us on WhatsApp. We reply and send you an access code to your couple\'s room. There you choose a theme and fill in your details, or you just send them to us on WhatsApp.'),
-   ('Tim kami memeriksa, merapikan, lalu menerbitkannya. Pendamping kalian dari tim Nawala menemani dari awal sampai hari H.',
-    'Our team checks it, polishes it and publishes it. Your companion from the Nawala team stays with you from the start to the day itself.')]),
+ 'pesan': (('Bagaimana cara memesan?', 'How do I book?'),
+   ('Pilih desain, coba dengan nama dan foto kalian, lalu tekan Pesan. Pesan WhatsApp yang terbuka sudah berisi pilihan kalian. Setelah itu cukup kirim data dan foto; kami yang mengerjakan, kalian memeriksa, lalu undangan siap dikirim.',
+    'Pick a design, try it with your names and photos, then press Order. The WhatsApp message that opens already holds your choices. After that, just send your details and photos: we build it, you check it, and it is ready to send.')),
  'bayar': (('Bagaimana sistem pembayarannya?', 'How does payment work?'),
-   ('Pembayaran dilunasi sebelum hari acara, lewat transfer bank ke rekening Nawala. Pembayaran dengan QRIS segera tersedia. Rincian tagihan kami kirim lewat WhatsApp setelah paket kalian disepakati.',
-    'Payment is made in full before the event, by bank transfer to Nawala\'s account. Payment by QRIS is coming soon. We send the itemised bill on WhatsApp once your package is agreed.')),
+   ('Dibayar penuh sebelum kami mulai mengerjakan, lewat transfer bank. Saat itu kalian sudah melihat desainnya dengan nama kalian sendiri. QRIS segera tersedia.',
+    'Paid in full before we start, by bank transfer. By then you have already seen the design with your own names. QRIS is coming soon.')),
  'harga': (('Berapa harganya?', 'How much does it cost?'),
-   ('Harga mengikuti tingkat tema, layanan yang dipilih, jumlah tamu, dan kota acara. Tanyakan lewat WhatsApp; kami membalas dengan rincian lengkap untuk pernikahan kalian, tanpa biaya tersembunyi.',
-    'The price depends on the theme tier, the services you choose, the number of guests and the city of the event. Ask us on WhatsApp and we reply with a full breakdown for your wedding, with no hidden costs.')),
+   ('Undangan Klasik Rp449rb, Dunia Rp799rb, dan Kustom mulai Rp2,5jt. Layanan di hari-H, seperti buku tamu digital dan live streaming, dihitung terpisah menurut jumlah tamu dan kota acara; tanyakan lewat WhatsApp.',
+    'A Klasik invitation is Rp449k, Dunia Rp799k, and Kustom from Rp2.5m. Wedding-day services such as the digital guestbook and live streaming are quoted separately by number of guests and city; ask us on WhatsApp.')),
  'kapan': (('Kapan saya bisa menghubungi Nawala?', 'When can I reach Nawala?'),
    ('Kapan saja. Layanan pelanggan kami siap 24 jam setiap hari lewat WhatsApp, untuk konsultasi tema, buku tamu, live streaming, maupun pemesanan.',
     'Any time. Our customer service is there around the clock, every day, on WhatsApp, for questions about themes, the guestbook, live streaming or a booking.')),
@@ -281,11 +277,11 @@ Q = {
    ('Ya. Setiap pesanan mendapat satu pendamping khusus dari tim Nawala, dari memilih tema sampai hari H. Kalian tidak perlu menjelaskan ulang kepada orang yang berbeda-beda.',
     'Yes. Every booking has one dedicated companion from the Nawala team, from choosing the theme to the day itself. You never have to explain things again to someone new.')),
  'nol': (('Apakah kami harus membuat undangan dari nol?', 'Do we have to make the invitation from scratch?'),
-   ('Tidak. Pilih tema dari koleksi Nawala lalu isi data kalian. Kalau ingin mengubah tampilan, kalian bisa menyuntingnya sendiri di editor desain: huruf, kotak di balik tulisan, bingkai foto, dan elemen hiasan. Kalau ingin sesuatu yang benar-benar baru, pilih tema Kustom.',
-    'No. Choose a theme from the Nawala collection and fill in your details. To change how it looks you can edit it yourselves in the design editor: fonts, the boxes behind text, photo frames and decorative elements. For something entirely new, choose a Custom theme.')),
+   ('Tidak. Pilih tema dari koleksi Nawala lalu isi data kalian. Kalau ingin mengubah tampilan, kalian bisa menyuntingnya sendiri di editor desain: huruf, kotak di balik tulisan, bingkai foto, dan elemen hiasan. Kalau ingin sesuatu yang benar-benar baru, pilih Kustom.',
+    'No. Choose a theme from the Nawala collection and fill in your details. To change how it looks you can edit it yourselves in the design editor: fonts, the boxes behind text, photo frames and decorative elements. For something entirely new, choose Kustom.')),
  'revisi': (('Berapa kali kami boleh merevisi?', 'How many revisions can we make?'),
-   ('Tanpa batas sampai kalian puas. Setelah undangan tayang pun perubahan tetap bisa dibuat; tim kami memeriksanya lalu menerbitkannya ulang.',
-    'As many as you need until you are happy. Even after the invitation is live, changes can still be made; our team checks them and publishes again.')),
+   ('Dua kali sebelum undangan tayang. Salah ketik nama, tanggal, dan tempat selalu kami perbaiki, sebelum maupun sesudahnya.',
+    'Two rounds before the invitation goes live. Typos in names, dates and places are always fixed, before or after.')),
  'kirim': (('Bagaimana undangan dikirim ke tamu?', 'How is the invitation sent to guests?'),
    ('Setiap tamu punya tautan atas namanya sendiri. Kalian bisa mengirimnya otomatis lewat WhatsApp ke seluruh daftar tamu sekaligus dari ruang kalian, atau mengirimnya satu per satu dengan pesan yang sudah disiapkan.',
     "Every guest has a link in their own name. You can send them automatically on WhatsApp to the whole guest list at once from your room, or one by one with a message we have prepared.")),
@@ -338,17 +334,17 @@ Q = {
    ('Sampai 30 hari setelah tanggal pernikahan, sehingga pelunasan vendor dan berkas terakhir masih bisa kalian selesaikan.',
     'Until 30 days after the wedding date, so you can still settle the last vendor payments and files.')),
  'pmtambah': (('Apakah Persiapan termasuk di setiap pesanan?', 'Is Persiapan part of every booking?'),
-   ('Bagian pengerjaan undangan selalu ada untuk setiap pesanan, di semua tingkat tema. Perencanaan pernikahan penuh, dari gedung, katering, rias, sampai dekorasi, adalah layanan tambahan yang kami aktifkan bila kalian memesannya.',
-    'The invitation work is there for every booking, at every theme tier. Full wedding planning, from the venue and catering to make-up and decoration, is an add-on we switch on when you book it.')),
+   ('Bagian pengerjaan undangan selalu ada untuk setiap pesanan, di semua jenis undangan. Perencanaan pernikahan penuh, dari gedung, katering, rias, sampai dekorasi, adalah layanan tambahan yang kami aktifkan bila kalian memesannya.',
+    'The invitation work is there for every booking, with every kind of invitation. Full wedding planning, from the venue and catering to make-up and decoration, is an add-on we switch on when you book it.')),
  'data': (('Di mana data tamu disimpan, dan siapa yang bisa melihatnya?', 'Where is guest data kept, and who can see it?'),
    ('Di basis data Nawala. Daftar tamu, jawaban, dan ucapan hanya bisa dilihat oleh kalian dan tim Nawala. Seorang tamu hanya melihat undangannya sendiri dan mejanya sendiri, tidak pernah daftar tamu lain.',
     "In Nawala's database. The guest list, answers and wishes can only be seen by you and the Nawala team. A guest only sees their own invitation and their own table, never the list of other guests.")),
  'kode': (('Untuk apa kode akses?', 'What is the access code for?'),
-   ('Kode akses membuka ruang pasangan kalian: menyimpan dan menyaring tema, mengisi data, menyunting desain, mengelola tamu, dan Persiapan. Kode baru berlaku 30 hari, dan kami perpanjang selama kalian membutuhkannya.',
-    'The access code opens your couple\'s room: saving and narrowing themes, filling in details, editing the design, managing guests, and Persiapan. A new code is valid for 30 days, and we extend it for as long as you need it.')),
+   ('Kode akses membuka ruang pasangan kalian: mengisi data, mengelola tamu, dan melihat persiapannya. Kode ini kalian terima setelah memesan. Untuk melihat dan mencoba desain, kalian tidak perlu kode.',
+    "The access code opens your couple's room: filling in details, managing guests and following the preparations. You receive it after ordering. To look at and try designs you need no code.")),
  'tema': (('Ada berapa tema?', 'How many themes are there?'),
-   (f'Saat ini {N["tema"]} tema dalam empat tingkat: {N["dasar"]} Dasar, {N["premium"]} Premium, {N["eksklusif"]} Eksklusif, ditambah Kustom yang dibuat khusus. {N["contoh"]} di antaranya sudah punya undangan contoh yang bisa dibuka.',
-    f'Right now there are {N["tema"]} themes in four tiers: {N["dasar"]} Basic, {N["premium"]} Premium, {N["eksklusif"]} Exclusive, plus Custom, made just for you. {N["contoh"]} of them already have a sample invitation you can open.')),
+   ('Lebih dari 200 desain yang bisa langsung kalian coba. Klasik adalah undangan gulir yang akrab, Dunia membawa tamu masuk ke dalam pemandangan. Kalau ingin yang tidak dimiliki siapa pun, ada Kustom.',
+    'More than 200 designs you can try right away. Klasik is the familiar scrolling invitation; Dunia takes guests into the scenery. For something nobody else has, there is Kustom.')),
  'rsvpasisten': (('Apa bedanya Asisten RSVP dengan RSVP di undangan?', 'How is RSVP Assistance different from the RSVP in the invitation?'),
    ('RSVP di undangan menunggu tamu menjawab sendiri. Asisten RSVP berarti tim Nawala yang aktif menanyakan: mengirim, mengingatkan, dan pada skema duduk menelepon, sampai jawabannya lengkap.',
     'The RSVP in the invitation waits for guests to answer on their own. RSVP Assistance means the Nawala team actively asks: sending, reminding and, in the seated scheme, calling, until the answers are complete.')),
@@ -362,11 +358,11 @@ Q = {
    ('Untuk acara di Kota Bandung, tidak ada biaya transportasi tambahan. Untuk kota lain, kami menghitungnya bersama kalian saat menyusun penawaran.',
     'For events in the city of Bandung there is no extra transport charge. For other cities we work it out with you when we put the quote together.')),
  'konsultasi': (('Apakah konsultasinya gratis?', 'Is the consultation free?'),
-   ('Gratis. Isi nama, nomor WhatsApp, dan bulan pernikahan sekali saja; kalian langsung mendapat kode akses untuk membuka semua tema, dan tim kami menghubungi untuk konsultasi atau mengirim daftar harga.',
-    'Free. Fill in your name, WhatsApp number and wedding month once; you get an access code that opens every theme straight away, and our team contacts you for the consultation or sends the price list.')),
+   ('Gratis. Tulis lewat WhatsApp kapan saja, atau tinggalkan nama dan nomor kalian dan kami yang menghubungi.',
+    'Free. Write to us on WhatsApp any time, or leave your name and number and we contact you.')),
  'imajinasi': (('Bisakah kami mencoba tema dengan foto kami sendiri?', 'Can we try a theme with our own photos?'),
-   ('Bisa. Buka undangan contoh mana pun, lalu ketuk Ruang Imajinasi. Masukkan foto, nama, dan tanggal kalian, dan undangan langsung menampilkannya. Foto tetap di ponsel kalian dan tidak dikirim ke mana pun.',
-    'Yes. Open any sample invitation and tap Imagination Room. Put in your photos, names and date, and the invitation shows them at once. The photos stay on your phone and are not sent anywhere.')),
+   ('Bisa, di Ruang Imajinasi. Pilih desain, isi nama, lalu masukkan foto; undangannya langsung berubah. Foto tetap di perangkat kalian dan tidak dikirim ke kami.',
+    'Yes, in the Imagination Room. Pick a design, fill in your names and add your photos; the invitation changes at once. The photos stay on your device and are not sent to us.')),
 }
 def qs(*keys, pop=()): return qa([Q[k] for k in keys], keys, pop)
 
@@ -426,17 +422,17 @@ PRODUCT_COPY['undangan-digital'] = dict(
  h1=('Undangan yang menyapa setiap tamu dengan namanya.', 'An invitation that greets every guest by name.'),
  lead=('Setiap tamu menerima suratnya sendiri. Undangan dibuka seperti hadiah, membawa tamu ke dunia yang kalian pilih, lalu mencatat jawaban dan ucapan mereka. Di hari H, tautan yang sama menjadi tanda masuk dan penunjuk meja.',
        'Every guest receives a letter of their own. It opens like a gift, takes them into the world you chose, then records their answer and their wishes. On the day, the same link becomes their entry pass and their table finder.'),
- chips=[(f'{N["tema"]} tema', f'{N["tema"]} themes'), (f'{N["contoh"]} contoh siap dibuka', f'{N["contoh"]} samples to open'), ('Revisi tanpa batas', 'Unlimited revisions'), ('Indonesia dan Inggris', 'Indonesian and English')],
- acts=[(('Lihat koleksi tema', 'See the themes'), '../../tema/')],
+ chips=[('Lebih dari 200 desain', 'More than 200 designs'), ('Coba dengan nama kalian', 'Try it with your names'), ('Dua kali revisi', 'Two rounds of revision'), ('Indonesia dan Inggris', 'Indonesian and English')],
+ acts=[(('Lihat semua desain', 'See all designs'), '../../tema/')],
  wa=('Halo Nawala, saya ingin memesan undangan digital.', 'Hello Nawala, I would like to book a digital invitation.'),
  fig='amplop', fignote=('Gerakkan kursor atau geser dengan jari: amplopnya terbuka.', 'Move your cursor or drag with a finger: the envelope opens.'),
- ajak=(('Mulai undangan kalian hari ini.', 'Start your invitation today.'), ('Ceritakan tanggal dan tema impian kalian lewat WhatsApp. Kami kirim kode akses ruang pasangan, dan pendamping kalian siap membantu.', 'Tell us your date and your dream theme on WhatsApp. We send the access code to your couple\'s room, and your companion is ready to help.')),
+ ajak=(('Mulai undangan kalian hari ini.', 'Start your invitation today.'), ('Pilih desainnya, coba dengan nama kalian, lalu pesan lewat WhatsApp.', 'Pick a design, try it with your names, then order on WhatsApp.')),
 )
 def _ud_blocks():
     def feats_b(B):
         return S(sec_head(('Semua yang dibutuhkan undangan kalian.', 'Everything your invitation needs.'),
-                          ('Bukan sekadar halaman dengan nama dan tanggal. Ini yang kalian dapatkan di setiap undangan Nawala, apa pun tingkat temanya.',
-                           'Not just a page with names and a date. This is what every Nawala invitation gives you, whatever its tier.')) + feats([
+                          ('Bukan sekadar halaman dengan nama dan tanggal. Ini yang kalian dapatkan di setiap undangan Nawala, apa pun jenisnya.',
+                           'Not just a page with names and a date. This is what every Nawala invitation gives you, whichever kind you choose.')) + feats([
           ('nama', ('Atas nama tiap tamu', "In each guest's name"), ('Setiap tamu punya tautan sendiri. Undangan terbuka dengan amplop bertuliskan namanya, sehingga terasa ditujukan kepadanya dan benar-benar dibuka, bukan dilewati di grup chat.',
             'Every guest has a link of their own. It opens with an envelope bearing their name, so it feels addressed to them and actually gets opened, not scrolled past in a group chat.')),
           ('kirim', ('Kirim otomatis lewat WhatsApp', 'Automatic sending on WhatsApp'), ('Kirim ke seluruh daftar tamu sekaligus dari ruang kalian, dengan nama tiap tamu terisi sendiri. Pengiriman berjalan lewat jalur resmi WhatsApp Business milik Nawala, jadi nomor pribadi kalian aman.',
@@ -460,8 +456,8 @@ def _ud_blocks():
             f'Edit it yourselves as in Canva, with no code: {N["huruf"]} fonts, a box behind every text, {N["bingkai"]} photo frames, {N["elemen"]} decorative elements, and the opening. Every change is checked by our team before it goes live.')),
           ('orang', ('Pendamping khusus', 'A dedicated companion'), ('Satu orang dari tim Nawala menemani kalian dari memilih tema sampai hari H, dan layanan pelanggan siap 24 jam lewat WhatsApp.',
             'One person from the Nawala team stays with you from choosing a theme to the day itself, and customer service is there around the clock on WhatsApp.')),
-          ('ulang', ('Revisi tanpa batas', 'Unlimited revisions'), ('Ubah sampai kalian puas, juga setelah undangan tayang. Tim kami memeriksa lalu menerbitkannya ulang.',
-            'Change it until you are happy, even after it is live. Our team checks it and publishes again.')),
+          ('ulang', ('Dua kali revisi', 'Two rounds of revision'), ('Kalian memeriksa sebelum undangan tayang, dan kami perbaiki dua kali. Salah ketik nama, tanggal, dan tempat selalu kami perbaiki.',
+            'You check before it goes live, and we revise twice. Typos in names, dates and places are always fixed.')),
           ('bahasa', ('Indonesia dan Inggris', 'Indonesian and English'), ('Setiap teks tersedia dalam dua bahasa dan tamu menggantinya dengan satu tombol, tanpa terjemahan otomatis yang kaku.',
             'Every line is there in two languages and guests switch with one button, with no stiff machine translation.')),
           ('musik', ('Musik, peta, dan hitung mundur', 'Music, map and countdown'), ('Musik latar, hitung mundur, tombol simpan ke kalender, peta lokasi tiap acara, galeri foto, kisah kalian, kode busana, dan tautan siaran langsung.',
@@ -481,33 +477,30 @@ def _ud_blocks():
         ]))
     def tiers_b(B):
         cards = [
-          (('Dasar', 'Basic'), f'{N["dasar"]}', ('Undangan gulir yang akrab dan terbukti disukai: satu lukisan atau foto, kartu yang mudah dibaca, bingkai untuk foto kalian. Dua keluarga: foto dan lukisan.',
-            'The familiar scrolling invitation people already love: one painting or photo, easy-to-read cards, frames for your photos. Two families: photographic and painted.'), B + 'tema/?tier=dasar'),
-          (('Premium', 'Premium'), f'{N["premium"]}', ('Dunia yang bisa dimasuki: film pembuka, panel kaca di dalam pemandangan, satu geser satu langkah, dan Nawala yang menemani tamu. Setiap dunia punya arah perjalanannya sendiri.',
-            'A world to walk into: an opening film, glass panels standing in the scenery, one swipe one step, and Nawala guiding the guest. Every world has its own direction of travel.'), B + 'tema/?tier=premium'),
-          (('Eksklusif', 'Exclusive'), f'{N["eksklusif"]}', ('Dijual kepada satu pasangan saja. Setelah dimiliki, tema itu tidak dipakai lagi untuk siapa pun dan ditandai sebagai milik kalian.',
-            'Sold to one couple only. Once it is yours, it is never used for anyone else and is marked as owned.'), B + 'tema/?tier=eksklusif'),
-          (('Kustom', 'Custom'), None, ('Dibuat dari nol dari inspirasi kalian sendiri: kirim foto, video, atau cerita, lalu panggilan video sampai kami benar-benar paham, rancangan untuk kalian setujui, dan produksi.',
-            'Built from scratch from your own inspiration: send photos, videos or a story, then a video call until we truly understand, a concept for you to approve, and production.'), B + 'tema/?tier=kustom'),
+          ('Klasik', ('Rp449rb', 'Rp449k'), ('Undangan gulir yang akrab bagi semua tamu: satu lukisan atau foto, kartu yang mudah dibaca, dan bingkai untuk foto kalian.',
+            'The scrolling invitation everyone knows: one painting or photo, easy-to-read cards, and frames for your photos.'), B + 'tema/?jenis=klasik'),
+          ('Dunia', ('Rp799rb', 'Rp799k'), ('Tamu masuk ke sebuah dunia: film pembuka, lalu adegan demi adegan, dengan Nawala yang menemani.',
+            'Guests walk into a world: an opening film, then scene after scene, with Nawala beside them.'), B + 'tema/?jenis=dunia'),
+          ('Kustom', ('Mulai Rp2,5jt', 'From Rp2.5m'), ('Dibuat dari nol hanya untuk satu pasangan: kirim inspirasi kalian, panggilan video, rancangan untuk kalian setujui, lalu produksi.',
+            'Built from scratch for one couple only: send your inspiration, a video call, a concept for you to approve, then production.'), None),
         ]
         h = ''
-        for nm, n, txt, href in cards:
-            cnt = f'<span class="n" data-en="{n} themes">{n} tema</span>' if n else '<span class="n" data-en="Made for you">Dibuat untuk kalian</span>'
-            h += f'<article class="card" data-rise>{T(nm, "h3")}{cnt}{T(txt, "p")}{link_btn(("Lihat tema " + nm[0], "See " + nm[1] + " themes"), href)}</article>'
-        return S(sec_head(('Empat tingkat tema.', 'Four theme tiers.'), ('Dari yang sederhana dan aman sampai yang hanya untuk kalian. Fiturnya sama di semua tingkat; yang berbeda adalah pengalaman dan keunikannya.',
-                                                                  'From simple and safe to made only for you. The features are the same at every tier; what changes is the experience and how unique it is.')) + f'<div class="cards cards--4">{h}</div>', glass=False)
+        for nm, price, txt, href in cards:
+            go = link_btn(('Lihat desain ' + nm, 'See ' + nm + ' designs'), href) if href else wa_btn(('Tanya Kustom', 'Ask about Kustom'), ('Halo Nawala, kami ingin berdiskusi tentang Undangan Kustom.', 'Hello Nawala, we would like to talk about a Kustom invitation.'), 'btn btn--glass')
+            h += f'<article class="card" data-rise><h3>{nm}</h3>{T(price, "span", "n")}{T(txt, "p")}{go}</article>'
+        return S(sec_head(('Tiga jenis undangan.', 'Three kinds of invitation.'), ('Dari yang sederhana dan aman sampai yang hanya untuk kalian. Isinya sama; yang berbeda adalah pengalaman dan keunikannya.',
+                                                                  'From simple and safe to made only for you. What is included is the same; what changes is the experience and how unique it is.')) + f'<div class="cards cards--3">{h}</div>', glass=False)
     def live_b(B):
         return S(f'''<div class="live"><div>{sec_head(('Coba sendiri, sebagai tamu.', 'Try it yourself, as a guest.'), ('Ini undangan contoh sungguhan untuk pasangan contoh Laras dan Bima. Ketuk amplopnya, lalu jelajahi langkah demi langkah seperti tamu kalian nanti.', 'This is a real sample invitation for our sample couple, Laras and Bima. Tap the envelope, then walk it step by step as your guests will.'))}
-          <div class="head__acts">{link_btn(('Buka contoh Premium di tab baru', 'Open the Premium sample in a new tab'), B + 'undangan/?to=Bapak+dan+Ibu+Santoso', lang=True, new=True)}{link_btn(('Buka contoh Dasar', 'Open a Basic sample'), B + 'undangan/dasar.html?tema=sage&to=Bapak+dan+Ibu+Santoso', lang=True, new=True)}</div>
+          <div class="head__acts">{link_btn(('Buka contoh Dunia di tab baru', 'Open the Dunia sample in a new tab'), B + 'undangan/?to=Bapak+dan+Ibu+Santoso', lang=True, new=True)}{link_btn(('Buka contoh Klasik', 'Open a Klasik sample'), B + 'undangan/dasar.html?tema=sage&to=Bapak+dan+Ibu+Santoso', lang=True, new=True)}</div>
           {T(('Pengantin dalam contoh adalah Nawala, surat bersayap kami. Foto kalian sendiri yang nanti menggantikannya.', 'The bride and groom in the sample are Nawala, our winged letter. Your own photos take its place.'), 'p', 'note')}</div>
           {phone(B, 'undangan/?to=Bapak+dan+Ibu+Santoso')}</div>''')
     def how_b(B):
         return S(sec_head(('Dari pesan pertama sampai tayang.', 'From the first message to live.')) + steps([
-          (('Hubungi kami', 'Get in touch'), ('Jawab tiga pertanyaan di halaman utama atau chat lewat WhatsApp: nama, bulan pernikahan, dan nomor yang bisa dihubungi.', 'Answer three questions on the home page or chat on WhatsApp: your name, the wedding month and a number to reach you.'), ('Kalian', 'You')),
-          (('Terima kode akses', 'Receive your access code'), ('Kami membalas dan mengirim kode akses ke ruang pasangan kalian, tempat semua pekerjaan berlangsung.', 'We reply and send the access code to your couple\'s room, where all the work happens.'), ('Tim Nawala', 'Nawala team')),
-          (('Pilih tema', 'Choose a theme'), ('Jawab lima pertanyaan singkat, geser untuk menyimpan atau melewati, lalu persempit pilihan sampai tersisa satu. Kalian bisa meminta panggilan video bila ingin berdiskusi.', 'Answer five short questions, swipe to save or pass, then narrow it down to one. Ask for a video call whenever you want to talk it through.'), ('Kalian', 'You')),
+          (('Pilih desain dan coba', 'Pick a design and try it'), ('Masukkan nama, tanggal, dan foto kalian di Ruang Imajinasi. Undangannya langsung berubah, gratis dan tanpa mendaftar.', 'Put your names, date and photos into the Imagination Room. The invitation changes at once, free and with no sign-up.'), ('Kalian', 'You')),
+          (('Pesan lewat WhatsApp', 'Order on WhatsApp'), ('Pesannya sudah berisi desain dan pilihan kalian. Kami membalas dan mengirim kode akses ke ruang pasangan kalian.', "The message already holds your design and choices. We reply and send the access code to your couple's room."), ('Kalian dan tim Nawala', 'You and the Nawala team')),
           (('Isi data', 'Fill in your details'), ('Nama, orang tua, acara, foto, kisah, amplop digital, dan daftar tamu, langsung di ruang kalian. Atau kirim semuanya lewat WhatsApp dan kami yang mengisikan.', 'Names, parents, events, photos, your story, digital gift and the guest list, right in your room. Or send it all on WhatsApp and we fill it in.'), ('Kalian atau tim Nawala', 'You or the Nawala team')),
-          (('Diperiksa dan disempurnakan', 'Checked and refined'), ('Tim kami memeriksa setiap teks dan foto, merapikan tampilan, lalu mengirim pratinjau. Revisi sebanyak yang kalian perlukan.', 'Our team checks every word and photo, polishes the layout and sends a preview. As many revisions as you need.'), ('Tim Nawala', 'Nawala team')),
+          (('Diperiksa dan disempurnakan', 'Checked and refined'), ('Tim kami memeriksa setiap teks dan foto, merapikan tampilan, lalu mengirim pratinjau. Ada dua kali revisi sebelum tayang.', 'Our team checks every word and photo, polishes the layout and sends a preview. There are two rounds of revision before it goes live.'), ('Tim Nawala', 'Nawala team')),
           (('Tayang dan dikirim', 'Live and sent'), ('Undangan terbit di alamat kalian sendiri, lalu dikirim ke seluruh tamu sekaligus lewat WhatsApp atau satu per satu.', 'The invitation goes live at your own address, then goes out to every guest at once on WhatsApp or one by one.'), ('Kalian dan tim Nawala', 'You and the Nawala team')),
           (('Hari H', 'The day'), ('Undangan yang sama menjadi tiket masuk, penunjuk meja, kode souvenir, dan album foto bersama.', 'The same invitation becomes the entry pass, the table finder, the souvenir code and the shared photo album.'), None),
         ]))
@@ -515,15 +508,15 @@ def _ud_blocks():
         return S(sec_head(('Yang termasuk di setiap undangan.', 'What every invitation includes.')) + incl([
           (('Undangan tanpa batas jumlah tamu', 'No limit on the number of invitations'), ('Tautan pribadi untuk setiap nama di daftar tamu', 'A personal link for every name on the guest list')),
           (('Kirim otomatis lewat WhatsApp', 'Automatic sending on WhatsApp'), ('Lewat jalur resmi Nawala, plus kirim manual dengan pesan siap pakai', "Through Nawala's official line, plus manual sending with ready messages")),
-          (('Revisi tanpa batas', 'Unlimited revisions'),), (('Undangan terpisah per kelompok tamu', 'Split invitation per guest group'),),
+          (('Dua kali revisi sebelum tayang', 'Two rounds of revision before it goes live'),), (('Undangan terpisah per kelompok tamu', 'Split invitation per guest group'),),
           (('RSVP dan ucapan tersimpan', 'Saved RSVP and wishes'),), (('Amplop digital dan alamat kado', 'Digital gift and gift address'),),
           (('Kunci kata sandi', 'Password lock'),), (('Editor desain', 'Design editor'),),
           (('Kuota dan acara per tamu', 'Quota and events per guest'),), (('Aktif selamanya', 'Active for good'),),
-          (('Galeri foto tanpa batas', 'Unlimited photo gallery'),), (('Ruang Imajinasi di setiap contoh', 'An Imagination Room in every sample'), ('Coba tema dengan foto kalian sendiri sebelum memesan', 'Try a theme with your own photos before booking')),
+          (('Galeri foto tanpa batas', 'Unlimited photo gallery'),), (('Ruang Imajinasi', 'The Imagination Room'), ('Coba tema dengan foto kalian sendiri sebelum memesan', 'Try a theme with your own photos before booking')),
           (('Musik latar', 'Background music'),), (('Dua bahasa', 'Two languages'),),
           (('Ruang pasangan', "The couple's room"), ('Tema, data, tamu, desain, dan Persiapan dalam satu tempat', 'Themes, details, guests, design and Persiapan in one place')),
           (('Pendamping khusus dan layanan 24 jam', 'A dedicated companion and 24-hour service'),),
-        ]) + f'<p class="note" data-en="The price follows the theme tier, the services you choose and the number of guests. Ask on WhatsApp and we send a full breakdown. Payment is made in full before the event, by bank transfer; QRIS is coming soon.">Harga mengikuti tingkat tema, layanan yang dipilih, dan jumlah tamu. Tanyakan lewat WhatsApp dan kami kirim rinciannya. Pembayaran dilunasi sebelum hari acara lewat transfer bank; QRIS segera tersedia.</p>')
+        ]) + f'<p class="note" data-en="Klasik Rp449k, Dunia Rp799k, Kustom from Rp2.5m. Paid in full before we start, by bank transfer; QRIS is coming soon.">Klasik Rp449rb, Dunia Rp799rb, Kustom mulai Rp2,5jt. Dibayar penuh sebelum kami mulai, lewat transfer bank; QRIS segera tersedia.</p>')
     def faq_b(B):
         return S(sec_head(('Pertanyaan tentang undangan digital.', 'Questions about the digital invitation.')) + qs('nol', 'revisi', 'kirim', 'blokir', 'terpisah', 'sandi', 'aplikasi', 'bahasa', 'harga')
                  + f'<p class="note"><a href="{B}faq/" data-en="See every question">Lihat semua pertanyaan</a></p>')
@@ -722,7 +715,7 @@ PRODUCT_COPY['persiapan'] = dict(
  h1=('Satu ruang untuk merencanakan semuanya.', 'One room to plan everything.'),
  lead=('Daftar tugas di grup chat, anggaran di catatan ponsel, nomor vendor tercecer: semua itu pindah ke satu ruang yang kalian pakai bersama tim Nawala. Kalian selalu tahu apa yang sudah selesai, apa yang menunggu, dan berapa yang sudah dibayar.',
        'Tasks in a group chat, the budget in a phone note, vendor numbers everywhere: all of it moves into one room you share with the Nawala team. You always know what is done, what is waiting and how much has been paid.'),
- chips=[('WBS, kanban, gantt', 'WBS, kanban, gantt'), ('Anggaran dan tahap bayar', 'Budget and payment stages'), ('Obrolan dengan tim', 'Chat with the team'), ('Untuk semua tingkat tema', 'For every theme tier')],
+ chips=[('WBS, kanban, gantt', 'WBS, kanban, gantt'), ('Anggaran dan tahap bayar', 'Budget and payment stages'), ('Obrolan dengan tim', 'Chat with the team'), ('Untuk semua undangan', 'For every invitation')],
  acts=[(('Coba demo Persiapan', 'Try the planning demo'), '../../ruang/?demo=persiapan')],
  wa=('Halo Nawala, saya ingin tahu tentang Persiapan pernikahan.', 'Hello Nawala, I would like to know about wedding planning.'),
  fig='hari', fignote=('Satu tautan melewati setiap langkah hari pernikahan.', 'One link passing every step of the wedding day.'),
@@ -781,8 +774,8 @@ COMPARE = [
  (('Undangan, buku tamu, live streaming, dan perencanaan dalam satu pesanan', 'Invitation, guestbook, live streaming and planning in one booking'), ('Ya, dengan satu pendamping', 'Yes, with one companion'), ('Sering dipesan terpisah, kadang di vendor berbeda', 'Often booked separately, sometimes from different vendors')),
  (('Ruang perencanaan: WBS, kanban, gantt, anggaran, vendor, rundown', 'A planning room: WBS, kanban, gantt, budget, vendors, rundown'), ('Ya, bersama tim', 'Yes, shared with the team'), ('Jarang; biasanya daftar tugas atau anggaran sederhana', 'Rare; usually a simple to-do list or budget')),
  (('Denah ruangan yang disusun sendiri, dilihat tamu dan penerima tamu', 'A floor plan you draw, seen by guests and ushers'), ('Ya', 'Yes'), ('Biasanya pengelompokan meja per kategori', 'Usually tables grouped by category')),
- (('Tema dunia yang bisa dimasuki, dengan film pembuka', 'World themes you walk into, with an opening film'), ('Ya, tingkat Premium ke atas', 'Yes, from Premium up'), ('Umumnya templat gulir dengan hiasan tempel', 'Mostly scrolling templates with stickers')),
- (('Tema yang hanya dimiliki satu pasangan', 'A theme owned by one couple only'), ('Ya, tingkat Eksklusif', 'Yes, the Exclusive tier'), ('Jarang', 'Rare')),
+ (('Tema dunia yang bisa dimasuki, dengan film pembuka', 'World themes you walk into, with an opening film'), ('Ya, undangan Dunia', 'Yes, the Dunia invitations'), ('Umumnya templat gulir dengan hiasan tempel', 'Mostly scrolling templates with stickers')),
+ (('Tema yang hanya dimiliki satu pasangan', 'A theme owned by one couple only'), ('Ya, undangan Kustom', 'Yes, Kustom'), ('Jarang', 'Rare')),
  (('Souvenir berbeda per kelompok tamu, dengan kode', 'Different souvenirs per guest group, by code'), ('Ya', 'Yes'), ('Jarang', 'Rare')),
  (('Album foto yang diisi semua tamu', 'One photo album filled by every guest'), ('Ya', 'Yes'), ('Jarang', 'Rare')),
  (('Dua bahasa penuh, tanpa terjemahan otomatis', 'Two full languages, no machine translation'), ('Ya, setiap teks', 'Yes, every line'), ('Sering bercampur atau diterjemahkan otomatis', 'Often mixed or machine-translated')),
@@ -802,7 +795,7 @@ def page_layanan():
     out += f'''<section class="head"><div class="wrap">{crumb(B, [(None, ('Layanan', 'Services'))])}
   <h1 data-en="Everything for the wedding day, on one platform.">Semua kebutuhan hari pernikahan, dalam satu platform.</h1>
   {T(('Pesan satu layanan atau semuanya sekaligus. Satu pendamping dari tim Nawala menemani kalian dari undangan pertama sampai tamu terakhir pulang.', 'Book one service or all of them at once. One companion from the Nawala team stays with you from the first invitation to the last guest going home.'), 'p', 'head__lead')}
-  <div class="head__acts">{wa_btn(('Pesan sekarang', 'Book now'), WA_BOOK)}{link_btn(('Coba demo gratis', 'Try a free demo'), B + '?buka=demo')}</div></div></section>
+  <div class="head__acts">{wa_btn(('Pesan sekarang', 'Book now'), WA_BOOK)}{link_btn(('Coba dengan nama kalian', 'Try it with your names'), B + 'undangan/coba.html')}</div></div></section>
 '''
     cards = ''
     for s, ic, n, d in PRODUCTS:
@@ -922,7 +915,7 @@ def page_sayembara():
       (('Sampai kapan sayembara dibuka?', 'How long is the contest open?'), ('Sayembara selalu dibuka sampai kami umumkan ditutup. Karya bisa dikirim kapan saja.', 'It stays open until we announce that it has closed. Work can be sent at any time.')),
       (('Bagaimana karya dinilai?', 'How is work judged?'), ('Secara internal oleh tim Nawala. Setiap karya mendapat jawaban diterima atau belum, dengan catatan. Tidak ada juri publik dan tidak ada pemungutan suara.', 'Internally, by the Nawala team. Every entry gets an answer, accepted or not yet, with notes. There is no public jury and no vote.')),
       (('Berapa lama bagian saya berjalan?', 'How long does my share run?'), ('Dua tahun sejak tema tayang. Menjelang akhir masa itu kami bertanya apakah kalian ingin memperpanjang; bila tidak, tema itu kami pensiunkan.', 'Two years from when the theme goes live. Near the end of that time we ask whether you wish to renew; if not, the theme is retired.')),
-      (('Apakah saya tetap memiliki karya saya?', 'Do I keep my work?'), ('Hak cipta tetap milik kalian. Nawala mendapat izin memakai karya itu sebagai tema undangan selama masa berlaku. Untuk tema Eksklusif, yang dijual kepada satu pasangan saja, izinnya eksklusif: karya itu tidak dipakai di tempat lain selama masa berlaku.', 'The copyright stays yours. Nawala receives a licence to use the work as an invitation theme while the term runs. For Exclusive themes, sold to one couple only, the licence is exclusive: the work is not used elsewhere while the term runs.')),
+      (('Apakah saya tetap memiliki karya saya?', 'Do I keep my work?'), ('Hak cipta tetap milik kalian. Nawala mendapat izin memakai karya itu sebagai tema undangan selama masa berlaku. Untuk karya yang dijual kepada satu pasangan saja, izinnya eksklusif: karya itu tidak dipakai di tempat lain selama masa berlaku.', 'The copyright stays yours. Nawala receives a licence to use the work as an invitation theme while the term runs. For work sold to one couple only, the licence is exclusive: the work is not used elsewhere while the term runs.')),
       (('Apakah boleh ada wajah manusia?', 'Can there be human faces?'), ('Tidak. Nawala tidak memakai wajah manusia, nyata maupun buatan. Nawala, surat bersayap kami, menggantikan pasangan di dalam gambar.', 'No. Nawala uses no human faces, real or generated. Nawala, our winged letter, stands in for the couple in the pictures.')),
       (('Bagaimana jika karya tangan ternyata dibuat dengan AI?', 'What if hand-made work turns out to be AI-made?'), ('Karya itu dipindahkan ke jalur AI atau ditarik dari katalog. Karena itu bukti proses wajib disertakan.', 'It is moved to the AI track or withdrawn from the catalogue. That is why proof of process is required.')),
       (('Kapan bagian saya dibayar?', 'When is my share paid?'), ('Setiap bulan lewat transfer bank, tanpa batas minimum, dengan rincian setiap undangan. Pajak mengikuti ketentuan yang berlaku.', 'Every month by bank transfer, with no minimum, with a statement of every invitation. Tax follows the rules in force.')),
@@ -973,114 +966,6 @@ def page_article(a):
     return out
 
 # ---------- the home page's generated blocks ----------
-def geser(head, cards, label, cls=''):
-    """a row of big cards that scrolls sideways (assets/js/geser.js): heading on the left, arrows on the right,
-    the row bleeding to the screen's edge, dots under it. Axis locked: a gesture that starts sideways moves only the cards."""
-    arrows = ('<div class="geser__nav"><button type="button" class="geser__btn" data-dir="-1" aria-label="Sebelumnya" data-en-label="Previous">'
-              '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>'
-              '<button type="button" class="geser__btn" data-dir="1" aria-label="Berikutnya" data-en-label="Next">'
-              '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>')
-    return (f'<div class="geser {cls}" data-geser><div class="geser__head">{head}{arrows}</div>'
-            f'<div class="geser__track" tabindex="0" role="region" aria-roledescription="carousel" aria-label="{esc(label[0])}" data-en-label="{esc(label[1])}">{cards}</div>'
-            '<p class="geser__count" aria-live="polite"><b>1</b> / <span></span></p></div>')
-
-def home_blocks():
-    """Blocks for index.html. Class names are prefixed lb- (styled in site.css, "Lembah") so they never meet the home page's own .card, .day or .phone."""
-    B = ''
-    blocks = {}
-    cards = ''
-    bullets = {
-      'undangan-digital': [('Atas nama tiap tamu, revisi tanpa batas', "In each guest's name, unlimited revisions"), ('Kirim otomatis lewat WhatsApp', 'Automatic sending on WhatsApp'), ('Undangan terpisah, kata sandi, amplop digital', 'Split invitation, password, digital gift'), ('Editor desain seperti Canva', 'A design editor like Canva')],
-      'buku-tamu-digital': [('Perangkat, modem, dan kru di lokasi', 'Devices, modem and crew on site'), ('Penerima tamu berseragam Nawala', 'Ushers in Nawala uniform'), ('Layar sapaan dan rekap kehadiran', 'Greeting screen and attendance report'), ('Denah meja dan souvenir per kelompok', 'Floor plan and souvenirs per group')],
-      'live-streaming': [('Siaran sinematik, kamera bergerak', 'Cinematic, moving cameras'), ('YouTube, Instagram, TikTok, Zoom, Meet', 'YouTube, Instagram, TikTok, Zoom, Meet'), ('Live cam ke layar gedung', 'Live cam to the venue screen'), ('Rekaman penuh untuk kalian', 'The full recording is yours')],
-      'persiapan': [('WBS, kanban, dan gantt', 'WBS, kanban and gantt'), ('Anggaran dengan tahap bayar', 'Budget with payment stages'), ('Vendor, rundown, rapat, berkas', 'Vendors, rundown, meetings, files'), ('Obrolan dengan tim Nawala', 'Chat with the Nawala team')],
-    }
-    bullets['rsvp-asisten'] = [('Tindak lanjut lewat chat dan telepon', 'Follow-up by chat and phone'), ('Kuota dan acara per tamu', 'Quota and events per guest'), ('Pengingat menjelang hari H', 'Reminders before the day'), ('Susunan meja dari jawaban', 'Tables arranged from the answers')]
-    for s, ic, n, d in PRODUCTS:
-        ul = '<ul>' + ''.join(T(b, 'li') for b in bullets[s]) + '</ul>'
-        cards += (f'<article class="lb-prod geser__card" data-rasa><div class="lb-art">{ART[s]("a-" + s)}</div><div class="lb-prod__in">{T(n, "h3")}{T(d, "p")}{ul}'
-                  f'<a class="btn btn--glass" href="layanan/{s}/" data-en="Read more">Pelajari selengkapnya</a></div></article>')
-    figs = [('tema', f'{N["tema"]}', ('tema dalam empat tingkat', 'themes in four tiers'), ('ratusan', 'hundreds')),
-            ('surat', f'{N["contoh"]}', ('undangan contoh siap dibuka', 'sample invitations to open'), ('puluhan', 'dozens')),
-            ('platform', f'{N["dunia"]}', ('dunia Premium yang bisa dimasuki', 'Premium worlds to walk into'), None),
-            ('demo', f'{N["demo"]}', ('demo langsung tanpa daftar', 'live demos, no sign-up'), None)]
-    nums = ''
-    for k, n, label, kira in figs:
-        val = n if (MODE == 'pasti' or not kira) else kira[0]
-        val_en = n if (MODE == 'pasti' or not kira) else kira[1]
-        nums += f'<div class="lb-num">{icon(k, "lb-ic")}<b data-en="{val_en}">{val}</b>{T(label)}</div>'
-    blocks['platform'] = geser(
-        '<div class="lb-head">' + T(('Satu platform untuk seluruh pernikahan.', 'One platform for the whole wedding.'), 'h2')
-        + T(('Undangan hanyalah awalnya. Pesan satu layanan atau semuanya sekaligus, dengan satu pendamping dari tim Nawala dari undangan pertama sampai tamu terakhir pulang.', 'The invitation is only the beginning. Book one service or all of them at once, with one companion from the Nawala team from the first invitation to the last guest going home.'), 'p') + '</div>',
-        cards, ('Lima layanan Nawala', 'The five Nawala services')) + f'<div class="wrap"><div class="lb-nums">{nums}</div></div>'
-    # the contest band (owner, 23 Nov 2026, 18:44): two slides in one band, hand-made and AI-made, each with its own
-    # picture (Higgsfield gpt_image_2_6, jobs 0a630dda and 377a459b), swiped or chosen with the two tabs (assets/js/slaid.js)
-    fine = T(('Dihitung dari bagian Nawala setiap undangan, selama dua tahun dan bisa diperpanjang. Terbuka untuk siapa saja, kapan saja.', "Counted on Nawala's share of each invitation, for two years and renewable. Open to anyone, any time."), 'p', 'lb-say__fine')
-    acts = ('<div class="lb-say__acts"><a class="btn btn--glow" href="sayembara/" data-en="Read the terms">Baca ketentuannya</a>'
-            + wa_btn(('Daftar lewat WhatsApp', 'Sign up on WhatsApp'), ('Halo Nawala, saya ingin ikut Sayembara Nawala.', 'Hello Nawala, I would like to join the Nawala contest.'), 'btn btn--glass') + '</div>')
-    def slide(i, img, h2, lead, pct, name, desc):
-        return (f'<section class="lb-say__slide" data-slaid-item aria-roledescription="slide" aria-label="{i + 1} / 2">'
-                f'<div class="lb-say__photo" aria-hidden="true"><picture><source media="(max-width: 899px)" srcset="assets/img/sayembara-{img}-sm.webp">'
-                f'<img src="assets/img/sayembara-{img}.webp" width="1024" height="688" alt="" loading="lazy" decoding="async"></picture></div>'
-                '<div class="lb-say__in">' + T(h2, 'h2') + T(lead, 'p', 'lb-say__lead')
-                + f'<div class="lb-say__big"><b>{pct}</b>' + T(name, 'span', 'n') + T(desc, 'span') + '</div>' + fine + acts + '</div></section>')
-    tabs = ('<div class="lb-say__tabs" role="tablist" aria-label="Jalur sayembara" data-en-label="Contest tracks">'
-            '<button type="button" role="tab" aria-selected="true" data-slaid-tab="0"><span data-en="Hand-made">Karya tangan</span> <b>20%</b></button>'
-            '<button type="button" role="tab" aria-selected="false" data-slaid-tab="1"><span data-en="AI-made">Karya AI</span> <b>5%</b></button></div>')
-    blocks['udara'] = ('<div class="lb-say__wrap" data-slaid>' + tabs + '<div class="lb-say__track" data-slaid-track>'
-        + slide(0, 'tangan', ('Karya kalian, di undangan pernikahan seluruh Indonesia.', 'Your art, in wedding invitations across Indonesia.'),
-                ('Sayembara Nawala mencari lukisan dan ilustrasi untuk tema undangan. Setiap kali pasangan memakai tema dari karya kalian, kalian menerima bagian dari undangan itu.', 'The Nawala contest is looking for paintings and illustrations for invitation themes. Every time a couple uses a theme made from your work, you receive a share of that invitation.'),
-                '20%', ('Karya tangan', 'Hand-made'), ('Dilukis, digambar, atau dibuat digital oleh kalian sendiri, tanpa AI. Sertakan sketsa atau foto prosesnya.', 'Painted, drawn or made digitally by you, without AI. Include your sketches or process photos.'))
-        + slide(1, 'ai', ('Karya AI juga punya tempatnya sendiri.', 'AI-made work has its own place too.'),
-                ('Tema yang disusun dengan bantuan AI dinilai di jalur terpisah. Lima adegan yang serasi, lapisan depan, dan hiasan bunga, disusun utuh menjadi satu tema undangan.', 'Themes made with the help of AI are judged on a separate track: five matching scenes, front layers and a flower spray, assembled into one complete invitation theme.'),
-                '5%', ('Karya AI', 'AI-made'), ('Sebutkan alat dan perintah (prompt) yang dipakai, dan pastikan kalian berhak memakai hasilnya.', 'Name the tools and prompts used, and make sure you have the right to use the result.'))
-        + '</div><p class="lb-say__count" aria-hidden="true"><b>1</b> / 2</p></div>')
-    blocks['cmp'] = ('<div class="wrap"><div class="lb-head">' + T(('Apa bedanya dengan undangan digital lain?', 'How is this different from other digital invitations?'), 'h2')
-        + T(('Delapan hal yang kalian dapatkan di Nawala, dibandingkan dengan yang biasa ditemui di layanan undangan digital.', 'Eight things you get at Nawala, next to what digital invitation services usually offer.'), 'p')
-        + '</div>' + compare_table('lb-tbl') + T(COMPARE_NOTE, 'p', 'lb-small') + '</div>')
-    pk = [
-      ('surat', ('Undangan digital', 'Digital invitation'), ('Dasar, Premium, Eksklusif, atau Kustom', 'Basic, Premium, Exclusive or Custom'),
-       [('Undangan atas nama tiap tamu, tanpa batas', "Invitations in each guest's name, no limit"), ('Kirim otomatis lewat WhatsApp', 'Automatic sending on WhatsApp'), ('RSVP, ucapan, amplop digital', 'RSVP, wishes, digital gift'), ('Kuota dan acara per tamu', 'Quota and events per guest'), ('Editor desain, revisi tanpa batas', 'Design editor, unlimited revisions')], 'undangan', False),
-      ('qr', ('Buku tamu digital', 'Digital guestbook'), ('Untuk hari H, di lokasi', 'For the day, on site'),
-       [('Tablet, printer label, dan modem', 'Tablets, label printer and a modem'), ('Penerima tamu berseragam, dengan tata rias', 'Uniformed ushers, make-up included'), ('Layar sapaan dan swafoto', 'Greeting screen and selfies'), ('Pencatatan kado, doorprize', 'Gift logging, doorprize'), ('Gratis transportasi di Bandung', 'Free transport in Bandung')], 'buku-tamu', False),
-      ('telepon', ('Asisten RSVP', 'RSVP Assistance'), ('Kami yang menanyakan tamu', 'We ask your guests'),
-       [('Skema berdiri atau duduk', 'Standing or seated scheme'), ('Tindak lanjut chat dan telepon', 'Chat and phone follow-up'), ('Pengingat hari H', 'Day reminders'), ('Susunan meja', 'Table arrangement')], 'rsvp', False),
-      ('kamera', ('Live streaming', 'Live streaming'), ('Untuk yang tidak bisa hadir', 'For those who cannot come'),
-       [('Siaran sinematik, kamera bergerak', 'Cinematic, moving cameras'), ('Bingkai sesuai tema', 'A frame to match the theme'), ('Banyak platform sekaligus', 'Several platforms at once'), ('Rekaman penuh', 'Full recording')], 'streaming', False),
-      ('paket', ('Paket lengkap', 'The complete package'), ('Semuanya dalam satu pesanan', 'Everything in one booking'),
-       [('Undangan digital dan Asisten RSVP', 'Digital invitation and RSVP Assistance'), ('Buku tamu digital', 'Digital guestbook'), ('Live streaming', 'Live streaming'), ('Persiapan pernikahan penuh bila diinginkan', 'Full wedding planning if you wish'), ('Satu pendamping untuk semuanya', 'One companion for all of it')], 'lengkap', True),
-    ]
-    cards = ''
-    for ic, n, sub, items, key, hi in pk:
-        ul = '<ul>' + ''.join(T(b, 'li') for b in items) + '</ul>'
-        btn = f'<button type="button" class="btn {"btn--glow" if hi else "btn--glass"}" data-pintu="harga" data-paket="{key}" data-en="Ask the price">Tanya harga</button>'
-        cards += f'<article class="lb-pack{" is-hi" if hi else ""}" data-rasa="kecil">{icon(ic, "lb-ic")}{T(n, "h3")}{T(sub, "p", "lb-sub")}{ul}{btn}</article>'
-    blocks['paket'] = ('<div class="wrap"><div class="lb-head">' + T(('Pilih paket kalian.', 'Choose your package.'), 'h2')
-        + T(('Harga mengikuti tingkat tema, layanan, jumlah tamu, dan kota acara. Isi data singkat sekali saja: daftar harga lengkap dan kode akses semua tema langsung kalian terima.', 'Prices follow the theme tier, the services, the number of guests and the city. Fill in a few details once: you receive the full price list and an access code to every theme.'), 'p')
-        + f'</div><div class="lb-packs">{cards}</div><div class="lb-terms">'
-        + '<p><b data-en="Every package:">Setiap paket:</b> <span data-en="a dedicated companion, 24-hour customer service on WhatsApp, and unlimited revisions.">pendamping khusus, layanan pelanggan 24 jam lewat WhatsApp, dan revisi tanpa batas.</span></p>'
-        + '<p><b data-en="Payment:">Pembayaran:</b> <span data-en="in full before the event, by bank transfer. QRIS is coming soon.">dilunasi sebelum hari acara, lewat transfer bank. QRIS segera tersedia.</span></p>'
-        + '<p><b data-en="Planning:">Persiapan:</b> <span data-en="the invitation work is in every booking; full wedding planning is an add-on.">pengerjaan undangan termasuk di setiap pesanan; perencanaan pernikahan penuh adalah layanan tambahan.</span> <a href="layanan/persiapan/" data-en="About Persiapan">Tentang Persiapan</a></p>'
-        + '</div><p class="lb-free"><span data-en="Not sure yet?">Belum yakin?</span> <button type="button" class="btn btn--glass" data-pintu="konsultasi" data-en="Free consultation">Konsultasi gratis</button></p></div>')
-    allk = [k for _, _, ks in FAQ_GROUPS for k in ks]
-    blocks['faq'] = ('<div class="wrap"><div class="lb-head">' + T(('Pertanyaan yang sering ditanyakan.', 'Frequently asked questions.'), 'h2') + '</div>'
-        + '<div class="tanya" data-tanya="home">' + tanya_tools()
-        + qs(*allk, pop=('pesan', 'konsultasi', 'bayar', 'imajinasi', 'revisi', 'kirim', 'siapa', 'tema')).replace('class="qa"', 'class="lb-qa"')
-        + tanya_none() + '</div><p class="lb-more"><a class="btn btn--glass" href="faq/" data-en="See every question">Lihat semua pertanyaan</a></p></div>')
-    posts = ''.join(f'<a class="lb-post geser__card" href="kabar/{a["slug"]}/" data-rasa><span class="lb-art">{ART[a["slug"]]("k-" + a["slug"])}</span><span class="lb-post__in">{T(a["kind"], "span", "k")}{T(a["title"], "h3")}{T(a["lead"], "p")}</span></a>' for a in ARTICLES)
-    blocks['kabar'] = geser('<div class="lb-head">' + T(('Kabar Nawala', 'Nawala journal'), 'h2') + T(('Panduan praktis dari tim Nawala, dari mengirim undangan sampai memilih tema.', 'Practical guides from the Nawala team, from sending invitations to choosing a theme.'), 'p')
-                            + '<a class="btn btn--glass" href="kabar/" data-en="All articles">Semua tulisan</a></div>', posts, ('Tulisan Kabar Nawala', 'Nawala journal articles'))
-    col1 = ''.join(f'<li><a href="layanan/{s}/" data-en="{esc(n[1])}">{esc(n[0])}</a></li>' for s, ic, n, d in PRODUCTS)
-    blocks['foot'] = f'''
-      <div class="foot__cols">
-        <div>{T(('Layanan', 'Services'), 'h2')}<ul>{col1}<li><a href="tema/" data-en="Themes">Tema</a></li><li><a href="#paket" data-en="Packages">Paket</a></li></ul></div>
-        <div>{T(('Bantuan', 'Help'), 'h2')}<ul><li><a href="faq/" data-en="Questions">Pertanyaan umum</a></li><li><a href="?buka=demo" data-open="demo" data-en="Try a demo">Coba demo</a></li><li><a href="mitra/" data-en="Partnership">Kemitraan</a></li><li><a href="sayembara/" data-en="Art contest">Sayembara karya</a></li><li><a href="kabar/" data-en="Nawala journal">Kabar Nawala</a></li></ul></div>
-        <div>{T(('Layanan pelanggan', 'Customer service'), 'h2')}{T(('24 jam setiap hari lewat WhatsApp.', 'Around the clock, every day, on WhatsApp.'), 'p')}
-          <h2 data-en="Payment">Pembayaran</h2><p class="foot__pay"><span data-en="Bank transfer">Transfer bank</span><span data-en="QRIS (soon)">QRIS (segera)</span></p></div>
-      </div>
-    '''
-    return blocks
-
 def write(path, text):
     full = os.path.join(ROOT, path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
@@ -1096,13 +981,6 @@ def main():
     write('kabar/index.html', page_kabar_index())
     for a in ARTICLES:
         write(f'kabar/{a["slug"]}/index.html', page_article(a))
-    # home page blocks
-    p = os.path.join(ROOT, 'index.html'); s = open(p).read()
-    for k, v in home_blocks().items():
-        pat = re.compile(r'(<!-- gen:' + k + r' -->)(.*?)(<!-- /gen:' + k + r' -->)', re.S)
-        if not pat.search(s): print('missing block', k, file=sys.stderr); continue
-        s = pat.sub(lambda m: m.group(1) + v + '      ' + m.group(3), s)
-    open(p, 'w').write(s)
     print('written')
 
 if __name__ == '__main__':
