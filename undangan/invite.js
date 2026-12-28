@@ -728,7 +728,7 @@
   /* =====================================================================
      The opening
      ===================================================================== */
-  var gate = $('#gate'), film = $('#film'), opening = false, entered = false, filmDead = !FILM, filmTried = false;
+  var gate = $('#gate'), film = $('#film'), opening = false, entered = false, filmDead = !FILM, filmTried = false, hideT = 0;
   var HEART = 'M12 20.500c-5-3.600-8-6.500-8-10a4.300 4.300 0 0 1 8-2.300 4.300 4.300 0 0 1 8 2.300c0 3.500-3 6.400-8 10z';
   function hearts(box) {
     for (var i = 0; i < 9; i++) {
@@ -763,14 +763,15 @@
     inside = true; root.classList.add('is-inside');
     jump(startAt());
     gate.classList.add('is-gone');
-    setTimeout(function () { gate.hidden = true; try { film.pause(); } catch (e) {} }, reduced ? 50 : 900);
+    clearTimeout(hideT); hideT = setTimeout(function () { gate.hidden = true; try { film.pause(); } catch (e) {} }, reduced ? 50 : 900);
   }
   function open() {
     if (opening) return; opening = true;
     if (!thrifty) play();
     if (reduced) return enter();
     gate.classList.add('is-turn');
-    setTimeout(function () { gate.classList.add('is-open'); }, 900);
+    var amplop = root.hasAttribute('data-amplop');   /* the sealed envelope (amplop.js) keeps its own time */
+    setTimeout(function () { gate.classList.add('is-open'); }, amplop ? 620 : 900);
     setTimeout(function () {
       var rate = (FILM && FILM.rate) || 1.2;
       if (!filmDead && film.readyState >= 3) {
@@ -781,10 +782,10 @@
         film.addEventListener('ended', enter, { once: true });
         setTimeout(enter, ((film.duration || 5) / rate) * 1000 + 1200);
       } else { gate.classList.add('is-zoom'); enter(); }
-    }, 2300);
+    }, amplop ? 1350 : 2300);
   }
   function replay() {
-    opening = false; entered = false; inside = false; stop(); audio.currentTime = 0;
+    clearTimeout(hideT); opening = false; entered = false; inside = false; stop(); audio.currentTime = 0;
     try { film.pause(); film.currentTime = 0; } catch (e) {}
     gate.hidden = false; gate.classList.remove('is-turn', 'is-open', 'is-gone', 'is-film', 'is-zoom'); root.classList.remove('is-inside');
   }
@@ -835,6 +836,7 @@
   worlds.sky.classList.add('is-near'); fronts.sky.classList.add('is-near');
   /* the live preview in coba.html: past the envelope at once, no film; the room asks for a step and for where we are */
   window.NAWALA_PAGE = {
+    replay: replay, inside: enter,
     step: function () { var s = seq()[cur]; return s ? s.id : ''; },
     go: function (id) { var i = seq().indexOf(document.getElementById(id)); if (i > -1) jump(i); }
   };
