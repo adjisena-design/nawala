@@ -1,0 +1,5 @@
+// the opening scene of the guest film: the envelope with the guest's name, opened by the thumb
+const L=require('./lib.js'),fs=require('fs');const T='/home/user/nawala/assets/img/pasangan/',F=['01-cover','02-bride','03-groom','04-walking','05-closeup','06-seated','07-standing'];const U=JSON.parse(fs.readFileSync('undangan.json','utf8'));U.slug='nadia-rendra';
+(async()=>{const S=await L.open('http://localhost:8790/demo/',{dir:'/home/user/film/rec/buka3',dsf:2});const p=S.p;
+await p.route(/supabase\.co/,r=>{const m=/f(\d+)\.webp/.exec(r.request().url()),h={'access-control-allow-origin':'*','access-control-allow-headers':'*'};return m?r.fulfill({path:T+'B2-kasual-'+F[+m[1]]+'.webp',headers:h}):r.fulfill({status:200,headers:h,json:/guest_invitation/.test(r.request().url())?{data:U}:null})});
+await p.goto('http://localhost:8790/undangan/dasar.html?u=nadia-rendra&to=Tante+Rina');await S.wait(2500);await S.film(1.5);await p.locator('button:visible,a:visible').filter({hasText:/buka/i}).first().evaluate(e=>e.click());await S.film(3.8);S.save();await S.b.close()})().catch(e=>{console.log(e);process.exit(1)})

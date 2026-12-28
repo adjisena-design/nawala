@@ -474,6 +474,7 @@
   function sendLabel() {
     say($('span', send), viaWa ? ['Kirim lewat WhatsApp', 'Send by WhatsApp'] : ['Kirim jawaban', 'Send my answer']);
     var mark = $('svg', send); if (mark) mark.style.display = viaWa ? '' : 'none';   /* the WhatsApp mark only when it goes there */
+    send.nextElementSibling.hidden = !viaWa;   /* and so with the line that says WhatsApp will open */
   }
   function finish(saved) {
     say($('#done p'), saved ? ['Jawaban Anda sudah tersimpan dan sampai kepada kami.', 'Your answer is saved and has reached us.']
