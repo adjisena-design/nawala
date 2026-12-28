@@ -295,7 +295,8 @@
     foto: ['Foto sampul kalian dalam bingkai lengkung, dengan nama tamu.', 'Your cover photo in an arched frame, with the guest\'s name.'],
     tema: ['Bunga tema membingkai inisial kalian, lalu terbuka ke samping.', 'The theme\'s flowers frame your initials, then part to the sides.'] };
   function pPembuka() {
-    return '<div class="tiles">' + ND.OPENINGS.map(function (o) {
+    var amplop = /^[a-z]+(\.[a-z]+){3}$/.test((order && order.draft || {}).amplop || '');   /* chosen in the details form; it comes before anything picked here */
+    return (amplop ? '<p class="note note--sun">' + t('Undangan ini memakai amplop bersegel yang dipilih di formulir data. Pilihan di bawah baru tampil bila amplopnya dikembalikan ke Bawaan.', 'This invitation opens with the sealed envelope chosen in the details form. What you pick below shows once that is set back to Built in.') + '</p>' : '') + '<div class="tiles">' + ND.OPENINGS.map(function (o) {
       var dis = o[0] === 'nawala' && !design.nawala;
       return '<button type="button" class="tile" data-act="open" data-v="' + o[0] + '" aria-pressed="' + (design.opening === o[0]) + '"' + (dis ? ' disabled' : '') + '><span class="tile__art">' +
         (o[0] === 'nawala' ? '<img class="tile__img" src="../assets/img/nawala-hero-480.webp" alt="">' : o[0] === 'monogram' ? '<span class="tile__txt" style="width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--forest);color:var(--ivory);font-size:1.1rem">A&amp;B</span>'

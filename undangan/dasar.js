@@ -598,7 +598,7 @@
   });
 
   /* ---------- The opening ---------- */
-  var gate = $('#gate'), opening = false;
+  var gate = $('#gate'), opening = false, hideT = 0;
   var HEART = 'M12 20.500c-5-3.600-8-6.500-8-10a4.300 4.300 0 0 1 8-2.300 4.300 4.300 0 0 1 8 2.300c0 3.500-3 6.400-8 10z';
   (function hearts() {
     var h = $('#hearts');
@@ -615,7 +615,7 @@
   function lock(on) { root.classList.toggle('is-locked', on); document.body.classList.toggle('is-locked', on); }
   function inside() {
     lock(false); gate.classList.add('is-gone'); root.classList.add('is-inside');
-    setTimeout(function () { gate.hidden = true; }, reduced ? 50 : 1100);
+    clearTimeout(hideT); hideT = setTimeout(function () { gate.hidden = true; }, reduced ? 50 : 1100);
   }
   function open() {
     if (opening) return; opening = true;
@@ -623,11 +623,12 @@
     if (reduced) return inside();
     gate.classList.add('is-turn');
     var alt = (root.getAttribute('data-open') || 'nawala') !== 'nawala';   /* a seal, a photo or flowers: shorter than Nawala's flight */
-    setTimeout(function () { gate.classList.add('is-open'); }, alt ? 700 : 900);
-    setTimeout(inside, alt ? 1500 : 2700);
+    var amplop = root.hasAttribute('data-amplop');   /* the sealed envelope (amplop.js) keeps its own time */
+    setTimeout(function () { gate.classList.add('is-open'); }, amplop ? 620 : alt ? 700 : 900);
+    setTimeout(inside, amplop ? 1450 : alt ? 1500 : 2700);
   }
   function replay() {
-    opening = false; stop(); audio.currentTime = 0;
+    clearTimeout(hideT); opening = false; stop(); audio.currentTime = 0;
     gate.hidden = false; gate.classList.remove('is-turn', 'is-open', 'is-gone'); root.classList.remove('is-inside');
     window.scrollTo(0, 0); lock(true);
   }
