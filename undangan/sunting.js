@@ -73,9 +73,9 @@
     var r = B.route(order.theme, rows);
     if (r.route !== 'dasar') return stop(t('Editor menyusul untuk tema ini', 'The editor comes later for this theme'), t('Editor desain tersedia untuk tema Dasar lebih dulu. Untuk tema ini, tim Nawala yang menata desainnya bersama kalian.', 'The design editor is ready for Dasar themes first. For this theme, the Nawala team arranges the design with you.'), $('#back').href, t('Kembali', 'Back'));
     $('#who').textContent = order.couple + (AS === 'tim' ? ' (' + order.slug + ')' : '');
-    design = ND.norm((order.draft || {}).design);
+    design = ND.norm(window.NAWALA_PAS.merge((order.draft || {}).design, (order.draft || {}).fit));   /* the photos as last set, here or in the form */
     var c = B.compile(order.draft, order, rows, true);
-    c.data.design = design;
+    c.data.design = design; if (c.data.fit) c.data.fit = Object.assign({}, c.data.fit, { at: '' });   /* here the design holds them; the gallery keeps its own */
     try { localStorage.setItem('nawala-preview', JSON.stringify(c.data)); } catch (e) {}
     show('dasar.html?preview=1&edit=1&to=' + encodeURIComponent(t('Tamu undangan', 'Our guest')));
   }
@@ -130,13 +130,19 @@
 
   /* ---------- What the preview tells us (undangan/sunting-dalam.js) ---------- */
   function itemBy(id) { for (var i = 0; i < design.items.length; i++) if (design.items[i].id === id) return design.items[i]; return null; }
-  function photoOf(slot) { return design.photos[slot] || (design.photos[slot] = { x: 50, y: 50, z: 1, r: 0, s: 1, al: 'c' }); }
+  function photoOf(slot) { return design.photos[slot] || (design.photos[slot] = { x: 50, y: window.NAWALA_PAS.muka(slot), z: 1, r: 0, s: 1, al: 'c' }); }
+  /* on a phone the sheet covers the lower half: the chosen photo moves up to where it can be seen and dragged */
+  function above(slot) {
+    var w = $('#pv').contentWindow, el = w.document.querySelector('.fr[data-slot="' + slot + '"]'); if (wide.matches || !el) return;
+    var r = el.getBoundingClientRect(), free = $('#pv').clientHeight - $('#sheet').offsetHeight;
+    w.scrollBy({ top: r.top - Math.max(12, (free - r.height) / 2), behavior: 'instant' });
+  }
   window.NAWALA_EDITOR = {
     select: function (s) {
       sel = s; document.body.classList.toggle('is-chosen', !!s);
       if (!s) { if (tab === 'item') open(wide.matches ? 'huruf' : ''); else panel(); return; }
       if (s.kind === 'item') open('item');
-      else if (s.kind === 'photo') { scope = 'semua'; open('foto'); }
+      else if (s.kind === 'photo') { scope = 'semua'; if (tab !== 'foto') open('foto'); else panel(); above(s.id); }
       else { scope = 'semua'; open(tab === 'huruf' ? 'huruf' : 'kotak'); }
     },
     value: function (s) { if (s.kind === 'item') { var it = itemBy(s.id); return it ? { x: it.x, y: it.y, w: it.w, r: it.r } : { x: 50, y: 50, w: 40, r: 0 }; } var p = photoOf(s.id); return { x: p.x, y: p.y, z: p.z }; },

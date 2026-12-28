@@ -576,3 +576,13 @@ body:not([data-at="permintaan"],[data-at="undangan"],[data-at="tema"],[data-at="
 .is-demo-tema .demo-bar__steps{display:none}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Setting a photo in its frame (builder.js, undangan/atur.js): the running invitation above or beside, the controls next to it */
+.aturd{width:min(100vw - 24px,860px);max-width:none;padding:0;border:0;background:none}
+.aturd .pop__box{display:flex;flex-direction:column;gap:12px;height:min(92svh,860px);max-height:none;padding:12px;overflow:hidden}
+.aturd__lihat{flex:1;min-height:0;display:grid;place-items:center;border-radius:18px;background:var(--soft)}
+.aturd__hp{position:relative;width:calc(390px*var(--k,.5));height:calc(844px*var(--k,.5));border-radius:calc(46px*var(--k,.5));overflow:hidden;background:#fff;box-shadow:0 0 0 4px #fff,0 0 0 5px var(--line)}
+.aturd__hp iframe{position:absolute;left:0;top:0;width:390px;height:844px;border:0;transform:scale(var(--k,.5));transform-origin:0 0;opacity:0;transition:opacity .4s}
+.aturd__hp iframe.is-on{opacity:1}
+.aturd__alat{flex:none;min-width:0}
+@media (min-width:760px){.aturd .pop__box{flex-direction:row;gap:20px;padding:18px}.aturd__alat{flex:0 0 400px;overflow-y:auto}}

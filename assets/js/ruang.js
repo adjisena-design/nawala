@@ -521,7 +521,7 @@
     var ed = $('#ord-design'); ed.hidden = !(o.theme && B.route(o.theme, rows).route === 'dasar');
     ed.href = '../undangan/sunting.html?as=ruang&u=' + encodeURIComponent(o.slug);
     $('#ord-submit').textContent = o.status === 'periksa' ? t('Kirim ulang untuk diperiksa', 'Send for a check again') : t('Kirim untuk diperiksa', 'Send for a check');
-    if (!ordForm) ordForm = B.form($('#ord-form'), o.draft, { slug: o.slug, who: function () { return room.code; }, onChange: function (d) {
+    if (!ordForm) ordForm = B.form($('#ord-form'), o.draft, { slug: o.slug, pasangan: true, view: function () { return { order: ORD(), themes: rows }; }, who: function () { return room.code; }, onChange: function (d) {
       o.draft = d;
       DB.rpc('room_order_save', { p_code: room.code, p_draft: d }).then(function (ok) {
         if (ok === false) lock(['Masa berlaku kode ini sudah habis. Hubungi kami lewat WhatsApp dan kami perpanjang.', 'This code has reached its end date. Tell us on WhatsApp and we will extend it.']);

@@ -1,6 +1,6 @@
 /* Ruang Imajinasi, the part inside a sample invitation (rebuilt 26 Dec 2026; the room itself is undangan/coba.html).
    The visitor's own things live in this tab's sessionStorage under "nawala-imajinasi":
-     { bride, groom, date, photos: {cover, bride, groom, gallery[]}, font, pal, amplop }
+     { bride, groom, date, photos: {cover, bride, groom, gallery[]}, font, pal, amplop, fit }
    and the sample couple they picked under "nawala-pasangan". Nothing is sent anywhere.
    Loaded right after live.js, before the engine, on samples only. It
    - puts one of the two sample couples into the couple file, in the attire that suits the theme (pasangan.js), unless
@@ -8,7 +8,7 @@
    - lays the visitor's names, date, photos, letter style and colour over it;
    - with ?coba=1 (the live preview inside the room) opens past the envelope, hides the tools and answers the room
      through window.NAWALA_COBA: names(), style(), where(), go(), picture(),
-     and for the opening amplop(), tutup(), masuk().
+     and for the opening amplop(), tutup(), masuk(); fit() moves the photos (pas.js, loaded after this file).
    ?still=1 (the bake of a theme's own picture) shows no couple. */
 (function () {
   'use strict';
@@ -43,6 +43,7 @@
     if (g) D.groom = Object.assign({}, D.groom, { short: g.slice(0, 24), full: g.slice(0, 60), parents: KIN.groom });
     if (/^\d{4}-\d{2}-\d{2}$/.test(set.date || '')) D.date = set.date;
     if (/^[a-z]+(\.[a-z]+){3}$/.test(set.amplop || '')) D.amplop = set.amplop;   /* the sealed envelope (amplop.js) */
+    if (set.fit && typeof set.fit === 'object') D.fit = set.fit;   /* size, place and crop of the photos (pas.js) */
     var P = set.photos || {}, ph = {};
     ['cover', 'bride', 'groom', 'side'].forEach(function (k) { if (okData(P[k])) ph[k] = P[k]; });
     var gal = (P.gallery || []).filter(okData).slice(0, 6);
@@ -74,7 +75,7 @@
   function letters(f) {
     if (DASAR0) {   /* the design layer already knows the faces */
       D.design = fontOk(f) ? { font: { judul: f } } : undefined;
-      if (window.NAWALA_DESIGN && window.NAWALA_PAGE) window.NAWALA_DESIGN.apply(D.design);
+      if (window.NAWALA_DESIGN && window.NAWALA_PAGE) window.NAWALA_PAS.apply();
       return;
     }
     if (!fontOk(f)) return root.style.removeProperty('--display');
@@ -95,9 +96,10 @@
     var m = el && getComputedStyle(el).backgroundImage.match(/url\("?([^")]+)"?\)/);
     return m ? m[1] : '';
   }
-  function cover(c, im, x, y, w, h) {
-    var k = Math.max(w / im.naturalWidth, h / im.naturalHeight), iw = im.naturalWidth * k, ih = im.naturalHeight * k;
-    c.drawImage(im, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
+  function cover(c, im, x, y, w, h, key) {   /* key: a photo is cut the way the couple set it */
+    var e = key ? window.NAWALA_PAS.get(D.fit, key) : { x: 50, y: 50, z: 1 };
+    var k = Math.max(w / im.naturalWidth, h / im.naturalHeight) * e.z, iw = im.naturalWidth * k, ih = im.naturalHeight * k;
+    c.drawImage(im, x + (w - iw) * e.x / 100, y + (h - ih) * e.y / 100, iw, ih);
   }
   function picture() {
     var P = D.photos || {}, W = 1080, H = 1920, cv = d.createElement('canvas'); cv.width = W; cv.height = H;
@@ -110,8 +112,8 @@
       var px = 150, py = 470, pw = 780, ph = 900;
       c.save(); c.beginPath(); c.moveTo(px, py + pw / 2); c.arc(px + pw / 2, py + pw / 2, pw / 2, Math.PI, 0); c.lineTo(px + pw, py + ph); c.lineTo(px, py + ph); c.closePath();
       c.fillStyle = '#fff'; c.shadowColor = 'rgba(60,20,40,.35)'; c.shadowBlur = 40; c.fill(); c.shadowBlur = 0; c.clip();
-      if (im[1]) cover(c, im[1], px, py, pw, ph);
-      else if (im[2] && im[3]) { cover(c, im[2], px, py, pw / 2, ph); cover(c, im[3], px + pw / 2, py, pw / 2, ph); }
+      if (im[1]) cover(c, im[1], px, py, pw, ph, 'cover');
+      else if (im[2] && im[3]) { cover(c, im[2], px, py, pw / 2, ph, 'bride'); cover(c, im[3], px + pw / 2, py, pw / 2, ph, 'groom'); }
       else if (im[0]) cover(c, im[0], px, py, pw, ph);
       c.restore();
       c.lineWidth = 6; c.strokeStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.moveTo(px, py + pw / 2); c.arc(px + pw / 2, py + pw / 2, pw / 2, Math.PI, 0); c.lineTo(px + pw, py + ph); c.lineTo(px, py + ph); c.closePath(); c.stroke();
@@ -152,6 +154,7 @@
     var hide = d.createElement('style'); hide.textContent = 'html:not(.is-tutup) .gate,.tools{display:none!important}.is-tutup .bar{visibility:hidden}@media (prefers-reduced-motion:no-preference){.is-tutup .gate:not(.is-gone){animation:tutup .45s ease both}}@keyframes tutup{from{opacity:0}}'; d.head.appendChild(hide);
     window.NAWALA_COBA = {
       names: names, style: style, picture: picture,
+      fit: function (v) { D.fit = v; window.NAWALA_PAS.apply(); },
       /* the envelope: change it (pt: where the colour lands), show it closed, go past it. A tap on it opens it for real;
          onMasuk is called once the guest is inside. */
       amplop: function (kode, pt) { D.amplop = kode; if (window.NAWALA_AMPLOP) window.NAWALA_AMPLOP.pasang(kode, pt); if (window.NAWALA_MUAT) window.NAWALA_MUAT(); },

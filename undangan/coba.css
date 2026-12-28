@@ -75,6 +75,13 @@ input:focus{outline:0;background:#fff;border-color:var(--pink);box-shadow:0 0 0 
 .ubin--kosong i{border:1.5px dashed #E3B9C7;box-shadow:none;background:#FFF8FA}
 .lepas{flex:none;align-self:center;min-height:44px;padding:0 14px;border:1px solid var(--glass-line);border-radius:999px;background:#fff;font-size:15px;font-weight:550}
 
+/* one photo being set in its frame (atur.js): the controls stand where the photo row stood; on a phone the tabs step aside */
+.ubin--atur i{background:#fff}
+#atur:empty{display:none}
+.is-atur #foto,.is-atur #foto-kata{display:none}
+@media (max-width:759px){.is-atur .tab,.is-atur .aksi{display:none}.is-atur .panel{height:auto;padding:10px 12px 12px}}
+@media (max-width:759px) and (max-height:760px){.is-atur .atas{display:none}}
+
 /* the design dial (putaran.js): cards on the rim of a wheel; sizes are plain numbers in px */
 .ptr{--pw:76;--ph:135;--pr:440;position:relative;height:198px;margin:-6px -16px 0;overflow:hidden;user-select:none;-webkit-user-select:none}
 .ptr__roda{position:absolute;inset:0;z-index:2;touch-action:pan-y;cursor:grab;outline-offset:-3px;-webkit-tap-highlight-color:transparent}
@@ -124,6 +131,7 @@ input:focus{outline:0;background:#fff;border-color:var(--pink);box-shadow:0 0 0 
 
 .kabar{position:fixed;left:50%;top:76px;z-index:9;max-width:calc(100vw - 32px);width:max-content;padding:12px 18px;border-radius:18px;background:var(--ink);color:#fff;font-size:16px;line-height:1.35;opacity:0;transform:translate(-50%,-8px);pointer-events:none;transition:opacity .35s,transform .5s var(--ease)}
 .kabar.is-on{opacity:1;transform:translate(-50%,0)}
+.is-atur .kabar{top:auto;bottom:calc(var(--pb,0px) + 14px);padding:10px 16px;font-size:15px}
 
 /* short phones: the picture keeps its room */
 @media (max-width:759px) and (max-height:700px){.aksi{gap:2px;bottom:6px}.aksi__b{min-height:52px;gap:1px}.aksi__b svg{padding:7px}.panel{height:176px;padding-top:10px;gap:8px}.ubin i{height:92px}.ubin{width:74px}.geser--huruf .hrf{min-height:68px}input{min-height:46px}.ptr{--pw:58;--ph:103;--pr:370;height:166px;margin-top:-4px}#amplop .ampp__tab{margin-bottom:6px}#amplop .ampp__tab button{min-height:34px}#amplop .ampp__m>i{height:74px}#amplop .ampp__w{grid-template-rows:repeat(2,46px)}#amplop .ampp__c{width:46px;height:46px}#amplop .ampp__w--cap{grid-template-rows:72px}#amplop .ampp__c--cap{width:72px;height:72px}}

@@ -81,8 +81,9 @@
       if (start.g.d && g.d) { out.w = +Math.min(120, Math.max(4, v.w * g.d / start.g.d)).toFixed(1); out.r = Math.round(v.r + g.a - start.g.a); }
     } else {
       /* a photo: dragging the picture moves what shows inside the frame (the opposite way to the finger) */
-      out.x = +Math.min(100, Math.max(0, v.x - (g.x - start.g.x) / b.width * 100 / v.z)).toFixed(1);
-      out.y = +Math.min(100, Math.max(0, v.y - (g.y - start.g.y) / b.height * 100 / v.z)).toFixed(1);
+      var im = sel.el.querySelector('img'), k = Math.max(im.offsetWidth / im.naturalWidth, im.offsetHeight / im.naturalHeight) * v.z, ox = im.naturalWidth * k - im.offsetWidth, oy = im.naturalHeight * k - im.offsetHeight;   /* what lies outside the frame */
+      if (ox > 1) out.x = +Math.min(100, Math.max(0, v.x - (g.x - start.g.x) / ox * 100)).toFixed(1);
+      if (oy > 1) out.y = +Math.min(100, Math.max(0, v.y - (g.y - start.g.y) / oy * 100)).toFixed(1);
       if (start.g.d && g.d) out.z = +Math.min(3, Math.max(1, v.z * g.d / start.g.d)).toFixed(2);
     }
     ED.live(sel, out);
