@@ -1,13 +1,13 @@
 /* The couple's room (ruang/): what an access code opens.
    The idea from the brand brief: answer five tag questions, swipe (left to pass, right to save, with undo),
-   save up to 30, then narrow 30, 15, 10, 5, 1.
+   save up to 30, then put them side by side and choose one.
    The door is the access code: the database checks it and its end date (room_open), hands back the couple's
    saved choices, and takes every change (room_save), so the team console sees them and a second phone finds them.
    Two phones on one code: the last change wins. */
 (function () {
   'use strict';
   var K = window.K, N = window.NAWALA, DB = window.NAWALA_DB, $ = K.$, $$ = K.$$, t = K.t, esc = K.esc;
-  var CAP = 30, RUNGS = [30, 15, 10, 5, 1];
+  var CAP = 30;
   var bySlug = {};
   function index() { bySlug = {}; N.ALL.forEach(function (th) { bySlug[N.slug(th)] = th; }); }
   index();
@@ -67,7 +67,10 @@
     state.answers.forEach(function (picks, qi) { picks.forEach(function (oi) { if (QS[qi][2][oi] && QS[qi][2][oi][2].test(h)) n++; }); });
     return n;
   }
-  function pool() { return N.ALL.filter(function (th) { return tier === 'semua' || th[0] === tier; }); }
+  /* only themes that can be opened today are offered (the same rule as tema/); one saved earlier stays in Saved */
+  function ready(th) { var m = N.meta(N.slug(th)); return !m || !!m.kit || th[0] === 'dasar'; }
+  function offered() { return N.ALL.filter(ready); }
+  function pool() { return offered().filter(function (th) { return tier === 'semua' || th[0] === tier; }); }
   /* what is left to decide, closest match first (the original order breaks ties) */
   function queue() {
     var list = pool().filter(function (th) { var s = N.slug(th); return !isSaved(s) && state.no.indexOf(s) < 0; });
@@ -100,11 +103,6 @@
     btn.remove();
   }
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-film]'); if (b) playFilm(b); });
-  function ladder(el) {
-    var n = state.saved.length, on = 0;
-    RUNGS.forEach(function (r) { if (n && n <= r) on = r; });
-    el.innerHTML = RUNGS.map(function (r) { return '<span class="' + (r === on ? 'is-on' : '') + '">' + r + '</span>'; }).join('<i></i>');
-  }
   function save(s) {
     if (isSaved(s)) return true;
     if (state.saved.length >= CAP) { K.toast(t('Sudah 30 tersimpan. Lepas satu dulu di Pilihan.', 'You have 30 saved. Let one go in Saved first.')); return false; }
@@ -112,33 +110,92 @@
   }
   function unsave(s) { drop(state.saved, s); if (state.final === s) state.final = ''; }
 
-  /* ---------- Home ---------- */
+  /* ---------- Home: one thing to do next, by where the couple is ---------- */
+  function names() { var p = String((room || {}).label || '').split(/\s*(?:&|\+|\bdan\b|\band\b)\s*/i).filter(Boolean); return p.length === 2 ? p : null; }
+  function tryLink(s) { var p = names(); return '../undangan/coba.html?tema=' + encodeURIComponent(s) + (p ? '&b=' + encodeURIComponent(p[0].slice(0, 24)) + '&g=' + encodeURIComponent(p[1].slice(0, 24)) : ''); }
+  function nextStep() {
+    var o = ORD(), n = state.saved.length, art = '', x;
+    function go(view, id, en, main) { return '<button type="button" class="btn ' + (main ? 'btn--main' : 'btn--line') + '" data-go="' + view + '">' + t(id, en) + '</button>'; }
+    function out(href, id, en, main) { return '<a class="btn ' + (main ? 'btn--main' : 'btn--line') + '" target="_blank" rel="noopener" href="' + esc(href) + '">' + t(id, en) + '</a>'; }
+    function one(s) { return bySlug[s] ? '<div class="next__art"><img src="' + N.cover(bySlug[s]) + '" alt="' + esc(K.themeName(bySlug[s])) + '"></div>' : ''; }
+    if (o) {
+      var miss = B.missing(B.norm(o.draft)), sent = (o.guests || []).filter(function (g) { return g.sent_at; }).length;
+      art = one(o.theme);
+      if (o.status === 'tayang') x = [t('Undangan kalian sudah tayang.', 'Your invitation is live.'), t('Kirim ke tamu, satu per satu.', 'Send it to your guests, one by one.'),
+        (o.guests || []).length ? sent + ' ' + t('dari', 'of') + ' ' + o.guests.length + ' ' + t('tamu sudah dikirimi.', 'guests have been sent theirs.') : t('Tulis daftar tamu dulu. Setiap tamu mendapat tautan dengan namanya di amplop.', 'Write the guest list first. Every guest gets a link with their name on the envelope.'),
+        go('tamu', 'Buka daftar tamu', 'Open the guest list', true) + out(liveLink(), 'Lihat undangan', 'See the invitation')];
+      else if (o.status === 'periksa') x = [t('Undangan sedang diperiksa tim.', 'The team is checking your invitation.'), t('Sambil menunggu, siapkan daftar tamu.', 'While you wait, prepare the guest list.'),
+        t('Kami kabari lewat WhatsApp begitu undangan siap tayang. Kalian masih boleh mengubah isinya.', 'We write on WhatsApp once it is ready to go live. You may still make changes.'),
+        go('tamu', 'Susun daftar tamu', 'Make the guest list', true) + go('undangan', 'Lihat data undangan', 'See the details')];
+      else x = miss.length ? [t('Pesanan kalian sudah dibuat.', 'Your order is open.'), t('Lengkapi data undangan.', 'Complete the invitation details.'), t('Yang masih kurang:', 'Still missing:'),
+        go('undangan', 'Lanjut mengisi', 'Carry on filling in', true) + go('persiapan', 'Buka persiapan', 'Open the plan'), miss]
+        : [t('Data utama sudah lengkap.', 'The main details are complete.'), t('Kirim ke tim untuk diperiksa.', 'Send it to the team for a check.'), t('Lihat pratinjaunya sekali lagi, lalu tekan Kirim untuk diperiksa.', 'Look at the preview once more, then press Send for a check.'),
+        go('undangan', 'Periksa dan kirim', 'Review and send', true) + go('tamu', 'Susun daftar tamu', 'Make the guest list')];
+    } else if (state.final && state.call) {
+      art = one(state.final);
+      x = [t('Tema dan jadwal sudah dipilih.', 'Theme and time are chosen.'), t('Kabari kami, lalu kita bertemu.', 'Tell us, and we will meet.'), callText() + '.',
+        out(DB.wa(t('Halo Nawala, kami ' + ((room || {}).label || '') + '. Kami meminta panggilan video pada ' + callText() + '.', 'Hello Nawala, we are ' + ((room || {}).label || '') + '. We would like a video call on ' + callText() + '.')), 'Kabari lewat WhatsApp', 'Tell us on WhatsApp', true) + go('jadwal', 'Ubah jadwal', 'Change the time')];
+    } else if (state.final) {
+      art = one(state.final);
+      x = [t('Pilihan kalian: ', 'Your choice: ') + esc(K.themeName(bySlug[state.final])) + '.', t('Atur panggilan video dengan tim.', 'Book a video call with the team.'), t('Tiga puluh menit untuk membahas tema, keinginan keluarga, dan pesanan.', 'Thirty minutes for the theme, your families\' wishes and the order.'),
+        go('jadwal', 'Pilih waktu', 'Pick a time', true) + (ready(bySlug[state.final]) ? out(tryLink(state.final), 'Lihat dengan nama kalian', 'See it with your names') : '')];
+    } else {
+      art = '<div class="next__fan">' + (n ? state.saved.slice(0, 3).map(function (s) { return bySlug[s]; }) : queue().slice(0, 3)).map(function (th) { return '<img src="' + N.cover(th, 'm') + '" alt="' + esc(K.themeName(th)) + '">'; }).join('') + '</div>';
+      x = n ? [n + ' ' + t('tema tersimpan.', n === 1 ? 'theme saved.' : 'themes saved.'), t('Bandingkan, lalu pilih satu.', 'Compare them, then choose one.'), t('Taruh berdampingan dan lepas yang kurang terasa seperti kalian.', 'Put them side by side and let go of the ones that feel less like you.'),
+        go('pilihan', 'Bandingkan tema', 'Compare the themes', true) + go('jelajah', 'Lihat tema lain', 'See more themes')]
+        : [t('Langkah pertama.', 'The first step.'), t('Temukan tema kalian.', 'Find your theme.'), t('Jawab beberapa pertanyaan singkat dan tema terdekat muncul di depan.', 'Answer a few short questions and the closest themes come first.'),
+        go('cocok', 'Mulai memilih', 'Start choosing', true) + go('jelajah', 'Lihat semua tema', 'See all themes')];
+    }
+    $('#next').innerHTML = '<div class="next__t"><small>' + x[0] + '</small><h2>' + x[1] + '</h2><p>' + esc(x[2]) + '</p>' +
+      (x[4] ? '<ul class="lack">' + x[4].slice(0, 5).map(function (m) { return '<li class="chip">' + esc(m) + '</li>'; }).join('') + (x[4].length > 5 ? '<li class="chip">+' + (x[4].length - 5) + '</li>' : '') + '</ul>' : '') +
+      '<div class="next__go">' + x[3] + '</div></div>' + art;
+  }
   function home() {
-    var n = state.saved.length, done2 = !!state.final, done3 = !!state.call;
+    var o = ORD(), n = state.saved.length, th = o && o.theme ? (bySlug[o.theme] ? K.themeName(bySlug[o.theme]) : t('Tema Umum Nawala', 'General Nawala theme')) : state.final ? K.themeName(bySlug[state.final]) : '';
+    var at = o ? { isi: 2, periksa: 3, tayang: 4 }[o.status] : !th ? 0 : 1, list = (o && o.guests) || [];
+    if (at === undefined) at = 2;
+    var sent = list.filter(function (g) { return g.sent_at; }).length;
     var steps = [
-      [t('Masuk dengan kode', 'Log in with your code'), t('Kode diterima lewat WhatsApp', 'The code arrived on WhatsApp'), 'done'],
-      [t('Pilih tema', 'Choose a theme'), done2 ? K.themeName(bySlug[state.final]) : n + ' ' + t('tersimpan, saring sampai satu', 'saved, narrow them to one'), done2 ? 'done' : 'now'],
-      [t('Panggilan video', 'Video call'), done3 ? callText() : t('Tiga puluh menit bersama tim', 'Thirty minutes with the team'), done3 ? 'done' : done2 ? 'now' : ''],
-      [t('Isi data undangan', 'Fill in your details'), ORD() ? t('Buka menu Undangan dan Tamu', 'Open Invitation and Guests in the menu') : t('Nama, tanggal, foto, dan daftar tamu', 'Names, dates, photos and the guest list'), ORD() ? 'now' : done2 && done3 ? 'now' : ''],
-      [t('Tinjau, lalu tayang', 'Review, then go live'), t('Tautan pribadi untuk tiap tamu', 'A personal link for every guest'), '']
+      [t('Pilih tema', 'Choose a theme'), th || n + ' ' + t('tersimpan', 'saved')],
+      [t('Panggilan video dan pesan', 'Video call and order'), o ? t('Pesanan sudah dibuat', 'Your order is open') : state.call ? callText() : t('Tiga puluh menit bersama tim', 'Thirty minutes with the team')],
+      [t('Isi data undangan', 'Fill in your details'), t('Nama, tanggal, acara, dan foto', 'Names, dates, events and photos')],
+      [t('Diperiksa tim', 'Checked by the team'), t('Kami kabari lewat WhatsApp', 'We write on WhatsApp')],
+      [t('Tayang dan kirim ke tamu', 'Live, and sent to guests'), at === 4 && list.length ? sent + ' ' + t('dari', 'of') + ' ' + list.length + ' ' + t('terkirim', 'sent') : t('Tautan pribadi untuk tiap tamu', 'A personal link for every guest')]
     ];
     $('#todo').innerHTML = steps.map(function (s, i) {
-      return '<li class="' + (s[2] ? 'is-' + s[2] : '') + '"><i>' + (s[2] === 'done' ? K.ic('check') : i + 1) + '</i><div><b>' + s[0] + '</b><span>' + esc(s[1]) + '</span></div></li>';
+      return '<li class="' + (i < at ? 'is-done' : i === at ? 'is-now' : '') + '"><i>' + (i < at ? K.ic('check') : i + 1) + '</i><div><b>' + s[0] + '</b><span>' + esc(s[1]) + '</span></div></li>';
     }).join('');
+    nextStep();
+
+    var f = $('#facts'); f.hidden = !o;
+    if (o) {
+      var wd = B.norm(o.draft).date, d0 = new Date(now()); d0.setHours(0, 0, 0, 0);
+      var left = wd ? Math.round((new Date(wd + 'T00:00:00') - d0) / 864e5) : null, coming = list.filter(function (g) { return g.answer === 'hadir'; });
+      f.innerHTML = [
+        [t('Menuju hari H', 'Until the day'), left === null ? '?' : left < 0 ? 0 : left, left === null ? t('isi tanggalnya dulu', 'fill in the date first') : K.date(new Date(wd + 'T12:00:00')) + ' ' + wd.slice(0, 4)],
+        [t('Tamu di daftar', 'Guests listed'), list.length, list.reduce(function (a, g) { return a + (g.party || 1); }, 0) + ' ' + t('orang', 'people')],
+        [t('Undangan terkirim', 'Invitations sent'), sent, (list.length - sent) + ' ' + t('belum dikirim', 'not sent yet')],
+        [t('Akan hadir', 'Coming'), coming.length, list.filter(function (g) { return !g.answer; }).length + ' ' + t('belum menjawab', 'no answer yet')]
+      ].map(function (x) { return '<div class="stat"><span class="stat__l">' + x[0] + '</span><b class="stat__n">' + x[1] + '</b><span class="stat__d">' + x[2] + '</span></div>'; }).join('');
+    }
+
     var R = room || {}, exp = R.expires_at ? new Date(R.expires_at).getTime() : 0, made = R.created_at ? new Date(R.created_at).getTime() : 0;
-    var left = exp ? Math.max(1, Math.ceil((exp - now()) / 864e5)) : 0;
-    $('#hello').textContent = t('Selamat datang', 'Welcome') + (R.label ? ', ' + R.label : '') + '.';
-    $('#me-name').textContent = R.label || ''; $('#me-code').textContent = R.code || ''; $('#key-code').textContent = R.code || '';
-    $('#me-ava').textContent = (R.label || '').split(/[^A-Za-z0-9]+/).filter(Boolean).map(function (w) { return w.charAt(0); }).slice(0, 2).join('').toUpperCase();
-    $('#key-until').textContent = !room ? '' : exp ? t('Berlaku sampai ', 'Valid until ') + K.date(new Date(exp)) + ', ' + left + t(' hari lagi', left === 1 ? ' day left' : ' days left') : t('Berlaku tanpa batas waktu.', 'Valid with no end date.');
+    var rest = exp ? Math.max(1, Math.ceil((exp - now()) / 864e5)) : 0;
+    $('#hello').innerHTML = esc(t('Selamat datang', 'Welcome') + (R.label ? ', ' + R.label : '') + '.') + '<span>' + [t('Mari pilih tema kalian.', 'Let us choose your theme.'), t('Tinggal bertemu dengan tim.', 'Next, meet the team.'), t('Mari isi undangan kalian.', 'Let us fill in your invitation.'), t('Undangan hampir siap.', 'Your invitation is nearly ready.'), t('Saatnya mengabari semua orang.', 'Time to tell everyone.')][at] + '</span>';
+    $('#key-code').textContent = R.code || '';
+    [['ava', (R.label || '').split(/[^A-Za-z0-9]+/).filter(Boolean).map(function (w) { return w.charAt(0); }).slice(0, 2).join('').toUpperCase()], ['name', R.label || ''], ['role', R.code || '']].forEach(function (x) {
+      $$('[data-me="' + x[0] + '"]').forEach(function (el) { el.textContent = x[1]; });
+    });
+    $('#key-until').textContent = !room ? '' : exp ? t('Berlaku sampai ', 'Valid until ') + K.date(new Date(exp)) + ', ' + rest + t(' hari lagi', rest === 1 ? ' day left' : ' days left') : t('Berlaku tanpa batas waktu.', 'Valid with no end date.');
+    $('#key-meter').parentNode.hidden = !exp;
     $('#key-meter').style.setProperty('--v', exp && exp > made ? Math.max(.03, Math.min(1, (exp - now()) / (exp - made))).toFixed(2) : 1);
-    $('#key-wa').href = DB.wa(t('Halo Nawala, kami ' + (R.label || '') + ' (kode ' + (R.code || '') + '). Kami ingin memperpanjang masa berlaku kode kami.', 'Hello Nawala, we are ' + (R.label || '') + ' (code ' + (R.code || '') + '). We would like to extend our code.'));
+    $('#key-wa').textContent = exp ? t('Minta perpanjangan', 'Ask for more time') : t('Tulis ke kami di WhatsApp', 'Write to us on WhatsApp');
+    $('#key-wa').href = DB.wa(exp ? t('Halo Nawala, kami ' + (R.label || '') + ' (kode ' + (R.code || '') + '). Kami ingin memperpanjang masa berlaku kode kami.', 'Hello Nawala, we are ' + (R.label || '') + ' (code ' + (R.code || '') + '). We would like to extend our code.')
+      : t('Halo Nawala, kami ' + (R.label || '') + '. ', 'Hello Nawala, we are ' + (R.label || '') + '. '));
     $('#gate-wa').href = DB.wa(t('Halo Nawala, saya ingin meminta kode akses atau memperpanjangnya.', 'Hello Nawala, I would like an access code, or to extend mine.'));
-    $('#picks-note').textContent = n ? n + ' ' + t('dari 30 tersimpan', 'of 30 saved') : t('Belum ada yang tersimpan', 'Nothing saved yet');
-    var first = state.saved.slice(0, 4);
-    $('#picks').innerHTML = n ? first.map(function (s) { return '<img src="' + N.cover(bySlug[s], 'm') + '" alt="' + esc(K.themeName(bySlug[s])) + '" loading="lazy">'; }).join('') +
-      (n > 4 ? '<i>+' + (n - 4) + '</i>' : '') : '<div class="empty" style="flex:1;padding:1.2rem"><b>' + t('Belum ada pilihan.', 'No saved themes yet.') + '</b>' + t('Mulai dari Jelajah.', 'Start in Browse.') + '</div>';
-    $('#call-btn').textContent = done3 ? t('Ubah jadwal', 'Change the time') : t('Atur panggilan video', 'Book a video call');
+    $('#picks-note').textContent = n ? n + ' ' + t('dari 30 tersimpan', 'of 30 saved') : '';
+    $('#picks').innerHTML = n ? state.saved.slice(0, 3).map(function (s) { return '<img src="' + N.cover(bySlug[s], 'm') + '" alt="' + esc(K.themeName(bySlug[s])) + '" loading="lazy">'; }).join('') +
+      (n > 3 ? '<i>+' + (n - 3) + '</i>' : '') : '<div class="empty"><b>' + t('Belum ada pilihan.', 'No saved themes yet.') + '</b>' + t('Simpan dengan tanda hati di Jelajah.', 'Save them with the heart in Browse.') + '</div>';
     var b = $('#badge-saved'); b.textContent = n; b.hidden = !n;
   }
 
@@ -162,7 +219,7 @@
     }).join('');
   }
   function curView() { var v = $('.view.is-on'); return v ? v.getAttribute('data-view') : ''; }
-  function fitCount() { return N.ALL.filter(function (th) { return score(th); }).length; }
+  function fitCount() { return offered().filter(function (th) { return score(th); }).length; }
   function cocok() {
     stepper('cocok');
     $('#qs').innerHTML = qsHTML();
@@ -188,9 +245,10 @@
       return '<button type="button" class="chip" data-mode="' + m[0] + '" aria-pressed="' + (mode === m[0]) + '">' + K.ic(m[1]) + m[2] + '</button>';
     }).join('');
     $('#browse-note').textContent = mode === 'deck'
-      ? t('Geser ke kanan untuk menyimpan, ke kiri untuk melewati. Tombol panah di papan ketik juga bisa.', 'Swipe right to save, left to pass. The arrow keys work too.')
+      ? t('Geser ke kanan untuk menyimpan, ke kiri untuk melewati.', 'Swipe right to save, left to pass.') + (matchMedia('(pointer:fine)').matches ? t(' Tombol panah di papan ketik juga bisa.', ' The arrow keys work too.') : '')
       : t('Semua tema dalam satu halaman. Ketuk gambarnya untuk melihat warna penuh dan filmnya.', 'Every theme on one page. Tap a picture to see it in full colour, with its film.');
-    $('#tier-filter').innerHTML = [['semua', t('Semua', 'All'), N.ALL.length], ['dasar', K.tierName('dasar'), N.BASIC.length], ['premium', K.tierName('premium'), N.THEMES.length], ['eksklusif', K.tierName('eksklusif'), N.EXCLUSIVE.length]].map(function (k) {
+    var all = offered(), tiers = [['semua', t('Semua', 'All'), all.length]].concat(['dasar', 'premium', 'eksklusif'].map(function (k) { return [k, K.tierName(k), all.filter(function (th) { return th[0] === k; }).length]; }));
+    $('#tier-filter').innerHTML = tiers.filter(function (k) { return k[2]; }).map(function (k) {
       return '<button type="button" class="chip" data-tier="' + k[0] + '" aria-pressed="' + (tier === k[0]) + '">' + k[1] + ' <b>' + k[2] + '</b></button>';
     }).join('');
     $('#deck').hidden = mode !== 'deck'; $('#all').hidden = mode !== 'all';
@@ -216,7 +274,7 @@
         (hist.length ? '<button type="button" class="btn btn--line" data-act="undo">' + t('Urungkan yang terakhir', 'Undo the last one') + '</button>' : '') + '</div></div>';
       return;
     }
-    if (answered() && !warned && !score(list[0]) && N.ALL.some(function (th) { return score(th); })) {
+    if (answered() && !warned && !score(list[0]) && offered().some(function (th) { return score(th); })) {
       warned = true;
       K.toast(t('Tema yang cocok sudah habis. Berikutnya di luar kecocokan kalian.', 'The matching themes have run out. The next ones are outside your match.'));
     }
@@ -291,7 +349,6 @@
   }
   function saved() {
     stepper('pilihan'); cmpClean();
-    ladder($('#ladder'));
     var f = $('#final'), n = state.saved.length;
     $('#prog-t').textContent = n + ' ' + t('tersimpan', 'saved');
     f.hidden = !state.final;
@@ -353,6 +410,7 @@
     $('#peek-tier').textContent = K.tierName(th[0]) + (th[0] === 'eksklusif' ? ', ' + t('untuk satu pasangan saja', 'for one couple only') : '');
     $('#peek-name').textContent = K.themeName(th);
     $('#peek-desc').textContent = desc(th);
+    $('#peek-try').hidden = !ready(th); $('#peek-try').href = tryLink(s);
     $('#peek-save').textContent = isSaved(s) ? t('Lepas dari pilihan', 'Remove from saved') : t('Simpan ke pilihan', 'Save this theme');
     openPop($('#pop-theme'));
   }
@@ -434,7 +492,7 @@
     if (code.length < 4) { note(['Tulis kode akses kalian di sini.', 'Write your access code here.']); $('#gate-code').focus(); return; }
     enter(code);
   });
-  $('#logout').addEventListener('click', function () { if (dirty) { clearTimeout(saveTimer); push(true); } lock(null); });
+  document.addEventListener('click', function (e) { if (!e.target.closest('[data-logout]')) return; if (dirty) { clearTimeout(saveTimer); push(true); } lock(null); });
 
   /* ---------- Our invitation: the couple fills it in once they have ordered; the team checks it and publishes ---------- */
   var B = window.NAWALA_BUILDER, ordForm = null;
@@ -443,6 +501,7 @@
   function order() {
     var o = ORD();
     $('#rail-ord').hidden = !o; $('#rail-guests').hidden = !o; $('#rail-seat').hidden = !o; $('#rail-pm').hidden = !o;
+    $('#rail-pilih').toggleAttribute('data-more', !!o);   /* once there is an order the phone's bar needs the room for it */
     if (!o) { $('#ord-form').innerHTML = '<div class="empty"><b>' + t('Belum ada pesanan.', 'No order yet.') + '</b>' + t('Halaman ini terbuka setelah kalian memesan lewat tim Nawala.', 'This page opens once you have ordered through the Nawala team.') + '</div>'; $('#ord-tools').hidden = true; return; }
     $('#ord-tools').hidden = false;
     var st = { isi: t('Silakan isi. Semua tersimpan otomatis.', 'Fill it in. Everything saves as you type.'),

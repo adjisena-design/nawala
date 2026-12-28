@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Denah &amp; Kursi, Nawala</title>
-<link rel="stylesheet" href="denah.css?v=20261123u3">
+<title>Denah dan kursi, Nawala</title>
+<link rel="stylesheet" href="denah.css?v=20261228a">
 <style>/* Denah & Kursi, the real seating planner. ?as=ruang (the couple, code from "nawala-code") or ?as=tim&u=<address>
    (the team, token from "nawala-tim"). Saves through the seating_* functions (supabase/migrations/20261122_seating.sql),
-   one editor at a time, guests and ushers see only what was published. Look: denah.css?v=20261123u3. */</style>
+   one editor at a time, guests and ushers see only what was published. Look: denah.css. */</style>
 </head>
 <body>
 <div class="app">
@@ -18,7 +18,7 @@
     <a class="back" id="back" href="../ruang/#tamu" data-en="Back">Kembali</a>
     <div>
       <div class="crumb" id="crumb"></div>
-      <div class="row"><h1 data-en="Floor plan &amp; seats">Denah &amp; Kursi</h1><span class="save" id="save"></span></div>
+      <div class="row"><h1 data-en="Floor plan &amp; seats">Denah dan kursi</h1><span class="save" id="save"></span></div>
     </div>
     <span class="seg" id="viewSeg">
       <button data-view="edit" aria-pressed="true" data-en="Plan">Denah</button>
@@ -527,7 +527,7 @@ function load(d){COUPLE=d.couple;SLUG=d.slug;usher=d.usher;S=fromServer(d);mine=
  cur=snap();past=[];future=[];sel=null;chairMode=false;uPick=null;$('#gPick').innerHTML='';
  pub=d.live?JSON.stringify({l:fromServer({seating:d.live,guests:d.guests}).layouts,g:[],p:d.live.showPlan!==false}):null;
  unpub=!!(d.seating&&(!d.pub_at||d.at>d.pub_at));$('#showFull').checked=S.showPlan;
- setSave(mine?(d.at?t('Tersimpan','Saved'):t('Belum ada denah: mulai dari ruangan kosong 20 x 20 m','No plan yet: start from an empty 20 x 20 m room')):t('Hanya melihat','View only'),!mine&&!narrow());
+ setSave(mine?(d.at?t('Tersimpan','Saved'):t('Belum ada denah tersimpan','No plan saved yet')):t('Hanya melihat','View only'),!mine&&!narrow());
  showLock(d.lock||{});renderAll();fit()}
 function reload(){return DB.rpc('seating_open',{p_who:WHO,p_slug:SLUG,p_key:KEY}).then(d=>{if(!d)return gate(AS==='tim'?t('Akses tidak berlaku','Access no longer works'):t('Belum ada pesanan untuk kode ini','No order for this code yet'),AS==='tim'?t('Masuk lagi di konsol tim, lalu buka denah dari pesanan.','Log in again in the team console, then open the plan from the order.'):t('Denah terbuka setelah pesanan kalian dibuat oleh tim Nawala, atau kode ini sudah tidak berlaku. Sementara itu, coba demonya dengan pasangan contoh.','The plan opens once the Nawala team has made your order, or this code no longer works. Meanwhile, try the demo with the sample couple.'),$('#back').href,t('Kembali','Back'));load(d)},
  ()=>gate(t('Database Nawala belum terhubung','The Nawala database is out of reach'),t('Periksa sambungan, lalu muat ulang halaman ini.','Check the connection, then reload this page.'),location.href,t('Muat ulang','Reload')))}

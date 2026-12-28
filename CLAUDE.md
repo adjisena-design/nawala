@@ -497,3 +497,12 @@ Where this section and an older one disagree, this one is right. The path is: ho
 - **Team door**: the overall limit no longer shuts out an address that opened the door in the last 30 days (`private.door_known`, a hash of the address, 30 days). An address the team has not used before still waits.
 - **Persiapan**: a couple who deletes an item with team-only rows under it hides that branch from themselves; the team keeps it. Dates that do not exist are dropped.
 - `_config.yml` keeps the notes, `supabase/`, `cloudflare/` and `tools/` off the site. Add new non-page folders there.
+
+## The consoles in the public site's look (28 Dec 2026, from the owner's "still have the old look, renew, along with client's console")
+This replaces the look described in "Consoles and the database", "Console density", "White overhaul" and "Denah & Kursi: the look" for `tim/`, `ruang/`, Persiapan, the seating planner and the design editor. What each page does is unchanged unless listed here.
+- **Look**: white page, Jakarta only, hairline panels, no scenery and no blur. One rainbow-edged main action per screen (`.btn--main`), every other button white with a hairline. A chosen item in a group is a white pill in a grey track. The team's accent is gold, the couple's is pink. Nothing under 13px, 44px targets on touch. `console.css` stands alone: the consoles no longer load `kit.css`.
+- **Menu**: a rail on wide screens; on phones a bottom bar of the main pages plus "Lainnya", a sheet (`#k-menu`) that `console.js` fills with every rail link carrying `data-more`. A new page is one link inside `.k__links`, with `data-more` if it should sit behind "Lainnya" on phones.
+- **Team, Ringkasan** opens with the work that is waiting (`workList()` in `tim.js`: new requests, invitations to check, deadlines), each with the button that does it; counts come after. "Pesanan" in the menu always returns to the list, and the search covers orders too.
+- **Couple, Beranda** opens with one next step (`nextStep()` in `ruang.js`), worked out from where the order stands, then the countdown, guests and what is still missing. Only designs with a sample are offered. The 30 to 1 ladder is gone.
+- `body[data-at]` holds the open page for the stylesheet (never `data-view`: the views use that).
+- **Planner** (`denah.css`) and **editor** (`sunting.css`): same look. The saving state stands under the planner's title; the demo's rainbow edge belongs to the guide.

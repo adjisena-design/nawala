@@ -7,24 +7,15 @@
 <meta name="referrer" content="no-referrer">
 <title>Nawala, ruang pasangan</title>
 <link rel="icon" href="../assets/img/icon-64.png">
-<link rel="stylesheet" href="../assets/css/console.css?v=20261226a">
-<link rel="stylesheet" href="../assets/css/persiapan.css?v=20261226a">
-<link rel="stylesheet" href="../assets/css/kit.css?v=20261123n1">
+<link rel="stylesheet" href="../assets/css/console.css?v=20261228a">
+<link rel="stylesheet" href="../assets/css/persiapan.css?v=20261228a">
 </head>
 <body class="k k--ruang is-locked">
 
 <!-- The couple's room: what an access code opens. Names, dates and choices come from the Nawala database. -->
-<div class="k__bg" aria-hidden="true">
-  <picture>
-    <source media="(max-width:700px)" srcset="../assets/img/putih/plate-sky-mobile-sm.webp">
-    <source media="(max-width:1500px)" srcset="../assets/img/putih/plate-sky-desktop-sm.webp">
-    <img src="../assets/img/putih/plate-sky-desktop.webp" alt="">
-  </picture>
-</div>
-
 <!-- The door: the access code the team sent on WhatsApp. The database checks it and its end date. -->
 <section class="gate" id="gate">
-  <form class="gate__box g" id="gate-form" novalidate>
+  <form class="gate__box" id="gate-form" novalidate>
     <img src="../assets/img/nawala-open-720.webp" width="720" height="619" alt="">
     <h1 data-en="Your room at Nawala">Ruang kalian di Nawala</h1>
     <p data-en="Enter the access code we sent on WhatsApp. It opens every theme and every film.">Masukkan kode akses yang kami kirim lewat WhatsApp. Kode itu membuka semua tema dan semua film.</p>
@@ -43,70 +34,67 @@
 </section>
 
 <header class="k__top">
-  <a class="k__brand g" href="../"><img src="../assets/img/nawala-hero-480.webp" width="480" height="413" alt=""><b>nawala</b><span class="sr" data-en="Back to the home page">Kembali ke halaman utama</span></a>
-  <div class="k__title g"><b data-en="The couple's room">Ruang pasangan</b></div>
-  <div class="k__me">
-    <div class="k__lang g" role="group" aria-label="Bahasa">
-      <button type="button" data-lang="id" aria-pressed="true">ID</button>
-      <button type="button" data-lang="en" aria-pressed="false">EN</button>
-    </div>
-    <span class="k__user g"><i class="ava ava--pink" id="me-ava"></i><span><b id="me-name"></b><small class="code" id="me-code"></small></span></span>
-  </div>
+  <a class="k__brand" href="../"><img src="../assets/img/nawala-hero-480.webp" width="480" height="413" alt=""><b>Nawala</b><em data-en="Room">Ruang</em><span class="sr" data-en="Back to the home page">Kembali ke halaman utama</span></a>
+  <span class="k__user"><i class="ava ava--pink" data-me="ava"></i><span><b data-me="name"></b><small class="code" data-me="role"></small></span></span>
 </header>
 
-<nav class="k__rail g" aria-label="Ruang pasangan">
-  <a href="#beranda" data-ic="home"><span data-en="Home">Beranda</span></a>
-  <a href="#cocok" data-ic="cards" id="rail-pilih"><span data-en="Choose a theme">Pilih tema</span><i id="badge-saved" hidden></i></a>
-  <a href="#undangan" data-ic="letter" id="rail-ord" hidden><span data-en="Invitation">Undangan</span></a>
-  <a href="#persiapan" data-ic="tasks" id="rail-pm" hidden><span data-en="Plan">Persiapan</span><i id="badge-pm" hidden></i></a>
-  <a href="#tamu" data-ic="inbox" id="rail-guests" hidden><span data-en="Guests">Tamu</span></a>
-  <a href="../undangan/denah.html?as=ruang" data-ic="seat" id="rail-seat" hidden><span data-en="Floor plan">Denah &amp; Kursi</span></a>
+<nav class="k__rail" aria-label="Ruang pasangan">
+  <a class="k__brand" href="../"><img src="../assets/img/nawala-hero-480.webp" width="480" height="413" alt=""><b>Nawala</b><em data-en="Room">Ruang</em><span class="sr" data-en="Back to the home page">Kembali ke halaman utama</span></a>
+  <div class="k__links">
+    <a href="#beranda" data-ic="home"><span data-en="Home">Beranda</span></a>
+    <a href="#cocok" data-ic="cards" id="rail-pilih"><span data-en="Choose a theme">Pilih tema</span><i id="badge-saved" hidden></i></a>
+    <a href="#undangan" data-ic="letter" id="rail-ord" hidden><span data-en="Invitation">Undangan</span></a>
+    <a href="#tamu" data-ic="inbox" id="rail-guests" hidden><span data-en="Guests">Tamu</span></a>
+    <a href="#persiapan" data-ic="tasks" id="rail-pm" hidden><span data-en="Plan">Persiapan</span><i id="badge-pm" hidden></i></a>
+    <a href="../undangan/denah.html?as=ruang" data-ic="seat" data-more id="rail-seat" hidden><span data-en="Floor plan">Denah dan kursi</span></a>
+  </div>
+  <button type="button" class="k__more" id="k-more" data-ic="grid" aria-haspopup="dialog"><span data-en="More">Lainnya</span></button>
+  <div class="k__foot">
+    <span class="k__user"><i class="ava ava--pink" data-me="ava"></i><span><b data-me="name"></b><small class="code" data-me="role"></small></span></span>
+    <div class="k__foot__b"><div class="k__lang" role="group" aria-label="Bahasa">
+        <button type="button" data-lang="id" aria-pressed="true">ID</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div><button type="button" class="link" data-logout data-en="Log out">Keluar</button></div>
+  </div>
 </nav>
+
+<!-- the rest of the menu on phones and tablets; filled by console.js from the links above -->
+<dialog class="menu" id="k-menu" aria-label="Ruang pasangan">
+  <div class="pop__box">
+    <span class="k__user"><i class="ava ava--pink" data-me="ava"></i><span><b data-me="name"></b><small class="code" data-me="role"></small></span></span>
+    <div class="menu__list" id="k-menu-list"></div>
+    <div class="menu__foot"><div class="k__lang" role="group" aria-label="Bahasa">
+        <button type="button" data-lang="id" aria-pressed="true">ID</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div><button type="button" class="link" data-logout data-en="Log out">Keluar</button></div>
+  </div>
+</dialog>
 
 <main class="k__main" id="isi">
 
   <!-- 1. Home -->
   <section class="view" data-view="beranda">
+    <h1 class="duo hello" id="hello"></h1>
     <div class="over">
-      <div class="hero">
-        <div class="fly" aria-hidden="true"><div class="fly__bob"><div class="fly__glow"></div><div class="fly__wing"><img src="../assets/img/nw-flap.webp" width="4800" height="167" alt=""></div></div></div>
-        <h1 id="hello"></h1>
-        <p class="hero__sub" data-en="Your code opens every theme and every film. Save the ones you love, then narrow them down to one.">Kode kalian membuka semua tema dan semua film. Simpan yang kalian suka, lalu saring sampai tersisa satu.</p>
-        <div class="hero__go">
-          <button class="btn btn--main" type="button" data-go="cocok" data-en="Start choosing a theme">Mulai memilih tema</button>
-          <button class="btn btn--line" type="button" data-go="jelajah" data-en="See every theme">Lihat semua tema</button>
-        </div>
-      </div>
-
-      <div class="over__side">
-        <section class="card g" aria-labelledby="h-steps">
-          <div class="card__h"><div><h2 id="h-steps" data-en="Your steps">Langkah kalian</h2><p data-en="From this room to the day your invitation goes out">Dari ruang ini sampai undangan kalian tersebar</p></div></div>
+      <!-- one thing to do next; ruang.js fills it by where the couple is -->
+      <section class="next" id="next"></section>
+      <div class="stats tiles tiles--4" id="facts" hidden></div>
+      <div class="over__low">
+        <section class="card" aria-labelledby="h-steps">
+          <div class="card__h"><h2 id="h-steps" data-en="Your steps">Langkah kalian</h2></div>
           <ol class="todo" id="todo"></ol>
         </section>
-      </div>
-
-      <div class="over__low">
-        <section class="card g" aria-labelledby="h-picks">
-          <div class="card__h"><div><h2 id="h-picks" data-en="Your saved themes">Pilihan kalian</h2><p id="picks-note"></p></div><a href="#pilihan" data-en="See all">Lihat semua</a></div>
+        <section class="card" aria-labelledby="h-picks">
+          <div class="card__h"><div><h2 id="h-picks" data-en="Your saved themes">Tema tersimpan</h2><p id="picks-note"></p></div><a href="#pilihan" data-en="See all">Lihat semua</a></div>
           <div class="picks" id="picks"></div>
         </section>
-        <section class="card g" aria-labelledby="h-note">
-          <div class="card__h"><h2 id="h-note" data-en="From the Nawala team">Dari tim Nawala</h2></div>
-          <div class="note">
-            <img src="../assets/img/nawala-open-720.webp" width="720" height="619" alt="" loading="lazy">
-            <p data-en="Take your time in here. Once three or four themes feel right, book a video call and we will go through them together.">Silakan berlama-lama di sini. Kalau sudah ada tiga atau empat tema yang terasa pas, atur panggilan video dan kita bahas bersama.</p>
-          </div>
-          <div class="hero__go" style="margin-top:1rem">
-            <button class="btn btn--line btn--sm" type="button" data-go="jadwal" id="call-btn" data-en="Book a video call">Atur panggilan video</button>
-          </div>
-        </section>
-        <section class="card g" aria-labelledby="h-key">
+        <section class="card" aria-labelledby="h-key">
           <div class="card__h"><h2 id="h-key" data-en="Your access code">Kode akses kalian</h2></div>
           <div class="keycard">
             <b class="code" id="key-code"></b>
-            <div class="meter meter--pink"><i id="key-meter"></i></div>
+            <div class="meter"><i id="key-meter"></i></div>
             <p class="small muted" id="key-until"></p>
-            <p class="small"><span data-en="Need more time? Tell us and we will extend it.">Perlu waktu lebih? Kabari kami dan kami perpanjang.</span> <a class="link" id="key-wa" target="_blank" rel="noopener" href="#" data-en="Ask on WhatsApp">Minta lewat WhatsApp</a></p>
+            <a class="btn btn--line btn--sm" id="key-wa" target="_blank" rel="noopener" href="#" data-en="Write to us on WhatsApp">Tulis ke kami di WhatsApp</a>
           </div>
         </section>
       </div>
@@ -117,13 +105,13 @@
   <!-- Choosing a theme: one guided page in four stages (owner, 23 Nov 2026). 1 Match, 2 Browse, 3 Narrow, 4 Call. -->
   <section class="view" data-view="cocok">
     <ol class="stepper" aria-label="Empat langkah memilih tema"></ol>
-    <div class="panel g">
+    <div class="panel">
       <div class="panel__h">
         <div><h1 data-en="What feels like you?">Apa yang terasa seperti kalian?</h1><p data-en="Five short questions. Every answer moves the closest themes to the front at once. Pick more than one, or skip any of them.">Lima pertanyaan singkat. Setiap jawaban langsung menaruh tema terdekat di depan. Boleh pilih lebih dari satu, atau lewati.</p></div>
       </div>
       <div class="qs" id="qs"></div>
     </div>
-    <div class="panel g">
+    <div class="panel">
       <div class="panel__h">
         <div><h2 id="best-h"></h2><p id="best-p"></p></div>
         <div class="chips"><button type="button" class="btn btn--line" data-unmatch id="unmatch" data-en="Clear the answers">Hapus jawaban</button><button type="button" class="btn btn--main" data-go="jelajah" data-en="Go on to browse">Lanjut menjelajah</button></div>
@@ -134,7 +122,7 @@
 
   <section class="view" data-view="jelajah">
     <ol class="stepper" aria-label="Empat langkah memilih tema"></ol>
-    <div class="panel g">
+    <div class="panel">
       <div class="panel__h">
         <div><h1 data-en="Browse the themes">Jelajah tema</h1><p id="browse-note"></p></div>
         <div class="panel__tools chips" id="mode" role="group"></div>
@@ -152,15 +140,15 @@
 
   <section class="view" data-view="pilihan">
     <ol class="stepper" aria-label="Empat langkah memilih tema"></ol>
-    <div class="panel g">
+    <div class="panel">
       <div class="panel__h">
         <div><h1 data-en="Narrow them down">Persempit pilihan</h1><p data-en="Put two to four saved themes side by side, let go of the ones that feel less like you, then choose one.">Taruh dua sampai empat tema tersimpan berdampingan, lepas yang kurang terasa seperti kalian, lalu pilih satu.</p></div>
-        <div class="prog"><span id="prog-t"></span><div class="ladder" id="ladder"></div></div>
+        <p class="prog" id="prog-t"></p>
       </div>
       <div class="booked" id="final" hidden></div>
       <div class="cmp" id="cmp"></div>
     </div>
-    <div class="panel g">
+    <div class="panel">
       <div class="panel__h"><div><h2 data-en="All saved themes">Semua yang tersimpan</h2><p data-en="Tap Compare to put a theme beside the others.">Ketuk Bandingkan untuk menaruh tema di samping yang lain.</p></div></div>
       <div class="grid grid--wide" id="saved-grid"></div>
     </div>
@@ -169,7 +157,7 @@
   <!-- 4. Video call -->
   <section class="view" data-view="jadwal">
     <ol class="stepper" aria-label="Empat langkah memilih tema"></ol>
-    <div class="panel g">
+    <div class="panel">
       <div class="panel__h">
         <div><h1 data-en="Video call with the team">Panggilan video dengan tim</h1><p data-en="Thirty minutes to go through your saved themes, your families' wishes and the details of the day.">Tiga puluh menit untuk membahas tema pilihan, keinginan keluarga, dan detail hari pernikahan.</p></div>
       </div>
@@ -187,7 +175,7 @@
 
   <!-- 5. Our invitation: names, dates, places, photos, gifts. Saved as typed; the team checks it and publishes. -->
   <section class="view" data-view="undangan">
-    <div class="panel g">
+    <div class="panel">
       <div class="panel__h">
         <div><h1 data-en="Our invitation">Undangan kami</h1><p id="ord-note"></p></div>
         <div class="panel__tools" id="ord-tools"><a class="btn btn--line btn--sm" id="ord-design" hidden href="#" data-en="Edit the design">Sunting desain</a><button type="button" class="btn btn--line btn--sm" id="ord-preview" data-en="See the preview">Lihat pratinjau</button><button type="button" class="btn btn--main btn--sm" id="ord-submit" data-en="Send for a check">Kirim untuk diperiksa</button></div>
@@ -198,7 +186,7 @@
 
   <!-- 6. Guests: a link each, with a ready WhatsApp message -->
   <section class="view" data-view="tamu">
-    <div class="panel g">
+    <div class="panel">
       <div class="panel__h">
         <div><h1 data-en="Guest list">Daftar tamu</h1><p id="g-note"></p></div>
         <div class="panel__tools"><a class="btn btn--line btn--sm" href="../undangan/denah.html?as=ruang" data-en="Seat the guests">Atur tempat duduk</a></div>
@@ -218,24 +206,25 @@
   <!-- Persiapan: our wedding's plan with the Nawala team (assets/js/persiapan.js) -->
   <section class="view" data-view="persiapan"><div id="pm-root"></div></section>
 
-  <p class="k__sample g"><span data-en="Your saved themes, your choice and your call time are kept with Nawala, so the team sees them too.">Tema tersimpan, pilihan, dan jadwal panggilan kalian disimpan di Nawala, jadi tim kami ikut melihatnya.</span> <button type="button" class="link" id="logout" data-en="Leave the room">Keluar dari ruang</button></p>
+  <p class="k__sample"><span data-en="Your saved themes, your choice and your call time are kept with Nawala, so the team sees them too.">Tema tersimpan, pilihan, dan jadwal panggilan kalian disimpan di Nawala, jadi tim kami ikut melihatnya.</span></p>
 </main>
 
 <div class="room-pv" id="room-pv" hidden>
   <div class="pv__phone"><iframe id="room-frame" title="Pratinjau undangan"></iframe></div>
-  <button type="button" class="btn btn--main room-pv__x" id="room-pv-x" data-en="Close">Tutup</button>
+  <button type="button" class="btn btn--line room-pv__x" id="room-pv-x" data-en="Close">Tutup</button>
 </div>
 
 <!-- One theme, in full colour -->
 <dialog class="pop" id="pop-theme" aria-labelledby="peek-name">
   <div class="pop__box">
-    <div class="deck__stage" id="peek-stage" style="margin:0 auto 1rem"></div>
+    <div class="deck__stage" id="peek-stage"></div>
     <p class="muted small" id="peek-tier"></p>
     <h2 id="peek-name"></h2>
     <p id="peek-desc"></p>
     <div class="pop__acts" style="margin-top:1.2rem">
       <button class="btn btn--line" type="button" data-close data-en="Close">Tutup</button>
-      <button class="btn btn--pink" type="button" id="peek-save"></button>
+      <a class="btn btn--line" id="peek-try" target="_blank" rel="noopener" data-en="See it with your names">Lihat dengan nama kalian</a>
+      <button class="btn btn--main" type="button" id="peek-save"></button>
     </div>
   </div>
 </dialog>
@@ -245,9 +234,9 @@
 <script src="../assets/js/db.js"></script>
 <script src="../assets/js/demo-db.js?v=3"></script>
 <script src="../assets/js/themes.js?v=20261226a"></script>
-<script src="../assets/js/console.js?v=20261226a"></script>
+<script src="../assets/js/console.js?v=20261228a"></script>
 <script src="../assets/js/builder.js?v=20261122a"></script>
-<script src="../assets/js/persiapan.js?v=20261226a"></script>
-<script src="../assets/js/ruang.js?v=20261226a"></script>
+<script src="../assets/js/persiapan.js?v=20261228a"></script>
+<script src="../assets/js/ruang.js?v=20261228a"></script>
 </body>
 </html>
