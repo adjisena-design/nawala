@@ -440,9 +440,15 @@
   var B = window.NAWALA_BUILDER, ordForm = null;
   function ORD() { return room && room.order; }
   function liveLink(name) { var o = ORD(); return DB.site + o.slug + (name ? '?to=' + encodeURIComponent(name) : ''); }
+  /* the guest camera shows once the database knows it (20261229_kamera.sql) and this order may use it */
+  var camFor = '';
+  function camLink(o) {
+    var a = $('#rail-cam'); if (!o) { a.hidden = true; camFor = ''; return; } if (camFor === o.slug) return; camFor = o.slug;
+    DB.rpc('cam_room', { p_who: room.code, p_slug: o.slug }).then(function (r) { a.hidden = !(r && r.slug); }, function () { a.hidden = true; });
+  }
   function order() {
     var o = ORD();
-    $('#rail-ord').hidden = !o; $('#rail-guests').hidden = !o; $('#rail-seat').hidden = !o; $('#rail-pm').hidden = !o;
+    $('#rail-ord').hidden = !o; $('#rail-guests').hidden = !o; $('#rail-seat').hidden = !o; $('#rail-pm').hidden = !o; camLink(o);
     if (!o) { $('#ord-form').innerHTML = '<div class="empty"><b>' + t('Belum ada pesanan.', 'No order yet.') + '</b>' + t('Halaman ini terbuka setelah kalian memesan lewat tim Nawala.', 'This page opens once you have ordered through the Nawala team.') + '</div>'; $('#ord-tools').hidden = true; return; }
     $('#ord-tools').hidden = false;
     var st = { isi: t('Silakan isi. Semua tersimpan otomatis.', 'Fill it in. Everything saves as you type.'),
