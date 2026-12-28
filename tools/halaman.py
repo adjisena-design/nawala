@@ -265,11 +265,11 @@ Q = {
    ('Pilih desain, coba dengan nama dan foto kalian, lalu tekan Pesan. Pesan WhatsApp yang terbuka sudah berisi pilihan kalian. Setelah itu cukup kirim data dan foto; kami yang mengerjakan, kalian memeriksa, lalu undangan siap dikirim.',
     'Pick a design, try it with your names and photos, then press Order. The WhatsApp message that opens already holds your choices. After that, just send your details and photos: we build it, you check it, and it is ready to send.')),
  'bayar': (('Bagaimana sistem pembayarannya?', 'How does payment work?'),
-   ('Dibayar penuh sebelum kami mulai mengerjakan, lewat transfer bank. Saat itu kalian sudah melihat desainnya dengan nama kalian sendiri. QRIS segera tersedia.',
-    'Paid in full before we start, by bank transfer. By then you have already seen the design with your own names. QRIS is coming soon.')),
+   ('Dibayar penuh sebelum kami mulai mengerjakan, lewat transfer bank. Saat itu kalian sudah mencoba desainnya dengan nama kalian sendiri. Untuk Kustom, arah desainnya kita sepakati dulu. QRIS segera tersedia.',
+    'Paid in full before we start, by bank transfer. By then you have tried the design with your own names. For Kustom, we agree the direction of the design with you first. QRIS is coming soon.')),
  'harga': (('Berapa harganya?', 'How much does it cost?'),
-   ('Undangan Klasik Rp449rb, Dunia Rp799rb, dan Kustom mulai Rp2,5jt. Kamera tamu bisa ditambahkan mulai Rp149rb untuk 50 tamu. Layanan di hari-H, seperti buku tamu digital dan live streaming, dihitung terpisah menurut jumlah tamu dan kota acara; tanyakan lewat WhatsApp.',
-    'A Klasik invitation is Rp449k, Dunia Rp799k, and Kustom from Rp2.5m. A guest camera can be added from Rp149k for 50 guests. Wedding-day services such as the digital guestbook and live streaming are quoted separately by number of guests and city; ask us on WhatsApp.')),
+   ('Undangan Klasik dengan desain siap pakai Rp449rb. Undangan Kustom, yang dirancang khusus untuk kalian, Rp799rb sebagai harga peluncuran, untuk 10 pasangan setiap bulan; desain Dunia termasuk di dalamnya. Kamera tamu bisa ditambahkan mulai Rp149rb untuk 50 tamu. Layanan di hari-H, seperti buku tamu digital dan live streaming, dihitung terpisah menurut jumlah tamu dan kota acara; tanyakan lewat WhatsApp.',
+    'A Klasik invitation, with a ready design, is Rp449k. A Kustom invitation, designed just for you, is Rp799k as a launch price, for 10 couples a month; the Dunia designs are part of it. A guest camera can be added from Rp149k for 50 guests. Wedding-day services such as the digital guestbook and live streaming are quoted separately by number of guests and city; ask us on WhatsApp.')),
  'kapan': (('Kapan saya bisa menghubungi Nawala?', 'When can I reach Nawala?'),
    ('Kapan saja. Layanan pelanggan kami siap 24 jam setiap hari lewat WhatsApp, untuk konsultasi tema, buku tamu, live streaming, maupun pemesanan.',
     'Any time. Our customer service is there around the clock, every day, on WhatsApp, for questions about themes, the guestbook, live streaming or a booking.')),
@@ -343,8 +343,8 @@ Q = {
    ('Kode akses membuka ruang pasangan kalian: mengisi data, mengelola tamu, dan melihat persiapannya. Kode ini kalian terima setelah memesan. Untuk melihat dan mencoba desain, kalian tidak perlu kode.',
     "The access code opens your couple's room: filling in details, managing guests and following the preparations. You receive it after ordering. To look at and try designs you need no code.")),
  'tema': (('Ada berapa tema?', 'How many themes are there?'),
-   ('Lebih dari 200 desain yang bisa langsung kalian coba. Klasik adalah undangan gulir yang akrab, Dunia membawa tamu masuk ke dalam pemandangan. Kalau ingin yang tidak dimiliki siapa pun, ada Kustom.',
-    'More than 200 designs you can try right away. Klasik is the familiar scrolling invitation; Dunia takes guests into the scenery. For something nobody else has, there is Kustom.')),
+   ('Lebih dari 200 desain yang bisa langsung kalian coba. Klasik adalah undangan gulir yang akrab, Dunia membawa tamu masuk ke dalam pemandangan. Kalau ingin yang dirancang khusus untuk kalian, ada Kustom.',
+    'More than 200 designs you can try right away. Klasik is the familiar scrolling invitation; Dunia takes guests into the scenery. For one designed just for you, there is Kustom.')),
  'rsvpasisten': (('Apa bedanya Asisten RSVP dengan RSVP di undangan?', 'How is RSVP Assistance different from the RSVP in the invitation?'),
    ('RSVP di undangan menunggu tamu menjawab sendiri. Asisten RSVP berarti tim Nawala yang aktif menanyakan: mengirim, mengingatkan, dan pada skema duduk menelepon, sampai jawabannya lengkap.',
     'The RSVP in the invitation waits for guests to answer on their own. RSVP Assistance means the Nawala team actively asks: sending, reminding and, in the seated scheme, calling, until the answers are complete.')),
@@ -479,17 +479,15 @@ def _ud_blocks():
         cards = [
           ('Klasik', ('Rp449rb', 'Rp449k'), ('Undangan gulir yang akrab bagi semua tamu: satu lukisan atau foto, kartu yang mudah dibaca, dan bingkai untuk foto kalian.',
             'The scrolling invitation everyone knows: one painting or photo, easy-to-read cards, and frames for your photos.'), B + 'tema/?jenis=klasik'),
-          ('Dunia', ('Rp799rb', 'Rp799k'), ('Tamu masuk ke sebuah dunia: film pembuka, lalu adegan demi adegan, dengan Nawala yang menemani.',
-            'Guests walk into a world: an opening film, then scene after scene, with Nawala beside them.'), B + 'tema/?jenis=dunia'),
-          ('Kustom', ('Mulai Rp2,5jt', 'From Rp2.5m'), ('Dibuat dari nol hanya untuk satu pasangan: kirim inspirasi kalian, panggilan video, rancangan untuk kalian setujui, lalu produksi.',
-            'Built from scratch for one couple only: send your inspiration, a video call, a concept for you to approve, then production.'), None),
+          ('Kustom', ('Rp799rb, harga peluncuran', 'Rp799k, launch price'), ('Dirancang khusus untuk kalian dan dikerjakan langsung oleh pendiri Nawala. Mulai dari cerita kalian sendiri, atau dari desain Dunia, dengan film pembuka dan adegan demi adegan, yang kami ubah sampai terasa milik kalian. Hanya 10 pasangan setiap bulan.',
+            "Designed for the two of you, and worked on by Nawala's founder in person. Start from your own story, or from a Dunia design, with its opening film and scene after scene, that we reshape until it feels like yours. Only 10 couples a month."), None),
         ]
         h = ''
         for nm, price, txt, href in cards:
-            go = link_btn(('Lihat desain ' + nm, 'See ' + nm + ' designs'), href) if href else wa_btn(('Tanya Kustom', 'Ask about Kustom'), ('Halo Nawala, kami ingin berdiskusi tentang Undangan Kustom.', 'Hello Nawala, we would like to talk about a Kustom invitation.'), 'btn btn--glass')
+            go = link_btn(('Lihat desain ' + nm, 'See ' + nm + ' designs'), href) if href else wa_btn(('Pesan Kustom', 'Order Kustom'), ('Halo Nawala, kami ingin memesan Undangan Kustom (Rp799rb).', 'Hello Nawala, we would like to order a Kustom invitation (Rp799k).'), 'btn btn--glass')
             h += f'<article class="card" data-rise><h3>{nm}</h3>{T(price, "span", "n")}{T(txt, "p")}{go}</article>'
-        return S(sec_head(('Tiga jenis undangan.', 'Three kinds of invitation.'), ('Dari yang sederhana dan aman sampai yang hanya untuk kalian. Isinya sama; yang berbeda adalah pengalaman dan keunikannya.',
-                                                                  'From simple and safe to made only for you. What is included is the same; what changes is the experience and how unique it is.')) + f'<div class="cards cards--3">{h}</div>', glass=False)
+        return S(sec_head(('Dua jenis undangan.', 'Two kinds of invitation.'), ('Desain siap pakai, atau yang dirancang khusus untuk kalian. Isinya sama; yang berbeda adalah rancangannya.',
+                                                                  'A ready design, or one designed just for you. What is included is the same; what changes is the design.')) + f'<div class="cards cards--2">{h}</div>', glass=False)
     def live_b(B):
         return S(f'''<div class="live"><div>{sec_head(('Coba sendiri, sebagai tamu.', 'Try it yourself, as a guest.'), ('Ini undangan contoh sungguhan untuk pasangan contoh Laras dan Bima. Ketuk amplopnya, lalu jelajahi langkah demi langkah seperti tamu kalian nanti.', 'This is a real sample invitation for our sample couple, Laras and Bima. Tap the envelope, then walk it step by step as your guests will.'))}
           <div class="head__acts">{link_btn(('Buka contoh Dunia di tab baru', 'Open the Dunia sample in a new tab'), B + 'undangan/?to=Bapak+dan+Ibu+Santoso', lang=True, new=True)}{link_btn(('Buka contoh Klasik', 'Open a Klasik sample'), B + 'undangan/dasar.html?tema=sage&to=Bapak+dan+Ibu+Santoso', lang=True, new=True)}</div>
@@ -516,7 +514,7 @@ def _ud_blocks():
           (('Musik latar', 'Background music'),), (('Dua bahasa', 'Two languages'),),
           (('Ruang pasangan', "The couple's room"), ('Tema, data, tamu, desain, dan Persiapan dalam satu tempat', 'Themes, details, guests, design and Persiapan in one place')),
           (('Pendamping khusus dan layanan 24 jam', 'A dedicated companion and 24-hour service'),),
-        ]) + f'<p class="note" data-en="Klasik Rp449k, Dunia Rp799k, Kustom from Rp2.5m. Paid in full before we start, by bank transfer; QRIS is coming soon.">Klasik Rp449rb, Dunia Rp799rb, Kustom mulai Rp2,5jt. Dibayar penuh sebelum kami mulai, lewat transfer bank; QRIS segera tersedia.</p>')
+        ]) + f'<p class="note" data-en="Klasik Rp449k, Kustom Rp799k (launch price, 10 couples a month). Paid in full before we start, by bank transfer; QRIS is coming soon.">Klasik Rp449rb, Kustom Rp799rb (harga peluncuran, 10 pasangan setiap bulan). Dibayar penuh sebelum kami mulai, lewat transfer bank; QRIS segera tersedia.</p>')
     def faq_b(B):
         return S(sec_head(('Pertanyaan tentang undangan digital.', 'Questions about the digital invitation.')) + qs('nol', 'revisi', 'kirim', 'blokir', 'terpisah', 'sandi', 'aplikasi', 'bahasa', 'harga')
                  + f'<p class="note"><a href="{B}faq/" data-en="See every question">Lihat semua pertanyaan</a></p>')
@@ -775,7 +773,7 @@ COMPARE = [
  (('Ruang perencanaan: WBS, kanban, gantt, anggaran, vendor, rundown', 'A planning room: WBS, kanban, gantt, budget, vendors, rundown'), ('Ya, bersama tim', 'Yes, shared with the team'), ('Jarang; biasanya daftar tugas atau anggaran sederhana', 'Rare; usually a simple to-do list or budget')),
  (('Denah ruangan yang disusun sendiri, dilihat tamu dan penerima tamu', 'A floor plan you draw, seen by guests and ushers'), ('Ya', 'Yes'), ('Biasanya pengelompokan meja per kategori', 'Usually tables grouped by category')),
  (('Tema dunia yang bisa dimasuki, dengan film pembuka', 'World themes you walk into, with an opening film'), ('Ya, undangan Dunia', 'Yes, the Dunia invitations'), ('Umumnya templat gulir dengan hiasan tempel', 'Mostly scrolling templates with stickers')),
- (('Tema yang hanya dimiliki satu pasangan', 'A theme owned by one couple only'), ('Ya, undangan Kustom', 'Yes, Kustom'), ('Jarang', 'Rare')),
+ (('Undangan yang dirancang khusus untuk satu pasangan', 'An invitation designed for one couple'), ('Ya, undangan Kustom', 'Yes, Kustom'), ('Jarang', 'Rare')),
  (('Souvenir berbeda per kelompok tamu, dengan kode', 'Different souvenirs per guest group, by code'), ('Ya', 'Yes'), ('Jarang', 'Rare')),
  (('Album foto yang diisi semua tamu', 'One photo album filled by every guest'), ('Ya', 'Yes'), ('Jarang', 'Rare')),
  (('Dua bahasa penuh, tanpa terjemahan otomatis', 'Two full languages, no machine translation'), ('Ya, setiap teks', 'Yes, every line'), ('Sering bercampur atau diterjemahkan otomatis', 'Often mixed or machine-translated')),

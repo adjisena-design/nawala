@@ -187,7 +187,13 @@ h2.duo{font-size:clamp(30px,4.6vw,52px)}
 .harga__lain a{font-weight:600;color:var(--ink)}
 /* 26 Des 2026: dua tautan dalam kalimat ini tingginya 22px. Tampilannya tetap, area sentuhnya 44px. */
 .harga__lain a{display:inline-block;padding:11px 0;margin:-11px 0}
-@media (min-width:760px){.harga{grid-template-columns:repeat(3,1fr);gap:16px}}
+/* dua paket (28 Des 2026): Klasik siap pakai, Kustom dirancang khusus dengan batas 10 pasangan sebulan */
+.harga--2 li{grid-template-rows:auto auto 1fr}
+.harga--2 span{min-height:0;max-width:52ch}
+.harga__batas{font-style:normal;font-weight:650}
+.harga .harga__aksi{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.harga__aksi .pill{margin-top:0}
+@media (min-width:760px){.harga{grid-template-columns:1fr 1.35fr;gap:16px}.harga li{padding:32px 30px}}
 
 /* ---------- 6. trust ---------- */
 .sec--percaya .sec__lede{max-width:40ch}

@@ -1,13 +1,15 @@
 /* What Nawala offers, in the words a visitor sees (26 Dec 2026). Shared by the design list (tema/), the Ruang Imajinasi
    (undangan/coba.html) and the order bar on a sample. Needs themes.js (and tema-tags.js for the moods).
    The database and the consoles keep their own tier names: dasar is sold as Klasik, premium as Dunia; eksklusif and
-   kustom are Kustom. Only designs with a working invitation are ever listed here. Prices also stand on the home page. */
+   kustom are Kustom. Since 28 Dec 2026 a Dunia design is ordered as a Kustom invitation (Rp799rb, 10 couples a month):
+   it is the starting point we reshape for the couple. `paket` is how an order names it. Only designs with a working invitation are ever listed here. Prices also stand on the home page. */
 window.NAWALA_PILIHAN = (function () {
   'use strict';
   var N = window.NAWALA, TAGS = window.NAWALA_TAGS || {}, WA = '6281379211628';
   /* worlds with a working invitation, until the database answers with its kit column */
   var BUILT = ' pendopo-jawa akad-putih istana-awan teater-tua kapal-bulan kyoto seribu-lentera ';
   var KIND = { klasik: ['Klasik', 'Rp449rb', 'Rp449k'], dunia: ['Dunia', 'Rp799rb', 'Rp799k'] };
+  function paket(th) { return kind(th) === 'dunia' ? 'Kustom dari desain Dunia, Rp799rb' : 'Klasik, Rp449rb'; }
   /* shown first in the list, and as the short row in the room */
   var FIRST = ['sage', 'pendopo-jawa', 'lili-merona', 'akad-putih', 'songket-limar', 'kyoto', 'putih-klasik', 'peoni-merona',
     'lengkung-islami', 'istana-awan', 'gapura-mawar', 'parang', 'seribu-lentera', 'dusty-rose', 'gerbang-bali', 'joglo-jawa',
@@ -40,5 +42,5 @@ window.NAWALA_PILIHAN = (function () {
     return m[2].test(th[5] || '') || (TAGS[slug(th)] || []).concat(slug(th).split('-')).some(function (t) { return m[3].test(t); });
   }
   function wa(text) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text); }
-  return { KIND: KIND, FIRST: FIRST, MOODS: MOODS, tags: function (th) { return TAGS[slug(th)] || []; }, slug: slug, kind: kind, kit: kit, list: list, find: find, mood: mood, wa: wa };
+  return { KIND: KIND, FIRST: FIRST, MOODS: MOODS, tags: function (th) { return TAGS[slug(th)] || []; }, slug: slug, kind: kind, paket: paket, kit: kit, list: list, find: find, mood: mood, wa: wa };
 })();

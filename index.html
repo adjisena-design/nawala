@@ -18,7 +18,7 @@
 (function(){var d=document.documentElement;d.classList.add('js');
 try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('nawala-lang');if(l==='en')d.lang='en'}catch(e){}})();
 </script>
-<link rel="stylesheet" href="assets/css/beranda.css?v=5">
+<link rel="stylesheet" href="assets/css/beranda.css?v=6">
 </head>
 <body>
 
@@ -53,7 +53,7 @@ try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem
         <label><span data-en="Groom">Mempelai pria</span><input id="f-g" name="g" type="text" maxlength="24" placeholder="Bima" inputmode="text" enterkeyhint="go"></label>
       </div>
       <button class="btn-main" type="submit" data-magnetic data-en="See our invitation">Lihat undangan kami</button>
-      <p class="coba__note" data-en="Free to try. From Rp449k. Ready in 3 working days.">Gratis dicoba. Mulai Rp449rb. Jadi dalam 3 hari kerja.</p>
+      <p class="coba__note" data-en="Free to try. Ready-made Rp449k, bespoke Rp799k.">Gratis dicoba. Siap pakai Rp449rb, khusus Rp799rb.</p>
     </form>
   </div>
 
@@ -146,10 +146,9 @@ try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem
 <!-- 5. Price: how much -->
 <section class="sec" id="harga">
   <h2 class="duo"><span data-reveal="lines" data-en="Price.">Harga.</span><span class="soft" data-reveal="lines" data-delay=".12" data-en="No asterisks.">Tanpa tanda bintang.</span></h2>
-  <ul class="harga">
-    <li data-reveal="blur"><b>Klasik</b><strong>Rp449rb</strong><span data-en="The scrolling invitation everyone knows, in any ready design.">Undangan gulir yang akrab bagi semua tamu, dengan desain siap pakai mana pun.</span><a class="pill" data-wa="Halo Nawala, kami tertarik dengan Undangan Klasik (Rp449rb)." href="https://wa.me/6281379211628" target="_blank" rel="noopener" data-en="Order Klasik">Pesan Klasik</a></li>
-    <li data-reveal="blur" data-delay="1"><b>Dunia</b><strong>Rp799rb</strong><span data-en="Guests walk into a world: an opening film, then scene after scene.">Tamu masuk ke sebuah dunia: film pembuka, lalu adegan demi adegan.</span><a class="pill" data-wa="Halo Nawala, kami tertarik dengan Undangan Dunia (Rp799rb)." href="https://wa.me/6281379211628" target="_blank" rel="noopener" data-en="Order Dunia">Pesan Dunia</a></li>
-    <li data-reveal="blur" data-delay="2"><b>Kustom</b><strong><small data-en="from">mulai</small> Rp2,5jt</strong><span data-en="Made for one couple only, after a video call.">Dibuat hanya untuk satu pasangan, setelah panggilan video.</span><a class="pill" data-wa="Halo Nawala, kami ingin berdiskusi tentang Undangan Kustom." href="https://wa.me/6281379211628" target="_blank" rel="noopener" data-en="Ask about Kustom">Tanya Kustom</a></li>
+  <ul class="harga harga--2">
+    <li data-reveal="blur"><b>Klasik</b><strong>Rp449rb</strong><span data-en="A ready design, filled with your names, photos and events. Pick any Klasik design. Ready in 3 working days.">Desain siap pakai yang kami isi dengan nama, foto, dan acara kalian. Bebas pilih desain Klasik mana pun. Jadi dalam 3 hari kerja.</span><a class="pill" href="tema/?jenis=klasik" data-en="See Klasik designs">Lihat desain Klasik</a></li>
+    <li data-reveal="blur" data-delay="1"><b>Kustom</b><strong>Rp799rb <small data-en="launch price">harga peluncuran</small></strong><span data-en="Designed for the two of you, and worked on by Nawala's founder in person. Start from your own story, or from one of our Dunia designs that we reshape until it feels like yours.">Dirancang khusus untuk kalian dan dikerjakan langsung oleh pendiri Nawala. Mulai dari cerita kalian sendiri, atau dari salah satu desain Dunia yang kami ubah sampai terasa milik kalian.</span><em class="harga__batas" data-en="Only 10 couples a month.">Hanya 10 pasangan setiap bulan.</em><span class="harga__aksi"><a class="pill" data-wa="Halo Nawala, kami ingin memesan Undangan Kustom (Rp799rb)." href="https://wa.me/6281379211628" target="_blank" rel="noopener" data-en="Order Kustom">Pesan Kustom</a><a class="pill" href="tema/?jenis=dunia" data-en="See Dunia designs">Lihat desain Dunia</a></span></li>
   </ul>
   <p class="harga__isi" data-reveal="blur" data-en="Every invitation includes: each guest greeted by name, RSVP and wishes in one list, gallery, map, music, digital envelope, a link that stays active, and two rounds of revision before it goes live. Paid in full before we start, by bank transfer.">Semua undangan sudah termasuk: sapaan nama untuk setiap tamu, konfirmasi hadir dan ucapan dalam satu daftar, galeri, peta, musik, amplop digital, tautan yang tetap aktif, dan dua kali revisi sebelum tayang. Dibayar penuh sebelum dikerjakan, lewat transfer bank.</p>
   <p class="harga__lain" data-reveal="blur"><span data-en="Extra: a guest camera, from Rp149k for 50 guests.">Tambahan: kamera tamu, mulai Rp149rb untuk 50 tamu.</span> <a href="kamera/atur.html?demo=1" data-en="Try the camera">Coba kameranya</a></p>
@@ -158,7 +157,7 @@ try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem
 
 <!-- 6. Trust: can I trust you -->
 <section class="sec sec--percaya" id="percaya">
-  <p class="besar" data-fill data-en="We are new. That is why you see the result first, and pay after.">Kami baru. Karena itu kalian lihat hasilnya dulu, baru bayar.</p>
+  <p class="besar" data-fill data-en="We are new. That is why you try first, and pay after.">Kami baru. Karena itu kalian coba dulu, baru bayar.</p>
   <p class="sec__lede" data-reveal="blur" data-en="You are answered by the founder on WhatsApp, from the first question until the invitation is sent. Not a bot.">Kalian dijawab langsung oleh pendirinya di WhatsApp, dari pertanyaan pertama sampai undangan terkirim. Bukan bot.</p>
 </section>
 
@@ -168,7 +167,7 @@ try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem
   <div class="stack" data-single>
     <div class="panel" data-panel>
       <h3 class="panel-head"><button class="panel-toggle" aria-expanded="false"><span class="panel-num">01</span><span class="panel-title" data-en="How long does it take?">Berapa lama pengerjaannya?</span><span class="panel-icon" aria-hidden="true"></span></button></h3>
-      <div class="panel-body"><div class="panel-inner"><p data-en="Three working days after your details and photos are complete. A Kustom invitation takes longer; we agree the date on the call.">Tiga hari kerja setelah data dan foto kalian lengkap. Undangan Kustom lebih lama; tanggalnya kita sepakati saat panggilan.</p></div></div>
+      <div class="panel-body"><div class="panel-inner"><p data-en="Three working days after your details and photos are complete. A Kustom invitation takes longer; we agree the date with you before we start.">Tiga hari kerja setelah data dan foto kalian lengkap. Undangan Kustom lebih lama; tanggalnya kita sepakati sebelum mulai.</p></div></div>
     </div>
     <div class="panel" data-panel>
       <h3 class="panel-head"><button class="panel-toggle" aria-expanded="false"><span class="panel-num">02</span><span class="panel-title" data-en="Can we ask for changes?">Bisa minta perubahan?</span><span class="panel-icon" aria-hidden="true"></span></button></h3>
@@ -184,7 +183,7 @@ try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem
     </div>
     <div class="panel" data-panel>
       <h3 class="panel-head"><button class="panel-toggle" aria-expanded="false"><span class="panel-num">05</span><span class="panel-title" data-en="How do we pay?">Bagaimana cara bayarnya?</span><span class="panel-icon" aria-hidden="true"></span></button></h3>
-      <div class="panel-body"><div class="panel-inner"><p data-en="By bank transfer, in full, before we start. You have already seen the design with your names by then.">Lewat transfer bank, penuh, sebelum kami mulai. Saat itu kalian sudah melihat desainnya dengan nama kalian.</p></div></div>
+      <div class="panel-body"><div class="panel-inner"><p data-en="By bank transfer, in full, before we start. By then you have tried the design with your names. For Kustom, we agree the direction of the design with you first.">Lewat transfer bank, penuh, sebelum kami mulai. Saat itu kalian sudah mencoba desainnya dengan nama kalian. Untuk Kustom, arah desainnya kita sepakati dulu.</p></div></div>
     </div>
   </div>
 
