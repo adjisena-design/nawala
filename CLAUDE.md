@@ -494,3 +494,12 @@ Where this section and an older one disagree, this one is right. The path is: ho
 - **Where the code lives**: the room's set (`set.amplop`), the shared link (`a=`), both WhatsApp order messages in words, and on a real order `draft.amplop` (not `draft.design`, which the details form may not write). The form in `builder.js` ("Pembuka undangan", in the couple's room and the team console) sets it; `compile()` passes it on as `amplop`. It wins over the opening picked in the design editor, and the editor says so. No database change.
 - **The room** (`undangan/coba.html`) has five parts: Nama, Desain, Amplop, Foto, Gaya. A colour can be tapped, or carried onto the phone, and spreads from where it lands. "Lihat amplop" switches the preview between the closed envelope and the inside (`tutup()` and `masuk()` in `imajinasi.js`).
 - **The design dial** (`undangan/putaran.js`): the 24 first designs on a wheel that turns round and round, each card written with the couple's own names and holding their own photo (else the sample couple that fits). The preview loads 0.4 s after the wheel rests. Cards are clean pictures in `assets/img/kartu/` with their ink in `undangan/kartu-data.js`; after adding a design run `python3 tools/kartu.py`.
+
+## Repairs of 26 Dec 2026 (after the code and security audit)
+- `supabase/migrations/20261226_perbaikan.sql` goes in **before** the pages that came with it (`ruang.js` calls `room_guests_edit`). Safe to run twice.
+- **Text from couples is never HTML.** Tooltips (`data-tip`) are plain text. Every seating plan passes `NAWALA_DENAH.clean()` (`undangan/denah-lihat.js`) before it is drawn, and `private.seat_shape()` before it is saved: a new kind of piece or a new field must be added to `clean()` (and its number fields to `seat_shape`), or it is dropped.
+- **Guest list**: one change at a time through `room_guests_edit` (add, del, sent), which answers the list as it now stands. `room_guests_save` (whole list) stays only for pages opened before the change.
+- **Leads** come in through `lead_door` only.
+- **Team door**: the overall limit no longer shuts out an address that opened the door in the last 30 days (`private.door_known`, a hash of the address, 30 days). An address the team has not used before still waits.
+- **Persiapan**: a couple who deletes an item with team-only rows under it hides that branch from themselves; the team keeps it. Dates that do not exist are dropped.
+- `_config.yml` keeps the notes, `supabase/`, `cloudflare/` and `tools/` off the site. Add new non-page folders there.

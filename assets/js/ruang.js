@@ -500,10 +500,12 @@
         '<button type="button" class="round" style="width:44px;height:44px" data-gdel="' + i + '" aria-label="' + t('Hapus dari daftar', 'Remove from the list') + '">' + K.ic('x') + '</button></div>';
     }).join('') : '<div class="empty"><b>' + t('Daftar masih kosong.', 'The list is empty.') + '</b>' + t('Tempel nama tamu di kotak, satu nama per baris.', 'Paste guest names in the box, one per line.') + '</div>';
   }
-  function saveGuests(list, done) {
-    DB.rpc('room_guests_save', { p_code: room.code, p_guests: list.map(function (g) { return { name: g.name, phone: g.phone || '', sent: !!g.sent_at, party: g.party || 1, grp: g.grp || '' }; }) }).then(function (ok) {
-      if (!ok) throw new Error('no');
-      return DB.rpc('room_open', { p_code: room.code }).then(function (r) { if (r && r.order) { room.order.guests = r.order.guests; } guests(); if (done) done(); });
+  /* one change at a time (add, del, sent), so two phones on one code never undo each other. The answer is the list as
+     the database now has it, with whatever the other phone added. */
+  function editGuests(ops, done) {
+    return DB.rpc('room_guests_edit', { p_code: room.code, p_ops: ops }).then(function (list) {
+      if (!Array.isArray(list)) throw new Error('no');
+      room.order.guests = list; guests(); if (done) done();
     }).catch(function () { K.toast(t('Daftar tamu belum tersimpan. Coba lagi.', 'The guest list was not saved. Try again.')); });
   }
   $('#g-add').addEventListener('submit', function (e) {
@@ -511,7 +513,7 @@
     var o = ORD(); if (!o) return;
     var lines = $('#g-paste').value.split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean);
     if (!lines.length) return K.toast(t('Tulis minimal satu nama.', 'Write at least one name.'));
-    var list = (o.guests || []).slice();
+    var list = o.guests || [], ops = [];
     lines.forEach(function (l) {
       /* name, then in any order after commas: a WhatsApp number, the number of people (1 to 20), a group */
       var parts = l.split(/[,;\t]/).map(function (x) { return x.trim(); }), name = parts.shift().slice(0, 80), phone = '', party = 1, grp = '';
@@ -520,20 +522,21 @@
         else if (/^\d{1,2}$/.test(x)) party = Math.max(1, Math.min(20, +x));
         else if (x) grp = x.slice(0, 40);
       });
-      if (name && !list.some(function (g) { return g.name.toLowerCase() === name.toLowerCase(); })) list.push({ name: name, phone: phone, party: party, grp: grp });
+      if (name && !list.concat(ops).some(function (g) { return g.name.toLowerCase() === name.toLowerCase(); })) ops.push({ op: 'add', name: name, phone: phone, party: party, grp: grp });
     });
-    saveGuests(list, function () { $('#g-paste').value = ''; K.toast(t('Daftar tamu tersimpan.', 'Guest list saved.')); });
+    if (!ops.length) return K.toast(t('Semua nama itu sudah ada di daftar.', 'Every one of those names is already on the list.'));
+    editGuests(ops, function () { $('#g-paste').value = ''; K.toast(t('Daftar tamu tersimpan.', 'Guest list saved.')); });
   });
   $('#g-list').addEventListener('click', function (e) {
     var o = ORD(); if (!o) return;
-    var el, list = (o.guests || []).slice();
+    var el, list = o.guests || [];
     if ((el = e.target.closest('[data-glink]'))) {
       var u = liveLink(list[+el.getAttribute('data-glink')].name);
       try { navigator.clipboard.writeText(u).then(function () { K.toast(t('Tautan disalin.', 'Link copied.')); }, function () { K.toast(u); }); } catch (er) { K.toast(u); }
     } else if ((el = e.target.closest('[data-gdel]'))) {
-      list.splice(+el.getAttribute('data-gdel'), 1); saveGuests(list);
+      editGuests([{ op: 'del', id: list[+el.getAttribute('data-gdel')].id }]);
     } else if ((el = e.target.closest('[data-sent]'))) {
-      var g = list[+el.getAttribute('data-sent')]; if (!g.sent_at) { g.sent_at = new Date().toISOString(); saveGuests(list); }
+      var g = list[+el.getAttribute('data-sent')]; if (!g.sent_at) { g.sent_at = new Date().toISOString(); editGuests([{ op: 'sent', id: g.id }]); }
     }
   });
 

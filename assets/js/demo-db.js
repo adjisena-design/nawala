@@ -138,7 +138,7 @@
   var H = {
     room_open: roomOpen,
     room_save: function (b) { if (b && b.p_state) state = b.p_state; return true; },
-    room_order_save: function () { return true; }, room_order_submit: function () { return true; }, room_guests_save: function () { return true; },
+    room_order_save: function () { return true; }, room_order_submit: function () { return true; }, room_guests_save: function () { return true; }, room_guests_edit: function () { var r = roomOpen(); return (r && r.order && r.order.guests) || []; },
     pm_open: pmOpen,
     pm_save: function (b) {
       (b.p_ops || []).forEach(function (op) {
