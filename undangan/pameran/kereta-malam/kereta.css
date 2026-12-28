@@ -1,0 +1,39 @@
+/* Kereta Malam: the compartment is a picture with a hole; the world outside is a canvas exactly the size of that hole. */
+@font-face{font-family:"Yeseva";src:url("../../../assets/fonts/ed/yeseva-one.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"Dancing";src:url("../../../assets/fonts/ed/dancing-script.woff2") format("woff2");font-display:swap}
+:root{--l-display:"Yeseva",system-ui,sans-serif;--l-paper:#F6EAD0;--l-ink:#2A1710;--l-accent:#1F4D3F}
+body{background:#0E0D0A;color:var(--l-ink)}
+.km{position:fixed;inset:0;overflow:hidden;background:#0C100D}
+.km__luar{position:absolute;display:block;touch-action:none}
+.km__gerbong{position:absolute;max-width:none;pointer-events:none;user-select:none}
+.km__fajar{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(80% 60% at 60% 30%,rgba(255,190,130,.34),rgba(255,170,120,.1) 70%,transparent)}
+.km__tools{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;display:flex;gap:8px}
+.km__tools button{min-height:44px;min-width:48px;padding:0 15px;border-radius:999px;border:1px solid rgba(255,235,200,.35);background:#24130C;color:#FBEFD8;font-weight:600;font-size:16px}
+.km__tools [aria-pressed=true]{background:#FBEFD8;color:#24130C}
+.km__kartu{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:var(--l-paper);border-radius:14px;padding:18px 18px 12px;box-shadow:0 14px 44px rgba(0,0,0,.5);max-height:50dvh;display:flex;flex-direction:column}
+.km__kata{overflow:auto;overscroll-behavior:contain;transition:opacity .25s;min-height:0;margin:-6px;padding:6px}
+.km__kata.is-ganti{opacity:0}
+.km__kata h1,.km__kata h2{font:400 clamp(1.6rem,6.6vw,2.3rem)/1.08 var(--l-display);margin:0 0 8px;text-wrap:balance;overflow-wrap:anywhere}
+.km__kata p{margin:0 0 8px;text-wrap:pretty}
+.km__kata .kuat{font-weight:700}
+.km__tombol{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+.km__tombol a,.km__tombol button{display:inline-flex;align-items:center;min-height:48px;padding:0 17px;border-radius:999px;border:1px solid rgba(42,23,16,.32);background:none;color:var(--l-ink);text-decoration:none;font-weight:600}
+.km__tombol .utama{background:var(--l-accent);border-color:var(--l-accent);color:#fff}
+.km__nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px}
+.km__nav span{font:400 17px/1.2 var(--l-display);font-variant-numeric:tabular-nums;text-align:center}
+.km__b{min-height:50px;min-width:104px;padding:0 20px;white-space:nowrap;border-radius:999px;border:1px solid rgba(42,23,16,.28);background:none;font-weight:700}
+.km__b--utama{background:var(--l-ink);border-color:var(--l-ink);color:var(--l-paper)}
+.km__b:disabled{opacity:.35}
+.km__b:active,.km__tombol :active,.km__tools button:active{transform:scale(.97)}
+/* the ticket */
+.km__kartu.is-tiket{-webkit-mask:var(--gigit);mask:var(--gigit);--gigit:radial-gradient(circle 11px at 0 50%,transparent 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,transparent 97%,#000) right/51% 100% no-repeat;border-radius:8px}
+.tk{display:grid;grid-template-columns:1fr 1fr;gap:9px 14px;margin:12px 0;padding:12px 0;border-block:1.5px dashed rgba(42,23,16,.4)}
+.tk div{min-width:0}.tk dt{font-size:15px;line-height:1.2}.tk dd{margin:1px 0 0;font:400 1.12rem/1.2 var(--l-display);overflow-wrap:anywhere}.tk{margin-inline:0}
+.tk__no{display:flex;justify-content:space-between;font:400 17px/1.2 var(--l-display);margin-bottom:8px}
+.tk__lubang{position:absolute;right:26px;top:52px;width:38px;height:38px;opacity:0;transform:scale(1.7) rotate(-14deg)}
+.tk__lubang path{fill:#17100C}
+.is-lubang .tk__lubang{opacity:1;transform:rotate(-14deg);transition:transform .16s ease-in,opacity .05s}
+@media (max-height:720px) and (max-width:899px){.km__kartu{max-height:56dvh;padding:14px 16px 10px}.tk{margin:8px 0;padding:8px 0;gap:5px 14px}.km__kata h1,.km__kata h2{font-size:1.5rem;margin-bottom:5px}.km__tombol{margin:6px 0 2px}}
+@media (min-width:900px){.km__kartu{left:4vw;right:auto;width:min(34vw,430px);bottom:auto;top:50%;transform:translateY(-50%);padding:26px 26px 18px;max-height:88dvh}}
+html.tanpa-gl .km__luar{background:url("../../../assets/img/pameran/kereta-malam.webp") center/cover}
+@media (prefers-reduced-motion:reduce){.km__kata,.tk__lubang{transition:none!important}}
