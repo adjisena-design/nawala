@@ -20,7 +20,7 @@
     b.addEventListener('click', function () { try { localStorage.setItem('nawala-lang', l); } catch (e) {} location.search = '?lang=' + l; });
   });
   $('#wa').href = C.wa('Halo Nawala, saya ingin bertanya tentang undangan digital.');
-  $('#kustom').href = C.wa('Halo Nawala, kami ingin berdiskusi tentang Undangan Kustom.');
+  $('#kustom').href = C.wa('Halo Nawala, kami ingin memesan Undangan Kustom (Rp799rb).');
 
   var q = new URLSearchParams(location.search), old = { dasar: 'klasik', premium: 'dunia' }[q.get('tier')];
   var st = { j: C.KIND[q.get('jenis')] ? q.get('jenis') : old || '', m: q.get('suasana') || (q.get('disimpan') === '1' || q.get('tier') === 'tersimpan' ? 'disimpan' : ''), q: '', n: STEP };
@@ -69,7 +69,7 @@
     each('#jenis button', function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-j') === st.j)); });
     var k = C.KIND[st.j];
     $('#arti').textContent = !list.length ? '' : (st.j === 'klasik' ? t('Undangan gulir yang akrab bagi semua tamu, ', 'The scrolling invitation everyone knows, ') + (en ? k[2] : k[1]) + '. ' :
-      st.j === 'dunia' ? t('Tamu masuk ke sebuah dunia, adegan demi adegan, ', 'Guests walk into a world, scene after scene, ') + (en ? k[2] : k[1]) + '. ' : '') + list.length + t(' desain.', list.length === 1 ? ' design.' : ' designs.');
+      st.j === 'dunia' ? t('Tamu masuk ke sebuah dunia, adegan demi adegan, ', 'Guests walk into a world, scene after scene, ') + (en ? k[2] : k[1]) + t('. Kami sesuaikan khusus untuk kalian, 10 pasangan setiap bulan. ', '. Reshaped just for you, 10 couples a month. ') : '') + list.length + t(' desain.', list.length === 1 ? ' design.' : ' designs.');
   }
   each('#jenis button', function (b) { b.addEventListener('click', function () { st.j = b.getAttribute('data-j'); st.n = STEP; draw(); }); });
   var wait = 0;

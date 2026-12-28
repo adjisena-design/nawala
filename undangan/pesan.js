@@ -14,7 +14,7 @@
   var name = slug === 'umum' ? 'Nawala' : slug.split('-').map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(' ');
   var who = set.bride && set.groom ? set.bride + ' & ' + set.groom : (set.bride || set.groom || '');
   var when = /^\d{4}-\d{2}-\d{2}$/.test(set.date || '') ? new Date(set.date + 'T00:00:00Z').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
-  var msg = 'Halo Nawala, kami ' + (who ? who + ', ' : '') + 'ingin memesan undangan desain ' + name + ' (' + (klasik ? 'Klasik, Rp449rb' : 'Dunia, Rp799rb') + ').\nTanggal pernikahan: ' + when;
+  var msg = 'Halo Nawala, kami ' + (who ? who + ', ' : '') + 'ingin memesan undangan desain ' + name + ' (' + (klasik ? 'Klasik, Rp449rb' : 'Kustom dari desain Dunia, Rp799rb') + ').\nTanggal pernikahan: ' + when;
   if (D.amplop && window.NAWALA_AMPLOP) msg += '\nAmplop: ' + window.NAWALA_AMPLOP.kata(D.amplop);
 
   if (window.NAWALA_PAS && NAWALA_PAS.kata(D.fit)) msg += '\nFoto: ' + NAWALA_PAS.kata(D.fit);
