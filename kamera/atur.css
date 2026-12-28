@@ -19,8 +19,7 @@ main{max-width:1120px;margin:0 auto;padding:16px 16px 40px}
 .kotak--on p{color:var(--lede);margin-top:4px}
 .tiga{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tiga label:first-child{grid-column:1/-1}
-.pil{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-#guests{grid-template-columns:repeat(3,1fr)}
+.pil{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .pil button{min-height:52px;padding:0 8px;border:1px solid var(--glass-line);border-radius:999px;background:#fff;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;transition:background-color .2s,box-shadow .2s}
 .pil button[aria-pressed="true"]{background:var(--blush);border-color:var(--seal);box-shadow:0 0 0 1px var(--seal)}
 .saklar{display:block;flex:none;width:64px;height:44px;padding:4px 0;border:0;background:none}
@@ -76,7 +75,6 @@ main{max-width:1120px;margin:0 auto;padding:16px 16px 40px}
   .kotak{padding:26px}
   .tiga{grid-template-columns:1.4fr 1fr 1fr}.tiga label:first-child{grid-column:auto}
   .baris .pill{flex:0 1 auto}
-  #guests{grid-template-columns:repeat(6,1fr)}
 }
 @media (min-width:900px){
   #t-atur{grid-template-columns:minmax(0,1fr) 340px;gap:44px;align-items:start}
@@ -91,3 +89,4 @@ main{max-width:1120px;margin:0 auto;padding:16px 16px 40px}
 }
 @media (min-width:900px) and (max-height:820px){.hp{width:234px;height:506px;border-radius:32px}.hp__layar{transform:scale(.6)}}
 @media (hover:hover){.pil button:hover,.pilih button:hover{background:var(--soft)}.pil button[aria-pressed="true"]:hover,.pilih button[aria-pressed="true"]:hover{background:var(--blush)}.bar__balik:hover{color:var(--ink)}}
+#guests-kata a{display:inline-block;padding:12px 0;margin:-12px 0;font-weight:600;color:var(--ink)}

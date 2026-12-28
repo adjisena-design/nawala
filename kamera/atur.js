@@ -5,7 +5,7 @@
   'use strict';
   var C = window.NAWALA_KAMERA, DB = window.NAWALA_DB, PO = window.NAWALA_POSTER, P = C.P, $ = C.$, $$ = C.$$, t = C.t, esc = C.esc, DEMO = !!P.demo, TIM = P.as === 'tim';
   C.words();
-  var WHO = null, SLUG = TIM ? P.u || '' : null, D = null, c = null, KEY = null, SITE = DEMO ? location.origin + '/' : DB.site;
+  var SIZE = 0, MAY = false, WHO = null, SLUG = TIM ? P.u || '' : null, D = null, c = null, KEY = null, SITE = DEMO ? location.origin + '/' : DB.site;
   try { var n = TIM ? 'nawala-tim' : 'nawala-code'; WHO = sessionStorage.getItem(n) || localStorage.getItem(n); } catch (e) {}
   $('#balik').href = DEMO ? '../demo/' : TIM ? '../tim/#pesanan' : '../ruang/#beranda';
   $('#balik-kata').textContent = DEMO ? t('Demo lain', 'Other demos') : TIM ? t('Konsol tim', 'Team console') : t('Ruang kalian', 'Your room');
@@ -15,7 +15,7 @@
   function fresh() {
     var ev = D.events || [], e = ev.filter(function (x) { return x && x.kind === 'resepsi' && x.start; })[0] || ev.filter(function (x) { return x && x.start; })[0] || {};
     var ok = function (s) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(s || ''); };
-    return { on: false, guests: 100, shots: 15, title: '', date: e.date || D.date || '', start: ok(e.start) ? e.start : '18:00', end: ok(e.end) ? e.end : '22:00', zone: D.zone || 'WIB', filter: 'film', stamp: true, reveal: 'selesai', poster: { style: 'mawar', head: '', line: '', foot: '' } };
+    return { on: false, guests: SIZE || 50, shots: 15, title: '', date: e.date || D.date || '', start: ok(e.start) ? e.start : '18:00', end: ok(e.end) ? e.end : '22:00', zone: D.zone || 'WIB', filter: 'film', stamp: true, reveal: 'selesai', poster: { style: 'mawar', head: '', line: '', foot: '' } };
   }
   var T0 = 0;
   function change(now) { draw(); state(t('Menyimpan', 'Saving')); clearTimeout(T0); T0 = setTimeout(save, now ? 0 : 800); }
@@ -49,7 +49,10 @@
     el.addEventListener('click', function (e) { var b = e.target.closest('[data-v]'); if (!b) return; c[key] = fn ? fn(b.getAttribute('data-v')) : b.getAttribute('data-v'); change(); });
   }
   function nums(a) { return a.map(function (n) { return [n, n]; }); }
-  group('#shots', nums([5, 10, 15, 20, 25]), 'shots', Number); group('#guests', nums([50, 100, 150, 200, 300, 500]), 'guests', Number);
+  group('#shots', nums([5, 10, 15]), 'shots', Number);
+  /* the size is what was bought: free to try in the demo, changed by the team on an order, only told to the couple */
+  $('#guests').innerHTML = C.SIZES.map(function (v) { return '<button type="button" data-v="' + v[0] + '">' + v[0] + '</button>'; }).join('');
+  $('#guests').addEventListener('click', function (e) { var b = e.target.closest('[data-v]'), n = b && +b.getAttribute('data-v'); if (!n || n === c.guests) return; if (DEMO) { c.guests = n; return change(); } sell(n); });
   group('#reveal', [['langsung', t('<b>Semua tamu, saat itu juga</b>Foto langsung muncul di album bersama.', '<b>Every guest, right away</b>Photos appear in the shared album at once.')],
     ['selesai', t('<b>Semua tamu, setelah acara</b>Seperti menunggu rol film dicuci. Kalian tetap melihatnya langsung.', '<b>Every guest, after the event</b>Like waiting for a roll to be developed. You still see them live.')],
     ['pasangan', t('<b>Hanya kalian</b>Tamu hanya melihat foto yang mereka ambil sendiri.', '<b>Only you</b>Guests see only the photos they took.')]], 'reveal');
@@ -66,6 +69,9 @@
   function put(id, v) { var e = $(id); if (document.activeElement !== e && e.value !== v) e.value = v; }
   function draw() {
     ['shots', 'guests', 'reveal', 'filter'].forEach(function (k) { $$('#' + (k === 'filter' ? 'film' : k) + ' [data-v]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === String(c[k]))); }); });
+    $('#guests').hidden = !DEMO && !MAY; $('#jual-tutup').hidden = DEMO || !MAY; var g = $('#guests-kata');
+    if (DEMO || MAY) g.textContent = (C.price(c.guests) ? C.price(c.guests) + t(' untuk ', ' for ') + c.guests + t(' tamu. ', ' guests. ') : '') + t('Paling banyak 150 tamu.', '150 guests at most.');
+    else g.innerHTML = t('Kamera kalian untuk ', 'Your camera is for ') + c.guests + t(' tamu.', ' guests.') + (c.guests < 150 ? ' <a target="_blank" rel="noopener" href="' + esc(DB.wa(t('Halo Nawala, kami ' + D.couple + ' ingin menambah jumlah tamu di kamera tamu.', 'Hello Nawala, we are ' + D.couple + ' and would like more guests on our guest camera.'))) + '">' + t('Tambah jumlahnya', 'Add more') + '</a>' : '');
     $('#on').setAttribute('aria-checked', String(c.on)); $('#stamp').setAttribute('aria-checked', String(c.stamp));
     put('#date', c.date); put('#start', c.start); put('#end', c.end); put('#title', c.title); $('#title').placeholder = names();
     var r = c.date ? C.range(c) : null, now = Date.now(), span = c.start && c.end ? c.start.replace(':', '.') + t(' sampai ', ' to ') + c.end.replace(':', '.') + ' ' + c.zone : '';
@@ -185,16 +191,34 @@
     $('#isi').hidden = true; $('#tab').hidden = true; $('#tutup').hidden = false; $('#tutup-judul').textContent = m[0]; $('#tutup-kata').textContent = m[1]; state('');
     $('#tutup-a').href = $('#balik').href; $('#tutup-a').textContent = TIM ? t('Buka konsol tim', 'Open the team console') : t('Buka ruang kalian', 'Open your room'); T0 = 0;
   }
+  /* not bought yet: the couple can ask for it, the team can open it (20261230_kamera_tambahan.sql) */
+  function locked(o) {
+    shut('kode'); $('#tutup-judul').textContent = TIM ? t('Kamera tamu belum dibeli.', 'The guest camera is not bought yet.') : t('Tambahkan kamera tamu.', 'Add the guest camera.');
+    var list = C.SIZES.map(function (v) { return v[0] + t(' tamu', ' guests') + (v[1] ? ' ' + C.price(v[0]) : ''); }), a = $('#tutup-a');
+    $('#tutup-kata').textContent = TIM ? o.couple + '. ' + (o.may ? t('Setelah dibayar, pilih jumlah tamunya untuk membukanya.', 'Once it is paid, choose the number of guests to open it.') : t('Pemilik atau superadmin bisa membukanya setelah dibayar.', 'The owner or a superadmin can open it once it is paid.'))
+      : t('Tamu memindai QR di meja, memotret beberapa kali, dan semua fotonya masuk ke satu album kalian. ', 'Guests scan a QR at the table, take a few photos each, and everything lands in one album. ') + list.join(', ') + '.';
+    if (TIM && o.may) { var b = $('#tutup-buka'); b.hidden = false; b.innerHTML = C.SIZES.map(function (v, i) { return '<button type="button" class="pill" data-n="' + v[0] + '">' + list[i] + '</button>'; }).join(''); }
+    if (!TIM) { a.textContent = t('Pesan lewat WhatsApp', 'Order on WhatsApp'); a.target = '_blank'; a.rel = 'noopener'; a.href = DB.wa(t('Halo Nawala, kami ' + o.couple + ' ingin menambahkan kamera tamu ke pesanan kami.', 'Hello Nawala, we are ' + o.couple + ' and would like to add the guest camera to our order.')); }
+  }
+  function sell(n) { DB.rpc('cam_sell', { p_who: WHO, p_slug: SLUG, p_size: n }).then(function (r) { if (r !== n) return shut('kode'); if (!n || !c) return location.reload(); SIZE = c.guests = n; draw(); C.say(t('Sekarang untuk ', 'Now for ') + n + t(' tamu.', ' guests.')); }, off); }
+  $('#tutup-buka').addEventListener('click', function (e) { var b = e.target.closest('[data-n]'); if (b) sell(+b.getAttribute('data-n')); });
+  $('#jual-tutup').addEventListener('click', function () {
+    var b = this; if (b.classList.contains('is-yakin')) return sell(0);
+    b.classList.add('is-yakin'); b.textContent = t('Tamu tidak bisa memotret lagi. Ketuk lagi untuk menutup.', 'Guests can no longer take photos. Tap again to close.');
+    setTimeout(function () { b.classList.remove('is-yakin'); b.textContent = t('Tutup kamera untuk pesanan ini', 'Close the camera for this order'); }, 6000);
+  });
   function begin() { $('#isi').hidden = false; $('#tab').hidden = false; draw(); prints(); links(); phone(); tab(location.hash.slice(1)); }
   if (DEMO) {
     var w = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10), s = null; try { s = JSON.parse(localStorage.getItem('nawala-kamera-atur') || 'null'); } catch (e) {}
     D = { slug: 'laras-bima', couple: 'Laras & Bima', bride: 'Laras', groom: 'Bima', date: w, zone: 'WIB', events: [{ kind: 'resepsi', start: '18:00', end: '22:00' }], cover: C.A + 'pasangan/B4-akad-05-closeup.webp' };
-    c = fresh(); c.on = true; c.reveal = 'langsung'; if (s && s.poster && C.F[s.filter] && PO.S[s.poster.style]) c = Object.assign(c, s, { date: w });
+    c = fresh(); c.on = true; c.reveal = 'langsung'; if (s && s.poster && C.F[s.filter] && PO.S[s.poster.style]) c = Object.assign(c, s, { date: w, guests: C.price(s.guests) == null ? 50 : s.guests, shots: Math.min(15, s.shots || 15) });
     $('#demo').hidden = false; state(t('Demo', 'Demo')); begin();
     C.store.all('demo').then(function (own) { C.samples(c.filter).then(function (l) { pics = l.concat(own.map(function (o) { return { id: o.id, src: URL.createObjectURL(o.full), thumb: URL.createObjectURL(o.thumb), who: o.who || 'Tamu', at: o.at }; })); total = pics.length; var z = {}; pics.forEach(function (p) { z[p.who] = 1; }); people = Object.keys(z).length; paint(); $('#a-pilih').hidden = true; }); });
   } else if (!WHO || (TIM && !SLUG)) shut('kode');
-  else DB.rpc('cam_room', { p_who: WHO, p_slug: SLUG }).then(function (r) {
-    if (!r) return shut('kode'); D = r; SLUG = r.slug; KEY = r.key; D.cover = DB.isMedia(r.cover) ? r.cover : null; c = r.cam || fresh(); if (!c.poster) c.poster = fresh().poster; if (!PO.S[c.poster.style] || (c.poster.style === 'foto' && !D.cover)) c.poster.style = 'mawar';
+  else DB.rpc('cam_offer', { p_who: WHO, p_slug: SLUG }).then(function (o) {
+    if (!o) return null; SLUG = o.slug; SIZE = o.size; MAY = o.may; if (!SIZE) { locked(o); return 0; } return DB.rpc('cam_room', { p_who: WHO, p_slug: SLUG });
+  }).then(function (r) {
+    if (r === 0) return; if (!r) return shut('kode'); D = r; SLUG = r.slug; KEY = r.key; D.cover = DB.isMedia(r.cover) ? r.cover : null; c = r.cam || fresh(); if (!c.poster) c.poster = fresh().poster; if (!PO.S[c.poster.style] || (c.poster.style === 'foto' && !D.cover)) c.poster.style = 'mawar';
     c.zone = D.zone || c.zone; add(r.photos); total = r.count; people = r.guests; paint(); state(r.cam ? t('Tersimpan', 'Saved') : ''); begin();
   }, function (e) { shut(e && e.status === 404 ? 'versi' : 'sinyal'); });
 })();

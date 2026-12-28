@@ -499,11 +499,11 @@
   function ORD() { return room && room.order; }
   /* a guest's own link: the name for the envelope, the key that proves the answer is theirs */
   function liveLink(g) { var o = ORD(); return DB.site + o.slug + (g ? '?to=' + encodeURIComponent(g.name) + (g.key ? '&k=' + g.key : '') : ''); }
-  /* the guest camera shows once the database knows it (20261229_kamera.sql) and this order may use it */
+  /* the guest camera is an extra: the link also shows before it is bought, and the page then says how to add it */
   var camFor = '';
   function camLink(o) {
     var a = $('#rail-cam'); if (!o) { a.hidden = true; camFor = ''; return; } if (camFor === o.slug) return; camFor = o.slug;
-    DB.rpc('cam_room', { p_who: room.code, p_slug: o.slug }).then(function (r) { a.hidden = !(r && r.slug); }, function () { a.hidden = true; });
+    DB.rpc('cam_offer', { p_who: room.code, p_slug: o.slug }).then(function (r) { a.hidden = !(r && r.slug); }, function () { a.hidden = true; });
   }
   function order() {
     var o = ORD();
