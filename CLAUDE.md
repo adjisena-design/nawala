@@ -504,6 +504,13 @@ Where this section and an older one disagree, this one is right. The path is: ho
 - **Persiapan**: a couple who deletes an item with team-only rows under it hides that branch from themselves; the team keeps it. Dates that do not exist are dropped.
 - `_config.yml` keeps the notes, `supabase/`, `cloudflare/` and `tools/` off the site. Add new non-page folders there.
 
+## Personal links and private files (28 Dec 2026)
+- `supabase/migrations/20261228_tamu_dan_berkas.sql` goes in **before** the pages that came with it. Safe to run twice.
+- **A guest is known by the key, not the name.** Each guest on the list has a key, and their link is `?to=<name>&k=<key>`. `guest_rsvp`, `guest_wish` and `guest_seat` take it as `p_key`; use `private.guest_by_key()` for anything new. Anything that rewrites an invitation's address must keep `k`. Deleting a guest and adding them again makes a new link.
+- **Without a key** an answer is kept but does not count as the guest's: the room and the console show it as unconfirmed. A wish without a key waits, hidden, until the team shows it.
+- **Persiapan files are encrypted in the browser** (AES-GCM, `seal()` and `unseal()` in `persiapan.js`) before they reach the bucket `pm`, which takes only `.enc` files. Each file's key sits in its own row, so only someone who may open the plan can read the file. Show them through `fileA()` and `fileImg()`, never by address.
+- `PM.show()` does nothing until the door is open: asking for the board without a token used to log the team out on a refresh of `tim/#persiapan`.
+
 ## Kamera Tamu, the guest camera (28 Dec 2026, from the owner's reel of a wedding "disposable camera"; "please have these two for nawala")
 Guests scan a QR on the table, type a name and get a few shots in a camera page; every photo lands in one album for the couple.
 - **Guest** `kamera/?u=<address>&k=<key>` (`kamera/index.html`, `kamera.js`, `kamera.css`): door, camera, album. The film colour and the date are burned into the photo on the phone (`inti.js`: six films, 1440 x 1920 JPEG and a thumbnail). A shot is kept in IndexedDB first and sent after, so a dead spot in the hall loses nothing; a retry never costs a second shot. If the browser cannot open the camera, the round button opens the phone's own.

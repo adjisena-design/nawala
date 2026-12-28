@@ -439,7 +439,8 @@
   /* ---------- Our invitation: the couple fills it in once they have ordered; the team checks it and publishes ---------- */
   var B = window.NAWALA_BUILDER, ordForm = null;
   function ORD() { return room && room.order; }
-  function liveLink(name) { var o = ORD(); return DB.site + o.slug + (name ? '?to=' + encodeURIComponent(name) : ''); }
+  /* a guest's own link: the name for the envelope, the key that proves the answer is theirs */
+  function liveLink(g) { var o = ORD(); return DB.site + o.slug + (g ? '?to=' + encodeURIComponent(g.name) + (g.key ? '&k=' + g.key : '') : ''); }
   /* the guest camera shows once the database knows it (20261229_kamera.sql) and this order may use it */
   var camFor = '';
   function camLink(o) {
@@ -489,17 +490,17 @@
   /* ---------- Guests: one link each, sent on WhatsApp ---------- */
   function message(g) {
     var o = ORD(), en = K.lang() === 'en';
-    return en ? 'Dear ' + g.name + ',\n\nWith joy we invite you to our wedding.\n\nOpen the invitation: ' + liveLink(g.name) + '\n\nIt would mean a great deal to us if you could come and give us your blessing.\n\nWith love,\n' + o.couple
-      : 'Kepada Yth. ' + g.name + ',\n\nTanpa mengurangi rasa hormat, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di hari pernikahan kami.\n\nBuka undangan: ' + liveLink(g.name) + '\n\nMerupakan kehormatan bagi kami bila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.\n\nKami yang berbahagia,\n' + o.couple;
+    return en ? 'Dear ' + g.name + ',\n\nWith joy we invite you to our wedding.\n\nOpen the invitation: ' + liveLink(g) + '\n\nIt would mean a great deal to us if you could come and give us your blessing.\n\nWith love,\n' + o.couple
+      : 'Kepada Yth. ' + g.name + ',\n\nTanpa mengurangi rasa hormat, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di hari pernikahan kami.\n\nBuka undangan: ' + liveLink(g) + '\n\nMerupakan kehormatan bagi kami bila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.\n\nKami yang berbahagia,\n' + o.couple;
   }
   function guests() {
     var o = ORD(); if (!o) return;
     var list = o.guests || [], ans = { hadir: [t('Hadir', 'Coming'), 'tayang'], tidak: [t('Tidak hadir', 'Not coming'), 'habis'], ragu: [t('Belum pasti', 'Not sure'), 'jalan'] };
-    $('#g-note').textContent = (o.live ? t('Tiap tamu punya tautan sendiri: namanya tertulis di amplop.', 'Each guest has their own link: their name is on the envelope.')
+    $('#g-note').textContent = (o.live ? t('Tiap tamu punya tautan sendiri. Jawaban lewat tautan itu pasti dari tamu tersebut, jadi kirim ke orangnya langsung.', 'Each guest has their own link. An answer through it is surely theirs, so send it to that person only.')
       : t('Tautan sudah bisa disalin, tetapi baru terbuka setelah undangan tayang.', 'Links can be copied now, but they open only once the invitation is live.')) + ' ' + list.length + ' ' + t('tamu', list.length === 1 ? 'guest' : 'guests') + '.';
     $('#g-list').innerHTML = list.length ? list.map(function (g, i) {
       var a = g.answer && ans[g.answer];
-      return '<div class="row"><div class="row__t"><b>' + esc(g.name) + '</b><span>' + (g.party || 1) + ' ' + t('orang', 'people') + (g.grp ? ', ' + esc(g.grp) : '') + ', ' + (g.phone ? esc(g.phone.replace(/^62/, '0')) + ', ' : '') + (g.sent_at ? t('sudah dikirim', 'sent') : t('belum dikirim', 'not sent yet')) + (a ? '' : ', ' + t('belum menjawab', 'no answer yet')) + '</span></div>' +
+      return '<div class="row"><div class="row__t"><b>' + esc(g.name) + '</b><span>' + (g.party || 1) + ' ' + t('orang', 'people') + (g.grp ? ', ' + esc(g.grp) : '') + ', ' + (g.phone ? esc(g.phone.replace(/^62/, '0')) + ', ' : '') + (g.sent_at ? t('sudah dikirim', 'sent') : t('belum dikirim', 'not sent yet')) + (a ? '' : ', ' + (g.claim && ans[g.claim] ? t('ada jawaban atas nama ini tanpa tautan pribadi: ', 'someone answered under this name without the personal link: ') + ans[g.claim][0].toLowerCase() : t('belum menjawab', 'no answer yet'))) + '</span></div>' +
         (a ? '<span class="pill pill--' + a[1] + '">' + a[0] + '</span>' : '') +
         '<a class="btn btn--line btn--sm" target="_blank" rel="noopener" data-sent="' + i + '" href="' + esc((g.phone ? 'https://wa.me/' + g.phone.replace(/^0/, '62') : 'https://wa.me/') + '?text=' + encodeURIComponent(message(g))) + '">WhatsApp</a>' +
         '<button type="button" class="round" style="width:44px;height:44px" data-glink="' + i + '" aria-label="' + t('Salin tautan', 'Copy the link') + '">' + K.ic('copy') + '</button>' +
@@ -537,7 +538,7 @@
     var o = ORD(); if (!o) return;
     var el, list = o.guests || [];
     if ((el = e.target.closest('[data-glink]'))) {
-      var u = liveLink(list[+el.getAttribute('data-glink')].name);
+      var u = liveLink(list[+el.getAttribute('data-glink')]);
       try { navigator.clipboard.writeText(u).then(function () { K.toast(t('Tautan disalin.', 'Link copied.')); }, function () { K.toast(u); }); } catch (er) { K.toast(u); }
     } else if ((el = e.target.closest('[data-gdel]'))) {
       editGuests([{ op: 'del', id: list[+el.getAttribute('data-gdel')].id }]);
