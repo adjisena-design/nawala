@@ -26,7 +26,7 @@ let F,LOG,n;async function init(){F=await(await fetch(new URLSearchParams(locati
  F.kata.forEach(k=>{const e=document.createElement('div');e.className='kata';e.innerHTML='<b></b><span></span>';e.children[0].textContent=k.b;e.children[1].textContent=k.s;$('#K').append(e);k.e=e});
  $('#merek b').textContent=F.tutup.b;$('#merek span').textContent=F.tutup.s;await document.fonts.ready;await document.fonts.load('700 80px J');return F.dur}
 async function pic(im,u){if(im.dataset.u===u)return;im.dataset.u=u;im.src=u;await im.decode()}
-function src(t){let k=F.rol[0];for(const x of F.rol)if(t>=x.t)k=x;return Math.round(cl(k.f+(t-k.t)*25,k.f,k.sd))}
+function src(t){let k=F.rol[0];for(const x of F.rol)if(t>=x.t)k=x;return Math.round(cl(k.f+(t-k.t)*25*(k.v||1),k.f,k.sd))}
 async function seek(t){
  const A=F.buka,a=1-r(t,A.sd-.55,A.sd),C=F.tutup,c=io(r(t,C.t,C.t+.8)),W=[];
  // the hand holding the phone; at its end the camera turns and closes in until that phone is the drawn one
@@ -44,7 +44,7 @@ async function seek(t){
   const j=$('#jari');let o=0,x=0,y=0,s=1;for(const l of LOG.log){const q=f-l.f;if(l.k==='tap'&&q>=-3&&q<13){x=l.x;y=l.y;o=cl((q+3)/4)*(1-cl((q-7)/6));s=q<6?1.25-.4*cl((q+3)/7):.85+.5*(q-6)/7}
    if(l.k==='drag'){const u=LOG.log.find(v=>v.k==='up'&&v.f>=l.f);if(u&&q>=0&&f<=u.f+4){const mv=LOG.log.filter(v=>v.k==='move'&&v.f<=f&&v.f>=l.f).pop()||l;x=mv.x;y=mv.y;o=f>u.f?1-(f-u.f)/5:1;s=.9}}}
   j.style.opacity=o;j.style.left=x+'px';j.style.top=y+44+'px';j.style.transform=`scale(${s})`}
- $('#C').style.opacity=c;$('#C').style.display=c>0?'':'none';if(c>0){const q=t-C.t;W.push(pic($('#fc'),C.rec+'/'+pad(cl(Math.round(q*25),0,C.n-1))+'.jpg'));$('#fc').style.transform=`scale(${1+.012*q})`}
+ $('#C').style.opacity=c;$('#C').style.display=c>0?'':'none';if(c>0){const q=t-C.t;W.push(pic($('#fc'),C.rec+'/'+pad(cl(Math.round(q*25*(C.v||1)),0,C.n-1))+'.jpg'));$('#fc').style.transform=`scale(${1+.012*q})`}
  F.kata.forEach(k=>{const i=r(t,k.t,k.t+.6),o=r(t,k.sd-.3,k.sd);k.e.style.opacity=out(i)*(1-o);k.e.style.transform=`translateY(${(1-out(i))*14}px)`});
  const M=$('#merek');[...M.children].forEach((e,i)=>{const q=out(r(t,C.t+.7+i*.16,C.t+1.5+i*.16));e.style.opacity=q;e.style.transform=`translateY(${(1-q)*16}px)`});
  await Promise.all(W)}

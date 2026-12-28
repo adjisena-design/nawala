@@ -20,12 +20,23 @@
 .cf.is-muat:not(.is-main) .cf__putar{animation:cf-muat 1.1s ease-in-out infinite}
 @keyframes cf-muat{50%{transform:scale(.88)}}
 .cf video::cue{font-family:"Jakarta",sans-serif;font-size:17px;line-height:1.35;background:rgba(47,39,43,.86);color:#fff}
+/* phones: with more than one film the cards stand in a row that swipes sideways, the next one peeking in */
+@media (max-width:759px){
+  .caranya__film:has(li:nth-child(2)){display:flex;justify-content:flex-start;gap:14px;margin:0 calc(var(--pad)*-1);padding:4px var(--pad) 44px;margin-bottom:-44px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);scrollbar-width:none}
+  .caranya__film::-webkit-scrollbar{display:none}
+  .caranya__film:has(li:nth-child(2)) li{flex:0 0 min(78vw,320px);scroll-snap-align:start}
+}
 @media (min-width:760px){
   .caranya{grid-template-columns:1fr minmax(0,1fr);align-items:center;gap:56px}
   .caranya .sec__lede{max-width:36ch}
 }
-/* from two films on, the words stand above and the films share the full width */
-@media (min-width:760px){
+/* tablets with two films, and any width from three on: the words stand above, the films share the full width */
+@media (min-width:760px) and (max-width:999px){
   .caranya:has(li:nth-child(2)){grid-template-columns:1fr;gap:36px}
   .caranya:has(li:nth-child(2)) .caranya__film{justify-content:start}
+}
+@media (min-width:1000px){
+  .caranya:has(li:nth-child(2)){grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+  .caranya:not(:has(li:nth-child(3))) .caranya__film:has(li:nth-child(2)){grid-template-columns:repeat(2,minmax(0,300px));justify-content:end}
+  .caranya:has(li:nth-child(3)){grid-template-columns:1fr;gap:36px}
 }
