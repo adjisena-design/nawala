@@ -563,3 +563,13 @@ This replaces every older mention of three rows and of "Kustom from Rp2,5jt".
 - **Never promise that nobody else will ever have a Kustom design**: the owner plans to rebuild them later as themes couples can edit. Say "dirancang khusus untuk kalian".
 - No start or end date and no count of places left is shown; add one only from real numbers.
 - Prices are written in `index.html`, `tema/index.html`, `assets/js/tema.js`, `assets/js/pilihan.js`, `undangan/pesan.js` and `tools/halaman.py`.
+
+## Pameran, the one-of-a-kind exhibitions (28 Dec 2026, from the owner's "10 to 20 super duper crazy template ... that no other similar service can replicate")
+Showpieces for the bespoke offer. Each is a different kind of experience with its own engine in `undangan/pameran/<slug>/` (the Worker already leaves `undangan/*` alone); nothing on the site links to them yet. All are `noindex`.
+- **Shared** (`undangan/pameran/inti.js`, `inti.css`, `window.PAMERAN`): the couple's data ready to print, the guest's name, both languages, the three sheets (answer, wishes, gift; saved for a live order, WhatsApp on a sample). `[data-buka="jawab|ucapan|kado"]` opens a sheet. Names typed on the home page carry over on samples.
+- **For a couple** (by hand for now): copy the couple file and point the page at it, or open the page with `?u=<address>` of a published order. No short address yet: the Worker does not know these pages.
+- **`lakon`**: shadow puppets; the finger is the lamp behind the cloth. True projection in WebGL, puppets are quads from `wayang.webp` with jointed arms, acts in `BABAK`, gamelan made by code (`gamelan.js`). New couple: new props in the atlas.
+- **`tanpa-batas`**: an endless zoom through eleven pictures (`g/`, `-sm` for phones). `LV` says how big and where each picture sits in its parent; measure that by matching, never by eye. The second lap is the story (`STOP`). New couple: `nusantara` to `teh` are their own places, each made with the smaller picture as its reference. Made with nano_banana_3, one square 2K picture each.
+- **`batik-nama`**: the pattern is counted, not drawn (`motif.js`; its header says how to read it): petals are letters, dots the letter's place in the alphabet, the heart the date, the seeds the guest. The guest waxes, dips twice, rubs the wax away. A new couple needs no new art.
+- Each page has a hook for checking by hand (`LAKON`, `TANPA`, `KAIN`), a still under reduced motion, and a poster in `assets/img/pameran/` for browsers without WebGL. If a phone is slow the canvas gets fewer pixels.
+- Not checked: a real phone, a real graphics chip, the sounds by ear, a cultural review of the wayang and of the batik steps.
