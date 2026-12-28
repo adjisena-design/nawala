@@ -17,7 +17,7 @@
 (function(){var d=document.documentElement;d.classList.add('js');
 try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('nawala-lang');if(l==='en')d.lang='en'}catch(e){}})();
 </script>
-<link rel="stylesheet" href="assets/css/beranda.css?v=4">
+<link rel="stylesheet" href="assets/css/beranda.css?v=5">
 </head>
 <body>
 
@@ -33,7 +33,12 @@ try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem
 <main id="atas">
 
 <!-- 1. Hero: is this for me, and what would ours look like -->
-<section class="hero">
+<section class="hero hero--film" id="hero">
+  <!-- Film latar tanpa suara (28 Des 2026): diputar oleh beranda.js setelah halaman siap; gambar diam untuk hemat data dan gerak dikurangi. -->
+  <div class="film" id="film" aria-hidden="true">
+    <picture><source media="(min-width:900px)" srcset="assets/img/hero-film.webp"><img src="assets/img/hero-film-hp.webp" width="640" height="720" alt="" decoding="async" fetchpriority="high"></picture>
+    <video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" data-lebar="assets/video/hero.mp4?v=1" data-hp="assets/video/hero-hp.mp4?v=1"></video>
+  </div>
   <div class="hero__copy">
     <h1 class="duo">
       <span data-reveal="lines" data-trigger="load" data-en="A digital wedding invitation">Undangan pernikahan digital</span>
@@ -54,7 +59,7 @@ try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem
   <div class="hero__stage" data-reveal="blur" data-delay="2" aria-hidden="true">
     <div class="phone" id="phone">
       <div class="phone__screen">
-        <img src="assets/img/latar-sage.webp" width="640" height="1147" alt="" decoding="async" fetchpriority="high">
+        <img src="assets/img/latar-sage.webp" width="640" height="1147" alt="" decoding="async" loading="lazy">
         <div class="phone__veil"></div>
         <div class="phone__to"><small data-en="To">Kepada Yth.</small> <b data-en="your guest's name">nama tamu kalian</b></div>
         <div class="phone__names"><span id="p-b">Laras</span><i>&amp;</i><span id="p-g">Bima</span></div>
@@ -62,6 +67,7 @@ try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem
       </div>
     </div>
   </div>
+  <button class="film__jeda" id="film-jeda" type="button" hidden aria-label="Jeda film" data-jeda="Jeda film" data-putar="Putar film" data-jeda-en="Pause the film" data-putar-en="Play the film"><i aria-hidden="true"></i></button>
 </section>
 
 <!-- 2. Three facts: why this one -->
@@ -167,7 +173,7 @@ try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem
   <p class="foot__lang"><button type="button" data-lang="id">Indonesia</button><button type="button" data-lang="en">English</button></p>
 </footer>
 
-<script src="assets/js/beranda.js?v=2"></script>
+<script src="assets/js/beranda.js?v=3"></script>
 <script src="assets/js/gerak.js?v=1"></script>
 </body>
 </html>

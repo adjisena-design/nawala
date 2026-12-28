@@ -106,6 +106,41 @@ h2.duo{font-size:clamp(30px,4.6vw,52px)}
   .phone__names{font-size:clamp(28px,2.9vw,40px)}
 }
 
+/* The film behind the hero (28 Dec 2026). A silent wedding morning, no faces; its left half is empty light, so the
+   words stand on white there. Phones: the film fills the top and melts into the page before the lede begins.
+   From 900px the drawn phone waits until a name is typed, then settles in over the film (.is-nama, beranda.js). */
+.hero--film{position:relative;max-width:none;padding-inline:max(var(--pad),calc((100% - var(--wide))/2 + var(--pad)))}
+.hero--film>:not(.film){position:relative;z-index:1}
+.film{position:absolute;inset:0 0 auto;height:min(56svh,118vw);overflow:hidden;background:var(--soft)}
+.film img,.film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.film video{opacity:0;transition:opacity 1.2s linear}
+.film.is-main video{opacity:1}
+.film::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,0) 32%,rgba(255,255,255,.34) 48%,rgba(255,255,255,.76) 62%,rgba(255,255,255,.93) 74%,#fff 90%)}
+.hero--film .film__jeda{position:absolute;z-index:2;top:12px;right:12px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--glass-line);border-radius:50%;background:rgba(255,255,255,.8);color:var(--ink);cursor:pointer}
+.film__jeda[hidden]{display:none!important}
+.film__jeda i{width:12px;height:14px;border:solid currentColor;border-width:0 4px}
+.film__jeda.is-jeda i{width:0;height:0;margin-left:3px;border-width:7px 0 7px 12px;border-color:transparent transparent transparent currentColor}
+@media (max-width:899px){.hero--film{padding-top:min(35svh,74vw)}}
+@media (max-width:699px) and (max-height:720px){ /* short phones: the button stays on the first screen */
+  .film{height:50svh}.film img,.film video{object-position:50% 70%}.hero--film{padding-top:28svh}
+  .hero--film .duo{font-size:31px}.hero--film .lede{margin-top:12px;font-size:17px}.hero--film .coba{margin-top:16px}
+}
+@media (min-width:700px) and (max-width:899px){
+  .film{height:62svh}.hero--film{padding-top:40svh}
+}
+@media (min-width:900px){
+  .film{height:100%}
+  .film img,.film video{object-position:100% 40%}
+  .film::after{background:linear-gradient(90deg,#fff 6%,rgba(255,255,255,.94) 30%,rgba(255,255,255,.72) 46%,rgba(255,255,255,0) 66%),linear-gradient(rgba(255,255,255,0) 82%,#fff)}
+  .hero--film .film__jeda{top:16px;right:24px}
+  .js .hero--film .hero__stage{opacity:0;transform:scale(.96);filter:none;pointer-events:none;transition:opacity .6s var(--ease-expo),transform .8s var(--ease-expo)}
+  .js .hero--film.is-nama .hero__stage{opacity:1;transform:none}
+  .js .hero--film:not(.is-nama) .hero__stage{opacity:0!important} /* reduced motion shows every reveal at once; not this one */
+}
+@media (min-width:900px) and (max-width:1339px){
+  .film::after{background:linear-gradient(90deg,#fff 10%,rgba(255,255,255,.95) 38%,rgba(255,255,255,.78) 52%,rgba(255,255,255,0) 70%),linear-gradient(rgba(255,255,255,0) 82%,#fff)}
+}
+
 /* ---------- 2. three facts: hairline tiles ---------- */
 .facts{max-width:var(--wide);margin:0 auto;padding:0 var(--pad)}
 .tiles3{display:grid;border:1px solid var(--line);border-radius:22px;overflow:hidden}

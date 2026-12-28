@@ -57,7 +57,7 @@
     if (was) { if (was.b) fb.value = was.b; if (was.g) fg.value = was.g; }
   } catch (e) {}
   paint();
-  [fb, fg].forEach(function (i) { i.addEventListener('input', paint); });
+  [fb, fg].forEach(function (i) { i.addEventListener('input', function () { paint(); $('#hero').classList.toggle('is-nama', !!(fb.value.trim() || fg.value.trim())); }); });
   fb.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !fg.value) { e.preventDefault(); fg.focus(); } });
 
   /* the button opens the first design; a card opens its own. Both carry the names. */
@@ -96,6 +96,25 @@
   /* ---------- small things ---------- */
   var top = $('.top'), down = false;
   addEventListener('scroll', function () { var v = scrollY > 8; if (v !== down) { down = v; top.classList.toggle('is-down', v); } }, { passive: true });
+
+  /* ---------- the film behind the hero: fetched only once the page itself is ready, one file for the width at hand;
+     never on data saver, 2G/3G or reduced motion (the still picture stays); stops while off screen ---------- */
+  (function () {
+    var box = $('#film'), v = box && $('video', box), btn = $('#film-jeda'), net = navigator.connection || {};
+    if (!v || net.saveData || /(^|-)[23]g$/.test(net.effectiveType || '') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var held = false, seen = true;
+    function label() { var k = held ? 'putar' : 'jeda'; btn.classList.toggle('is-jeda', held); btn.setAttribute('aria-label', btn.getAttribute('data-' + k + (en ? '-en' : ''))); }
+    function run() { if (held || !seen || d.hidden) v.pause(); else { var p = v.play(); if (p) p.catch(function () {}); } }
+    function start() {
+      v.muted = true;
+      v.src = v.getAttribute(matchMedia('(min-width: 900px)').matches ? 'data-lebar' : 'data-hp');
+      v.addEventListener('playing', function () { box.classList.add('is-main'); btn.hidden = false; label(); }, { once: true });
+      new IntersectionObserver(function (e) { seen = e[0].isIntersecting; run(); }).observe(box);
+      d.addEventListener('visibilitychange', run);
+      btn.addEventListener('click', function () { held = !held; label(); run(); });
+    }
+    if (d.readyState === 'complete') setTimeout(start, 300); else addEventListener('load', function () { setTimeout(start, 300); });
+  })();
 
   /* the phone leans a little toward the pointer on desktop (transform only; never on touch or reduced motion) */
   var phone = $('#phone');
