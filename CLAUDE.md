@@ -555,3 +555,11 @@ This replaces the look described in "Consoles and the database", "Console densit
 - **Controls** (`undangan/atur.js`): in the room, "Atur letak" or a tap on a photo; in the couple's room and the team console, "Atur" on each photo of the form. The photo is dragged and pinched in the running invitation (`?preview=1&atur=1`).
 - **What travels**: the shared link (`f=`) and the order message carry the frame's size, shape and place, never the crop, because the photo itself stays on the device. `localStorage` `nawala-tata` starts the couple's own form with it on the same device.
 - Bump `?v=` on `pas.js` and `atur.js` (also inside `builder.js`) when they change.
+
+## Two packages: Klasik and Kustom (28 Dec 2026, owner agreed: bespoke at Rp799rb, 10 couples a month, Rp449rb for ready designs)
+This replaces every older mention of three rows and of "Kustom from Rp2,5jt".
+- **Klasik Rp449rb**: a ready design, 3 working days. **Kustom Rp799rb, launch price**: designed for the couple and worked on by the founder in person, 10 couples a month, date agreed before we start. Two rounds of revision on both.
+- **Dunia is a design style, no longer a package.** A Dunia design costs Rp799rb because it is the starting point of a Kustom invitation; orders say "Kustom dari desain Dunia" (`paket()` in `pilihan.js`, the message in `pesan.js`).
+- **Never promise that nobody else will ever have a Kustom design**: the owner plans to rebuild them later as themes couples can edit. Say "dirancang khusus untuk kalian".
+- No start or end date and no count of places left is shown; add one only from real numbers.
+- Prices are written in `index.html`, `tema/index.html`, `assets/js/tema.js`, `assets/js/pilihan.js`, `undangan/pesan.js` and `tools/halaman.py`.

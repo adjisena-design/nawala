@@ -80,7 +80,7 @@
     $('#penuh').href = page() + '?tema=' + encodeURIComponent(C.kit(th)) + '&to=' + encodeURIComponent(t('Nama Tamu', 'Guest Name')) + (en ? '&lang=en' : '');
     $('#balik').href = '../tema/' + (en ? '?lang=en' : '');
     var nice = set.date ? new Date(set.date + 'T00:00:00Z').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
-    $('#pesan').href = C.wa('Halo Nawala, kami ' + (w ? w + ', ' : '') + 'ingin memesan undangan desain ' + th[1] + ' (' + k[0] + ').\nTanggal pernikahan: ' + nice + (set.amplop ? '\nAmplop: ' + window.NAWALA_AMPLOP.kata(set.amplop) : '') + (PAS.kata(set.fit) ? '\nFoto: ' + PAS.kata(set.fit) : '') + '\nPilihan kami: ' + shared());
+    $('#pesan').href = C.wa('Halo Nawala, kami ' + (w ? w + ', ' : '') + 'ingin memesan undangan desain ' + th[1] + ' (' + C.paket(th) + ').\nTanggal pernikahan: ' + nice + (set.amplop ? '\nAmplop: ' + window.NAWALA_AMPLOP.kata(set.amplop) : '') + (PAS.kata(set.fit) ? '\nFoto: ' + PAS.kata(set.fit) : '') + '\nPilihan kami: ' + shared());
   }
 
   /* ---------- the preview ---------- */
