@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kamera tamu, Nawala</title>
+<meta name="description" content="Tamu memindai QR di meja, lalu memotret pernikahan kalian. Semua fotonya masuk ke satu album.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="../assets/img/icon-64.png" type="image/png">
+<link rel="preload" href="../assets/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="kamera.css?v=1">
+<link rel="stylesheet" href="atur.css?v=1">
+</head>
+<!-- The couple's side of the guest camera: ?as=ruang (their code), ?as=tim&u=<address> (a team token), ?demo=1 (sample
+     couple, nothing saved to Nawala). Three parts: settings, the card with the QR, the album. See atur.js. -->
+<body class="atur" data-tab="atur">
+<header class="bar">
+  <a class="bar__balik" id="balik" href="../ruang/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="balik-kata"></span></a>
+  <div class="bar__nama"><h1 data-en="Guest camera">Kamera tamu</h1><p id="simpan" role="status"></p></div>
+  <div class="seg" role="tablist" id="tab" hidden><button type="button" role="tab" data-t="atur" aria-controls="t-atur" aria-selected="true" data-en="Settings">Atur</button><button type="button" role="tab" data-t="kartu" aria-controls="t-kartu" aria-selected="false" data-en="QR card">Kartu QR</button><button type="button" role="tab" data-t="album" aria-controls="t-album" aria-selected="false">Album</button></div>
+</header>
+
+<main id="isi" hidden>
+  <p class="demo" id="demo" hidden data-en="This is a demo with a sample couple. Change anything, then scan the QR with your phone and try the camera. Photos stay on the phone that takes them.">Ini demo dengan pasangan contoh. Ubah apa saja, lalu pindai QR-nya dengan ponsel dan coba kameranya. Fotonya tetap di ponsel yang memotret.</p>
+
+  <section class="bagian" id="t-atur" role="tabpanel">
+    <div class="kolom">
+      <div class="kotak kotak--on">
+        <div><h2 id="on-judul"></h2><p id="on-kata"></p></div>
+        <button type="button" class="saklar" id="on" role="switch" aria-checked="false" aria-label="Kamera tamu aktif" data-en-label="Guest camera on"><i></i></button>
+      </div>
+      <div class="kotak">
+        <h2 data-en="How many shots does each guest get?">Berapa jepretan tiap tamu?</h2>
+        <div class="pil" id="shots" role="group"></div>
+        <p class="kecil" data-en="A few shots make guests choose their moment. A shot cannot be repeated.">Jatah yang sedikit membuat tamu memilih momennya. Jepretan tidak bisa diulang.</p>
+        <h2 data-en="How many guests will take photos?">Berapa tamu yang memotret?</h2>
+        <div class="pil" id="guests" role="group"></div>
+      </div>
+      <div class="kotak">
+        <h2 data-en="When is the camera open?">Kapan kameranya terbuka?</h2>
+        <div class="tiga">
+          <label><span data-en="Date">Tanggal</span><input type="date" id="date"></label>
+          <label><span data-en="From">Mulai</span><input type="time" id="start"></label>
+          <label><span data-en="Until">Selesai</span><input type="time" id="end"></label>
+        </div>
+        <p class="kecil" id="jam-kata"></p>
+        <label><span data-en="Event name">Nama acara</span><input type="text" id="title" maxlength="60" autocomplete="off"></label>
+      </div>
+      <div class="kotak">
+        <h2 data-en="Choose the film">Pilih rol filmnya</h2>
+        <p class="kecil" data-en="The colour is burned into every photo, so the whole album matches.">Warnanya menyatu ke setiap foto, jadi seluruh album terasa senada.</p>
+        <div class="film" id="film" role="group"></div>
+        <button type="button" class="centang" id="stamp" role="switch" aria-checked="true"><i class="saklar saklar--k"><i></i></i><span data-en="Date in the corner, like an old camera">Tanggal di sudut foto, seperti kamera lama</span></button>
+      </div>
+      <div class="kotak">
+        <h2 data-en="Who can see the album?">Siapa yang bisa melihat album?</h2>
+        <div class="pilih" id="reveal" role="group"></div>
+      </div>
+    </div>
+    <aside class="coba"><div class="hp"><div class="hp__layar"><iframe id="hp" title="Kamera tamu" allow="camera"></iframe></div></div><p class="kecil" data-en="What your guest sees. It works: try it.">Yang dilihat tamu kalian. Sungguh berjalan, silakan dicoba.</p><a class="pill coba__hp" id="coba-hp" target="_blank" rel="noopener" data-en="Try it as a guest">Coba sebagai tamu</a></aside>
+  </section>
+
+  <section class="bagian" id="t-kartu" role="tabpanel" hidden>
+    <div class="kipas" id="kipas" role="group" aria-label="Pilihan kartu" data-en-label="Card designs"></div>
+    <div class="kolom kolom--kartu">
+      <div class="kotak">
+        <h2 data-en="Put it on every table">Taruh di setiap meja</h2>
+        <p class="kecil" data-en="Print at A6 for the tables or A4 for the entrance. The file fits both.">Cetak ukuran A6 untuk meja atau A4 untuk pintu masuk. Berkasnya pas untuk keduanya.</p>
+        <label><span data-en="Heading">Judul</span><input type="text" id="head" maxlength="60" autocomplete="off"></label>
+        <label><span data-en="Sentence">Kalimat</span><input type="text" id="line" maxlength="140" autocomplete="off"></label>
+        <label><span data-en="Small note">Catatan kecil</span><input type="text" id="foot" maxlength="80" autocomplete="off"></label>
+        <button type="button" class="btn-main" id="unduh" data-en="Download the card">Unduh kartu</button>
+        <div class="baris"><button type="button" class="pill" id="unduh-qr" data-en="QR only">QR saja</button><button type="button" class="pill" id="salin" data-en="Copy the link">Salin tautan</button><a class="pill" id="wa" target="_blank" rel="noopener">WhatsApp</a></div>
+        <p class="kecil" id="kartu-kata"></p>
+        <button type="button" class="tulis" id="ganti" data-en="Replace the QR">Ganti QR</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="bagian bagian--album" id="t-album" role="tabpanel" hidden>
+    <div class="a-alat"><p id="a-n"></p><div class="baris" id="a-tombol"><button type="button" class="pill" id="a-pilih" data-en="Select">Pilih</button><button type="button" class="pill" id="a-semua" data-en="Download all">Unduh semua</button></div>
+      <div class="baris" id="a-aksi" hidden><button type="button" class="pill" data-m="sembunyi" data-en="Hide">Sembunyikan</button><button type="button" class="pill" data-m="tampil" data-en="Show">Tampilkan</button><button type="button" class="pill" data-m="hapus" data-en="Delete">Hapus</button><button type="button" class="pill" data-m="batal" data-en="Done">Selesai</button></div></div>
+    <div class="rak" id="rak"></div>
+    <div class="kosong" id="a-kosong" hidden><img src="../assets/img/nawala-open-720.webp" width="720" height="619" alt="" loading="lazy"><h2 data-en="The album is still empty.">Albumnya masih kosong.</h2><p data-en="Photos appear here moments after a guest takes them.">Foto muncul di sini sesaat setelah tamu memotret.</p></div>
+  </section>
+</main>
+
+<section class="tutup" id="tutup" hidden><img src="../assets/img/nawala-hero-480.webp" width="480" height="413" alt=""><h2 id="tutup-judul"></h2><p id="tutup-kata"></p><div class="baris"><a class="btn-main" id="tutup-a"></a><a class="pill" href="atur.html?demo=1" data-en="Try the demo">Coba demonya</a></div></section>
+
+<dialog class="satu" id="satu" aria-labelledby="satu-kata"><div class="satu__box">
+  <button type="button" class="bulat satu__x" id="satu-x" aria-label="Tutup" data-en-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <img id="satu-img" alt="" draggable="false">
+  <div class="satu__bawah"><button type="button" class="bulat" id="satu-kiri" aria-label="Foto sebelumnya" data-en-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><p id="satu-kata"></p><button type="button" class="bulat" id="satu-kanan" aria-label="Foto berikutnya" data-en-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="satu__aksi" id="satu-aksi"></div>
+</div></dialog>
+
+<p class="lang lang--kaki"><button type="button" data-lang="id">Indonesia</button><button type="button" data-lang="en">English</button></p>
+<p class="kabar" id="kabar" role="status" aria-live="polite"></p>
+<script src="../assets/js/origin.js?v=3"></script>
+<script src="../assets/js/db.js?v=20261122s"></script>
+<script src="../assets/js/vendor/qrcode.js?v=1"></script>
+<script src="inti.js?v=1"></script>
+<script src="poster.js?v=1"></script>
+<script src="atur.js?v=1"></script>
+</body>
+</html>

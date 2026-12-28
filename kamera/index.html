@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Kamera tamu, Nawala</title>
+<meta name="description" content="Potret hari ini dari tempat duduk Anda. Fotonya masuk ke album pasangan.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="../assets/img/icon-64.png" type="image/png">
+<link rel="preload" href="../assets/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="kamera.css?v=1">
+</head>
+<!-- The guest's camera. The QR on the table opens ?u=<address>&k=<key>; ?demo=1 is the sample couple, where nothing
+     leaves the phone. Three views: the door (name), the camera, the album. See kamera.js. -->
+<body class="tamu" data-view="muat">
+
+<section class="v v--muat" data-v="muat"><span class="putar" role="status" aria-label="Memuat" data-en-label="Loading"></span></section>
+
+<section class="v v--pintu" data-v="pintu">
+  <div class="sampul"><img id="sampul" alt=""></div>
+  <form class="pintu" id="pintu" novalidate>
+    <h1 id="p-judul"></h1>
+    <p class="pintu__tgl" id="p-tgl"></p>
+    <p class="pintu__kata" id="p-kata"></p>
+    <div id="p-isi">
+      <label><span data-en="Your name">Nama Anda</span><input id="nama" type="text" maxlength="40" autocomplete="name" enterkeyhint="go" placeholder="Dinda" data-en-ph="Dinda"></label>
+      <button class="btn-main" type="submit" id="p-mulai" data-en="Start taking photos">Mulai memotret</button>
+      <p class="kecil" id="p-izin"></p>
+    </div>
+    <button class="pill" type="button" id="p-album" hidden></button>
+    <p class="lang"><button type="button" data-lang="id">Indonesia</button><button type="button" data-lang="en">English</button></p>
+  </form>
+</section>
+
+<section class="v v--kamera" data-v="kamera">
+  <header class="k-atas"><div><b id="k-nama"></b><span id="k-sampai"></span></div><span class="k-antre" id="k-antre" role="status" hidden></span></header>
+  <div class="bidik" id="bidik">
+    <video id="video" playsinline muted autoplay></video>
+    <div class="bidik__mati" id="mati" hidden><p id="mati-kata"></p><button type="button" class="pill" id="lagi" data-en="Try again">Coba lagi</button></div>
+    <span class="bidik__saring" id="k-saring"></span>
+    <i class="kilat" id="kilat"></i>
+  </div>
+  <div class="k-alat">
+    <button type="button" class="bulat" id="b-kilat" aria-pressed="false" aria-label="Lampu kilat" data-en-label="Flash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 6 13.500h5L10.500 21 18 10.500h-5z"/></svg></button>
+    <div class="zoom" role="group" aria-label="Perbesar" data-en-label="Zoom"><button type="button" data-z="1" aria-pressed="true">1×</button><button type="button" data-z="2" aria-pressed="false">2×</button><button type="button" data-z="3" aria-pressed="false">3×</button></div>
+    <button type="button" class="bulat" id="b-balik" aria-label="Ganti kamera depan atau belakang" data-en-label="Switch between front and back camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-4.500L20 9M20 4v5h-5M20 13a8 8 0 0 1-14 4.500L4 15M4 20v-5h5"/></svg></button>
+  </div>
+  <div class="k-bawah">
+    <div class="sisa" aria-live="polite"><span class="sisa__n" id="sisa"></span><small data-en="left">sisa</small></div>
+    <button type="button" class="rana" id="rana" aria-label="Ambil foto" data-en-label="Take a photo"><i></i></button>
+    <button type="button" class="saku" id="b-album" aria-label="Buka album" data-en-label="Open the album"><span><img id="saku-img" alt="" hidden></span><small data-en="album">album</small></button>
+  </div>
+  <input type="file" id="berkas" accept="image/*" capture="environment" hidden>
+  <div class="habis" id="habis" data-from hidden>
+    <div class="habis__foto" id="habis-foto"></div>
+    <h2 id="habis-judul"></h2><p id="habis-kata"></p>
+    <button type="button" class="btn-main" id="habis-album" data-en="Open the album">Buka album</button>
+  </div>
+</section>
+
+<section class="v v--album" data-v="album">
+  <header class="a-atas"><button type="button" class="pill pill--sm" id="a-balik" data-en="Back">Kembali</button><h1 data-en="Album">Album</h1><span id="a-n"></span></header>
+  <div class="seg" id="a-seg" role="group"><button type="button" data-s="semua" aria-pressed="true" data-en="Everyone">Semua</button><button type="button" data-s="saya" aria-pressed="false" data-en="Mine">Foto saya</button></div>
+  <p class="a-kata" id="a-kata"></p>
+  <div class="rak" id="rak"></div>
+</section>
+
+<dialog class="satu" id="satu" aria-labelledby="satu-kata"><div class="satu__box">
+  <button type="button" class="bulat satu__x" id="satu-x" aria-label="Tutup" data-en-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <img id="satu-img" alt="" draggable="false">
+  <div class="satu__bawah"><button type="button" class="bulat" id="satu-kiri" aria-label="Foto sebelumnya" data-en-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><p id="satu-kata"></p><button type="button" class="bulat" id="satu-kanan" aria-label="Foto berikutnya" data-en-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="satu__aksi" id="satu-aksi"></div>
+</div></dialog>
+
+<p class="kabar" id="kabar" role="status" aria-live="polite"></p>
+<noscript><p style="padding:24px">Kamera tamu memerlukan JavaScript.</p></noscript>
+<script src="../assets/js/origin.js?v=3"></script>
+<script src="../assets/js/db.js?v=20261122s"></script>
+<script src="inti.js?v=1"></script>
+<script src="kamera.js?v=1"></script>
+</body>
+</html>

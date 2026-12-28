@@ -1,0 +1,93 @@
+/* The couple's side of the guest camera (atur.html). Tokens and shared pieces: kamera.css. */
+.bar{position:sticky;top:0;z-index:8;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 10px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line)}
+.bar__balik{display:inline-flex;align-items:center;gap:6px;min-width:44px;min-height:44px;color:var(--lede);text-decoration:none;font-size:16px;font-weight:500}
+.bar__nama{min-width:0;display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+.bar h1{font-size:19px;font-weight:650;letter-spacing:-.02em;line-height:1.2}
+.bar p{font-size:15px;color:var(--muted);line-height:1.2}
+.bar .seg{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr)}
+.bar .seg button{padding:0 8px}
+@media (max-width:759px){.bar__balik span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+main{max-width:1120px;margin:0 auto;padding:16px 16px 40px}
+.demo{max-width:62ch;margin:0 auto 18px;padding:14px 18px;border-radius:18px;background:var(--blush);font-size:16px;line-height:1.45}
+.bagian{display:grid;gap:22px}
+.bagian:not([hidden]){animation:muncul .45s var(--ease)}
+.kolom{display:grid;gap:14px;align-content:start;min-width:0}
+.kotak{display:grid;gap:14px;padding:20px 18px;border:1px solid var(--line);border-radius:24px;background:#fff;min-width:0}
+.kotak h2{font-size:20px;font-weight:650;letter-spacing:-.02em;line-height:1.25;text-wrap:balance}
+.kotak h2:not(:first-child){margin-top:8px}
+.kotak--on{grid-template-columns:1fr auto;align-items:center;background:linear-gradient(180deg,#fff,var(--soft))}
+.kotak--on p{color:var(--lede);margin-top:4px}
+.tiga{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tiga label:first-child{grid-column:1/-1}
+.pil{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+#guests{grid-template-columns:repeat(3,1fr)}
+.pil button{min-height:52px;padding:0 8px;border:1px solid var(--glass-line);border-radius:999px;background:#fff;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;transition:background-color .2s,box-shadow .2s}
+.pil button[aria-pressed="true"]{background:var(--blush);border-color:var(--seal);box-shadow:0 0 0 1px var(--seal)}
+.saklar{display:block;flex:none;width:64px;height:44px;padding:4px 0;border:0;background:none}
+.saklar::before{content:"";display:block;width:64px;height:36px;border-radius:999px;background:#E9E1E3;transition:background-color .3s}
+.saklar i{display:block;width:28px;height:28px;margin:-32px 0 0 4px;border-radius:50%;background:#fff;box-shadow:0 3px 8px -2px rgba(58,48,53,.45);transition:transform .4s var(--ease)}
+[aria-checked="true"].saklar::before,[aria-checked="true"] .saklar::before{background:var(--seal)}
+[aria-checked="true"].saklar i,[aria-checked="true"] .saklar i{transform:translateX(28px)}
+.centang{display:flex;align-items:center;gap:14px;min-height:48px;padding:0;border:0;background:none;text-align:left;line-height:1.3}
+.film{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px}
+.film button{padding:0;border:0;background:none;font-size:16px;font-weight:550;line-height:1.3;color:var(--lede)}
+.film canvas{display:block;width:100%;aspect-ratio:3/4;margin-bottom:6px;border-radius:16px;background:var(--soft);transition:box-shadow .25s}
+.film button[aria-pressed="true"]{color:var(--ink);font-weight:650}
+.film button[aria-pressed="true"] canvas{box-shadow:0 0 0 3px #fff,0 0 0 5.5px var(--seal)}
+.film button:active canvas{scale:.98}
+.pilih{display:grid;gap:8px}
+.pilih button{display:grid;gap:2px;padding:14px 18px;border:1px solid var(--glass-line);border-radius:18px;background:#fff;text-align:left;font-size:16px;line-height:1.35;color:var(--lede);transition:background-color .2s}
+.pilih b{font-size:17px;font-weight:650;color:var(--ink)}
+.pilih button[aria-pressed="true"]{background:var(--blush);border-color:var(--seal);box-shadow:0 0 0 1px var(--seal)}
+.coba{display:grid;justify-items:center;gap:14px;text-align:center}
+.hp{display:none}
+.baris{display:flex;flex-wrap:wrap;gap:8px}
+.baris .pill{flex:1 0 auto}
+.tulis{justify-self:start;min-height:44px;padding:0;border:0;background:none;font-size:16px;color:var(--lede);text-decoration:underline;text-underline-offset:.2em}
+.tulis.is-yakin{color:var(--seal);font-weight:650}
+
+/* the cards stand in a fan; a tap or a swipe brings one to the front */
+.kipas{position:relative;--g:min(118vw,520px);box-sizing:content-box;height:var(--g);padding:50px 0;margin:-50px -16px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);touch-action:pan-y;user-select:none;-webkit-user-select:none;perspective:1200px}
+.kipas button{position:absolute;left:50%;top:50%;width:min(66vw,320px);aspect-ratio:1748/2480;margin:calc(min(66vw,320px)*-.735) 0 0 calc(min(66vw,320px)*-.5);padding:0;border:0;border-radius:18px;background:#fff;box-shadow:0 26px 50px -30px rgba(120,60,85,.55),0 0 0 1px var(--line);transition:transform .65s var(--ease),opacity .45s;will-change:transform}
+.kipas canvas{display:block;width:100%;height:100%;border-radius:18px}
+.kipas button[aria-pressed="true"]{box-shadow:0 34px 60px -30px rgba(120,60,85,.65),0 0 0 3px #fff,0 0 0 5px var(--seal)}
+.kipas__nama{position:absolute;inset:auto 0 50px;text-align:center;font-weight:600;font-size:16px;color:var(--lede)}
+
+.a-alat{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.a-alat .pill{flex:0 1 auto}
+.a-alat .is-yakin{background:var(--seal);border-color:var(--seal);color:#fff}
+.bagian--album .rak{margin-top:0}
+.rak.is-pilih .cetak i{display:block;position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:inset 0 0 0 2px var(--ink)}
+.rak.is-pilih .cetak[aria-pressed="true"] i{background:var(--seal);box-shadow:inset 0 0 0 3px #fff,0 0 0 1px var(--seal)}
+.rak.is-pilih .cetak[aria-pressed="true"]{box-shadow:0 0 0 3px var(--seal)}
+.kosong,.tutup{display:grid;justify-items:center;gap:10px;padding:8vh 24px;text-align:center}
+.kosong img,.tutup img{width:min(52vw,220px);height:auto}
+.kosong h2,.tutup h2{font-size:clamp(28px,6vw,40px);font-weight:650;letter-spacing:-.03em;line-height:1.1}
+.kosong p,.tutup p{max-width:38ch;color:var(--lede)}
+.tutup .baris{justify-content:center;margin-top:12px}
+.lang--kaki{padding:0 0 calc(18px + env(safe-area-inset-bottom))}
+
+@media (min-width:760px){
+  .bar{grid-template-columns:1fr auto 1fr;padding:12px 24px}
+  .bar__nama{justify-content:center;flex-direction:column;align-items:center;gap:2px}
+  .bar .seg{grid-column:auto;justify-self:end;display:inline-flex}
+  .bar .seg button{padding:0 16px}
+  main{padding:26px 24px 60px}
+  .kotak{padding:26px}
+  .tiga{grid-template-columns:1.4fr 1fr 1fr}.tiga label:first-child{grid-column:auto}
+  .baris .pill{flex:0 1 auto}
+  #guests{grid-template-columns:repeat(6,1fr)}
+}
+@media (min-width:900px){
+  #t-atur{grid-template-columns:minmax(0,1fr) 340px;gap:44px;align-items:start}
+  .coba{position:sticky;top:96px}
+  .coba__hp{display:none}
+  .hp{display:block;position:relative;width:296px;height:640px;border-radius:40px;background:var(--soft);box-shadow:0 0 0 7px #fff,0 0 0 8px var(--line),0 34px 70px -34px rgba(120,60,85,.5);overflow:hidden}
+  .hp__layar{width:390px;height:844px;transform:scale(.759);transform-origin:0 0}
+  .hp iframe{width:100%;height:100%;border:0}
+  #t-kartu{grid-template-columns:minmax(0,1.2fr) minmax(340px,.8fr);gap:30px;align-items:center}
+  .kipas{--g:min(640px,calc(100dvh - 180px));margin:-50px 0}
+  .kipas button{--w:min(330px,calc((100dvh - 270px)*.7));width:var(--w);margin:calc(var(--w)*-.735) 0 0 calc(var(--w)*-.5)}
+}
+@media (min-width:900px) and (max-height:820px){.hp{width:234px;height:506px;border-radius:32px}.hp__layar{transform:scale(.6)}}
+@media (hover:hover){.pil button:hover,.pilih button:hover{background:var(--soft)}.pil button[aria-pressed="true"]:hover,.pilih button[aria-pressed="true"]:hover{background:var(--blush)}.bar__balik:hover{color:var(--ink)}}
