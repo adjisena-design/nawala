@@ -1,0 +1,7 @@
+{"dur":52.4,"rec":"/film/rec/pesan",
+"buka":{"rec":"/film/rec/a2","n":130,"sd":5.8,"hp":[596,774],"miring":10.9,"zoom":2.47,"ke":1105},
+"rol":[{"t":0,"f":0,"sd":0},{"t":5.7,"f":0,"sd":161},{"t":12.2,"f":162,"sd":399,"v":1.15},{"t":20.5,"f":400,"sd":633,"v":1.36},{"t":27.4,"f":634,"sd":889,"v":1.25},{"t":35.6,"f":890,"sd":1055},{"t":42.2,"f":1056,"sd":1145}],
+"kamera":[[0,1],[5.9,1.12,0.9],[7.6,1,0.6],[8.9,1.16,0.9],[12.0,1,0.6],[14.4,1.16,0.9],[20.2,1,0.7],[21.4,1.16,0.9],[27.0,1,0.6],[29.0,1.1,0.9],[33.6,1.16,0.6],[35.4,1,0.6],[36.4,1.18,1],[41.9,1,0.6],[42.8,1.16,0.9]],
+"kata":[{"t":0.4,"sd":5.0,"b":"Dari memesan","s":"sampai undangan jadi."},{"t":5.6,"sd":12.1,"b":"Tekan Pesan.","s":"Pesannya sudah tertulis, tinggal kirim."},{"t":12.3,"sd":20.4,"b":"Isi di ruang kalian.","s":"Nama, tanggal, dan tempat acara."},{"t":20.6,"sd":27.3,"b":"Tambahkan foto.","s":"Atau kirim saja lewat WhatsApp."},{"t":27.5,"sd":35.5,"b":"Lihat hasilnya.","s":"Lalu kirim ke tim kami untuk diperiksa."},{"t":35.7,"sd":42.1,"b":"Dua kali revisi.","s":"Tayang setelah kalian setuju."},{"t":42.3,"sd":46.2,"b":"Undangan sudah tayang.","s":"Siap dikirim ke tamu."}],
+"tutup":{"rec":"/film/rec/c2","n":130,"t":46.0,"v":0.8,"b":"Tenang saja.","s":"Sisanya, biar Nawala yang urus."},
+"suara":[["p1",0.4],["p2",6.2],["p3",12.6],["p4",21.0],["p5",28.0],["p6",36.0],["p7",42.7]]}
