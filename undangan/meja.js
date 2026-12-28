@@ -1,5 +1,5 @@
 /* "Meja Anda": a guest's table in a live invitation (both engines; loaded after them). Only on a real invitation
-   (sample === false) opened with ?to=<guest name>. Asks guest_seat(); it answers only once the published seating plan
+   (sample === false) opened with the guest's own link (?to=<name>&k=<key>). Asks guest_seat() with that key; it answers only once the published seating plan
    has this guest and their last RSVP says "hadir", so it asks again a moment after an RSVP is sent. A pill at the top
    opens a box with the table, where it is, and the plan (unless the couple turned the plan off). */
 (function () {
@@ -9,7 +9,8 @@
   if (!D || !V || (!DEMO && (D.sample !== false || !D.slug || !DB))) return;
   var m = location.search.match(/[?&]to=([^&]+)/), name = '';
   try { name = m ? decodeURIComponent(m[1].replace(/\+/g, ' ')).trim() : ''; } catch (e) { name = ''; }
-  if (!name) return;
+  var k = (location.search.match(/[?&]k=([a-z0-9]{12})(&|$)/) || [])[1];
+  if (!name || (!DEMO && !k)) return;
   var en = function () { return (document.documentElement.lang || '').slice(0, 2) === 'en'; }, t = function (a, b) { return en() ? b : a; };
   var data = null, pill = null, dlg = null, esc = V.esc;
 
@@ -68,7 +69,7 @@
   }
   function check() {
     if (DEMO) { var r0 = demo(); if (r0 && r0.seats.length) { data = r0; show(); } return; }
-    DB.rpc('guest_seat', { p_slug: D.slug, p_guest: name }).then(function (r) {
+    DB.rpc('guest_seat', { p_slug: D.slug, p_key: k }).then(function (r) {
       if (r && r.seats && r.seats.length) { data = r; show(); }
     }, function () {});
   }
