@@ -519,4 +519,5 @@ Guests scan a QR on the table, type a name and get a few shots in a camera page;
 - **Database** `supabase/migrations/20261229_kamera.sql`: `invitations.cam`, `cam_key`, `cam_guests`, `cam_photos`, functions `cam_*`, public bucket `kamera` (JPEG, 3 MB). Until it has run, the couple's room hides the menu item (`camLink()` probes `cam_room`) and the pages say the feature is being prepared. A file gets in only under a name handed out by `cam_ticket`; the shot limit, the hours and the guest cap are kept by the database. Photos taken in time may still arrive for 24 hours after the end.
 - Open to every order for now (one check in `private.cam_who`). Addresses in the bucket are unguessable but public to anyone who holds one. A guest who opens the QR in another browser gets a new roll, up to the guest cap. `kamera` is reserved in the Worker and in `private.slug_free`.
 - `assets/js/vendor/qrcode.js`: qrcode-generator, MIT, licence in `docs/licenses/`.
-- Not checked: a real phone's camera, flash and zoom; the live database.
+- The database file was run by Claude through the owner's Chrome on 28 Dec 2026, after `20261228_tamu_dan_berkas.sql`.
+- Not checked: a real phone's camera, flash and zoom.
