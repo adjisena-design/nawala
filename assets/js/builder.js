@@ -15,7 +15,7 @@ window.NAWALA_BUILDER = (function () {
   /* ---------- The draft ---------- */
   function blank() {
     return { bride: {}, groom: {}, date: '', zone: 'WIB', events: [{ kind: 'akad' }, { kind: 'resepsi' }], story: [],
-      dress: { note: '', colours: [] }, stream: '', gifts: [], giftAddress: '', whatsapp: '', photos: { gallery: [] } };
+      dress: { note: '', colours: [] }, stream: '', gifts: [], giftAddress: '', whatsapp: '', amplop: '', photos: { gallery: [] } };
   }
   function obj(v) { return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
   function arr(v) { return Array.isArray(v) ? v : []; }
@@ -34,6 +34,7 @@ window.NAWALA_BUILDER = (function () {
     b.gifts = arr(d.gifts).slice(0, 3).map(function (g) { g = obj(g); return { bank: str(g.bank, 40), number: str(g.number, 40), name: str(g.name, 60) }; });
     b.giftAddress = str(d.giftAddress, 200);
     b.whatsapp = str(d.whatsapp, 20);
+    b.amplop = /^[a-z]+(\.[a-z]+){3}$/.test(d.amplop || '') ? d.amplop : '';   /* the sealed envelope, one code (undangan/amplop.js) */
     var ph = obj(d.photos);
     b.photos = { cover: DB.isMedia(ph.cover) ? ph.cover : '', bride: DB.isMedia(ph.bride) ? ph.bride : '', groom: DB.isMedia(ph.groom) ? ph.groom : '', side: DB.isMedia(ph.side) ? ph.side : '',
       gallery: arr(ph.gallery).filter(DB.isMedia).slice(0, GALLERY) };
@@ -96,7 +97,8 @@ window.NAWALA_BUILDER = (function () {
       gifts: d.gifts.filter(function (g) { return g.number; }),
       wishes: [],
       photos: { cover: d.photos.cover, bride: d.photos.bride, groom: d.photos.groom, side: d.photos.side, gallery: d.photos.gallery.slice() },
-      design: d.design || undefined
+      design: d.design || undefined,
+      amplop: d.amplop || undefined
     };
     if (!out.events.length && preview) out.events = [{ kind: 'reception', start: '10:00', end: '12:00', place: '(tempat acara)', address: '', map: '' }];
     if (d.dress.note || d.dress.colours.length) out.dress = { note: pair(d.dress.note), colours: d.dress.colours.map(function (c) { return [c.hex, c.name || c.hex, c.name || c.hex]; }) };
@@ -153,6 +155,15 @@ window.NAWALA_BUILDER = (function () {
       '<input type="file" accept="image/*" data-photo="' + key + '" hidden></label>' + (url ? '<button type="button" class="btn btn--line btn--sm" data-unphoto="' + key + '">' + t('Hapus', 'Remove') + '</button>' : '') + '</span></div>';
   }
 
+  /* the envelope choices are only fetched where the form is */
+  var amplopP = null;
+  function amplopLoad() {
+    return amplopP || (amplopP = new Promise(function (ok, no) {
+      if (window.NAWALA_AMPLOP) return ok(window.NAWALA_AMPLOP);
+      var s = document.createElement('script'); s.src = (window.NAWALA_BASE || '../') + 'undangan/amplop.js?v=1';
+      s.onload = function () { ok(window.NAWALA_AMPLOP); }; s.onerror = function () { amplopP = null; no(); }; document.head.appendChild(s);
+    }));
+  }
   function form(box, draft, opts) {
     var d = norm(draft), saveTimer = 0;
     function changed() { clearTimeout(saveTimer); saveTimer = setTimeout(function () { opts.onChange(d); }, 800); say(); }
@@ -191,6 +202,7 @@ window.NAWALA_BUILDER = (function () {
           d.photos.gallery.map(function (u, i) { return slot('gallery.' + i, u, t('Foto ', 'Photo ') + (i + 1)); }).join('') +
           (d.photos.gallery.length < GALLERY ? '<div class="ph ph--add"><label class="btn btn--line btn--sm">' + t('Tambah foto', 'Add photos') + '<input type="file" accept="image/*" multiple data-photo="gallery.new" hidden></label></div>' : '') +
           '</div></section>' +
+        '<section class="bf__sec"><h3>' + t('Pembuka undangan', 'The opening') + '</h3><p class="small muted">' + t('Yang pertama dilihat tamu. Amplop bersegel, atau pembuka bawaan desainnya.', 'What guests see first. A sealed envelope, or the opening that comes with the design.') + '</p><div data-amplop-pilih></div></section>' +
         '<section class="bf__sec"><h3>' + t('Kisah kami', 'Our story') + ' <span class="muted small">' + t('(boleh dilewati)', '(optional)') + '</span></h3>' +
           list('story', d.story, function (i) { var p = 'story.' + i; return f(p + '.when', t('Kapan', 'When'), { max: 20, ph: '2019' }) + f(p + '.title', t('Judul', 'Title'), { max: 40 }) + f(p + '.text', t('Cerita singkat', 'A few lines'), { area: true, max: 300, wide: true }); }, t('Tambah cerita', 'Add a moment'), 4) + '</section>' +
         '<section class="bf__sec"><h3>' + t('Busana dan siaran', 'Dress code and stream') + ' <span class="muted small">' + t('(boleh dilewati)', '(optional)') + '</span></h3><div class="bf__grid">' +
@@ -206,6 +218,11 @@ window.NAWALA_BUILDER = (function () {
         '</div>';
       K.$$('[data-k]', box).forEach(function (el) { var v = get(el.getAttribute('data-k')); el.value = v == null ? '' : v; });
       say();
+      amplopLoad().then(function (A) {
+        var host = K.$('[data-amplop-pilih]', box); if (!host || host.firstChild) return;
+        A.pilihan(host, { kode: d.amplop, en: K.lang() === 'en', ini: [(d.bride.short || 'A').charAt(0).toUpperCase(), (d.groom.short || 'B').charAt(0).toUpperCase()], asli: ['Bawaan', 'Built in'],
+          pilih: function (kode) { d.amplop = kode; changed(); } });
+      }, function () {});
     }
     box.addEventListener('input', function (e) {
       var k = e.target.getAttribute && e.target.getAttribute('data-k'); if (!k) return;

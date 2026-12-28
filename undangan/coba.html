@@ -16,7 +16,7 @@
 (function(){var d=document.documentElement;window.NAWALA_BASE='../';
 try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('nawala-lang');if(l==='en')d.lang='en'}catch(e){}})();
 </script>
-<link rel="stylesheet" href="coba.css?v=1">
+<link rel="stylesheet" href="coba.css?v=2">
 </head>
 <body>
 
@@ -32,18 +32,20 @@ try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem
   <section class="lihat" aria-label="Undangan kalian" data-en-label="Your invitation">
     <div class="hp" id="hp"><div class="hp__layar" id="layar"></div></div>
     <div class="aksi">
+      <button class="aksi__b" type="button" id="lihat-amplop" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17v12.5h-17z"/><path d="m4 6.5 8 6.5 8-6.5"/></svg><span>Lihat amplop</span></button>
       <a class="aksi__b" id="penuh" href="dasar.html?tema=sage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span data-en="Full screen">Layar penuh</span></a>
       <button class="aksi__b" type="button" id="bagi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v6h14v-6"/></svg><span data-en="Share">Bagikan</span></button>
       <button class="aksi__b" type="button" id="simpan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19.5h14"/></svg><span data-en="Save picture">Simpan gambar</span></button>
     </div>
   </section>
 
-  <!-- what can be changed: four short parts; tabs on a phone, all four in one column from 760px -->
+  <!-- what can be changed: five short parts; tabs on a phone, all of them in one column from 760px -->
   <section class="ubah" aria-label="Yang bisa diubah" data-en-label="What you can change">
     <div class="tab" role="tablist" id="tab">
       <button type="button" role="tab" id="tab-nama" aria-controls="p-nama" data-tab="nama" data-en="Names">Nama</button>
-      <button type="button" role="tab" id="tab-foto" aria-controls="p-foto" data-tab="foto" data-en="Photos">Foto</button>
       <button type="button" role="tab" id="tab-desain" aria-controls="p-desain" data-tab="desain" data-en="Design">Desain</button>
+      <button type="button" role="tab" id="tab-amplop" aria-controls="p-amplop" data-tab="amplop" data-en="Envelope">Amplop</button>
+      <button type="button" role="tab" id="tab-foto" aria-controls="p-foto" data-tab="foto" data-en="Photos">Foto</button>
       <button type="button" role="tab" id="tab-gaya" aria-controls="p-gaya" data-tab="gaya" data-en="Style">Gaya</button>
     </div>
     <div class="panel" id="p-nama" data-panel="nama">
@@ -54,14 +56,18 @@ try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem
       </div>
       <label><span data-en="Wedding date, if you know it">Tanggal pernikahan, kalau sudah ada</span><input id="i-t" type="date"></label>
     </div>
+    <div class="panel" id="p-desain" data-panel="desain">
+      <h2 data-en="Design">Desain</h2>
+      <div id="desain"></div>
+    </div>
+    <div class="panel" id="p-amplop" data-panel="amplop">
+      <h2 data-en="Opening envelope">Amplop pembuka</h2>
+      <div id="amplop"></div>
+    </div>
     <div class="panel" id="p-foto" data-panel="foto">
       <h2 data-en="Photos">Foto</h2>
       <div class="geser" id="foto"></div>
       <p class="kecil" id="foto-kata" data-en="Pick several at once. They stay on this device.">Boleh pilih beberapa sekaligus. Fotonya tetap di perangkat ini.</p>
-    </div>
-    <div class="panel" id="p-desain" data-panel="desain">
-      <h2 data-en="Design">Desain</h2>
-      <div class="geser" id="desain"></div>
     </div>
     <div class="panel" id="p-gaya" data-panel="gaya">
       <h2 data-en="Lettering and colour">Huruf dan warna</h2>
@@ -80,6 +86,9 @@ try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem
 <script src="../assets/js/pilihan.js?v=1"></script>
 <script src="../assets/js/pintu.js?v=2" defer></script>
 <script src="pasangan.js?v=20261128c"></script>
-<script src="coba.js?v=1"></script>
+<script src="amplop.js?v=1"></script>
+<script src="kartu-data.js?v=1"></script>
+<script src="putaran.js?v=1"></script>
+<script src="coba.js?v=2"></script>
 </body>
 </html>
