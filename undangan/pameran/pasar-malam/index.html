@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pasar Malam, undangan pameran Nawala</title>
+<meta name="description" content="Undangan berupa pasar malam. Tamu memutar bianglala, melempar gelang, lalu menyalakan kembang api yang menulis nama.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0C0F24">
+<link rel="icon" href="../../../assets/img/nawala-mark.webp">
+<link rel="stylesheet" href="../inti.css?v=1">
+<link rel="stylesheet" href="pasar.css?v=1">
+</head>
+<body>
+<main class="pm">
+  <canvas class="pm__dunia" id="pasar" aria-hidden="true"></canvas>
+  <div class="pm__tools">
+    <button type="button" id="bunyi" aria-pressed="false">Bunyi</button>
+    <button type="button" id="bahasa">EN</button>
+  </div>
+  <section class="pm__kartu" id="kartu">
+    <div class="pm__kata" id="kata" aria-live="polite"></div>
+    <nav class="pm__nav" id="nav" hidden>
+      <button type="button" id="mundur" class="pm__b"></button>
+      <span id="hal"></span>
+      <button type="button" id="maju" class="pm__b pm__b--utama"></button>
+    </nav>
+  </section>
+</main>
+<script src="../../couple-laras-bima.js"></script>
+<script src="../../live.js"></script>
+<script src="../../../assets/js/db.js"></script>
+<script src="../../../assets/js/origin.js"></script>
+<script src="../inti.js?v=1"></script>
+<script src="suara.js?v=1"></script>
+<script src="lampu.js?v=1"></script>
+<script type="module" src="pasar.js?v=1"></script>
+</body>
+</html>
