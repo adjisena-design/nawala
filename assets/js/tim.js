@@ -73,7 +73,7 @@
     if (tok.length < 12) { note(['Tulis token tim Anda di sini, misalnya NAWALA-TIM-XXXXXX.', 'Write your team token here, for example NAWALA-TIM-XXXXXX.']); $('#gate-token').focus(); return; }
     enter(tok, $('#gate-keep').checked);
   });
-  $('#logout').addEventListener('click', function () { lock(null); });
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-logout]')) lock(null); });
 
   /* every call goes through here. A token that stopped working, or a locked door, sends the team back to the door:
      team_data says so with { denied }, the writing functions answer null and the refresh that follows explains why. */
@@ -131,46 +131,62 @@
     var d = new Date(c.d);
     return K.day(d) + ', ' + K.date(d) + ', ' + c.time + ' WIB, ' + c.via;
   }
+  /* what waits for the team, most pressing first. One line per couple, with the button that deals with it. */
+  function dayDiff(iso) { var a = new Date(now()); a.setHours(0, 0, 0, 0); return Math.round((new Date(iso + 'T00:00:00') - a) / 864e5); }
+  function within(n) { return n < 0 ? t('lewat ', 'overdue by ') + days(-n) : n === 0 ? t('hari ini', 'today') : n === 1 ? t('besok', 'tomorrow') : days(n) + t(' lagi', ' left'); }
+  function workList() {
+    var out = [], fresh = inStage('baru').sort(function (a, b) { return ms(a.created_at) - ms(b.created_at); });
+    function row(at, icon, title, why, btn) { out.push([at, '<div class="row"><span class="kerja__i">' + K.ic(icon) + '</span><div class="row__t"><b>' + esc(title) + '</b><span>' + esc(why) + '</span></div>' + btn + '</div>']); }
+    D.invitations.forEach(function (o) {
+      if (o.status === 'arsip') return;
+      var why = [], at = 9, wd = B.norm(o.draft).date, left = o.live_by && o.status !== 'tayang' ? dayDiff(o.live_by) : null, wed = wd && o.status !== 'tayang' ? dayDiff(wd) : null;
+      if (o.status === 'periksa') { why.push(t('dikirim pasangan untuk diperiksa', 'sent by the couple for a check')); at = 0; }
+      if (left !== null && left <= 7) { why.push(t('target tayang ', 'due to go live: ') + within(left)); at = Math.min(at, left < 0 ? 0 : 1); }
+      else if (wed !== null && wed >= 0 && wed <= 45) { why.push(t('menikah ', 'wedding: ') + within(wed) + t(', belum tayang', ', not live yet')); at = Math.min(at, 1); }
+      if (o.status === 'tayang' && (o.pending || designWaiting(o))) { why.push(t('ada perubahan yang belum terbit', 'changes not published yet')); at = Math.min(at, 2); }
+      if (sup() && o.pay_status !== 'lunas') { why.push(o.pay_status === 'dp' ? t('baru DP', 'deposit only') : t('belum bayar', 'not paid')); at = Math.min(at, 5); }
+      if (!why.length) return;
+      var s = why.join(', ');
+      row(at, at === 5 ? 'wallet' : at === 1 ? 'clock' : 'letter', o.couple, s.charAt(0).toUpperCase() + s.slice(1), '<button type="button" class="btn btn--line btn--sm" data-open-order="' + esc(o.slug) + '">' + (o.status === 'periksa' ? t('Periksa', 'Check') : t('Buka', 'Open')) + '</button>');
+    });
+    fresh.slice(0, 4).forEach(function (l) {
+      var th = bySlug[l.theme];
+      row(1.5, 'inbox', l.name, t('Permintaan baru, ', 'New request, ') + K.ago(l.created_at) + (th ? ', ' + K.themeName(th) : ''), '<a class="btn btn--line btn--sm" target="_blank" rel="noopener" data-reply="' + l.id + '" href="' + esc(DB.wa(helloTo(l), intl(l.whatsapp))) + '">' + t('Balas', 'Reply') + '</a>');
+    });
+    if (fresh.length > 4) row(1.6, 'inbox', (fresh.length - 4) + ' ' + t('permintaan baru lainnya', 'more new requests'), t('Menunggu balasan', 'Waiting for a reply'), '<a class="btn btn--line btn--sm" href="#permintaan" data-stagef="baru">' + t('Lihat', 'See them') + '</a>');
+    D.codes.forEach(function (c) {
+      if (status(c) === 'habis' || !c.call || !c.call.d || ms(c.call.d) < now() - 864e5 || ms(c.call.d) > now() + 7 * 864e5) return;
+      var l = c.lead_id && leadById(c.lead_id);
+      row(ms(c.call.d) - now() < 2 * 864e5 ? 1 : 3, 'video', c.label, t('Panggilan video ', 'Video call ') + callText(c.call),
+        l ? '<a class="btn btn--line btn--sm" target="_blank" rel="noopener" href="' + esc(DB.wa(l.lang === 'en' ? 'Hello ' + l.name + ', about our video call: ' : 'Halo ' + l.name + ', tentang panggilan video kita: ', intl(l.whatsapp))) + '">WhatsApp</a>' : '');
+    });
+    return out.map(function (r, i) { return [r[0], i, r[1]]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (r) { return r[2]; });
+  }
+  var workAll = false;
   function overview() {
-    var W = perWeek(), n = W.length, fresh = inStage('baru'), me = D.me || {};
-    $('#hello').textContent = K.greeting() + (me.name ? ', ' + me.name : '') + '.';
-    $('#hello-sub').textContent = fresh.length
-      ? t(fresh.length + ' permintaan baru menunggu balasan.', fresh.length + (fresh.length === 1 ? ' new request is waiting for a reply.' : ' new requests are waiting for a reply.'))
-      : D.leads.length ? t('Semua permintaan sudah dibalas.', 'Every request has a reply.') : t('Belum ada permintaan dari kotak kontak.', 'No requests from the contact box yet.');
+    var W = perWeek(), n = W.length, fresh = inStage('baru'), me = D.me || {}, work = workList(), LIM = 7;
+    $('#hello').innerHTML = esc(K.greeting() + (me.name ? ', ' + me.name : '') + '.') + '<span>' + (work.length ? work.length + ' ' + t('hal menunggu Anda.', work.length === 1 ? 'thing is waiting for you.' : 'things are waiting for you.') : t('Tidak ada yang tertunda.', 'Nothing is waiting.')) + '</span>';
     var b = $('#badge-new'); b.textContent = fresh.length; b.hidden = !fresh.length;
-    $('#week-range').textContent = K.date(monday(now())) + ' ' + t('sampai', 'to') + ' ' + K.date(new Date(now()));
+    $('#work-note').textContent = work.length ? t('Yang paling mendesak di atas', 'The most pressing first') : '';
+    $('#work').innerHTML = work.length ? work.slice(0, workAll ? 99 : LIM).join('') + (work.length > LIM && !workAll ? '<div class="row"><button type="button" class="link" data-work-all>' + t('Tampilkan ', 'Show ') + (work.length - LIM) + t(' lainnya', ' more') + '</button></div>' : '')
+      : '<div class="empty"><b>' + t('Semua beres.', 'All done.') + '</b>' + t('Permintaan baru, undangan yang perlu diperiksa, dan tenggat yang dekat muncul di sini.', 'New requests, invitations to check and close deadlines show here.') + '</div>';
 
-    /* sparkline of the last eight weeks; the dot is this week */
-    var pts = W.slice(-8), max = Math.max.apply(null, pts.concat(1)), d = '', lx = 0, ly = 0;
-    pts.forEach(function (v, i) { lx = 6 + i * (108 / 7); ly = 46 - v / max * 36; d += (i ? 'L' : 'M') + lx.toFixed(1) + ' ' + ly.toFixed(1); });
     var diff = W[n - 1] - W[n - 2];
     var active = D.codes.filter(function (c) { return status(c) !== 'habis'; });
     var soon = active.filter(function (c) { return c.expires_at && ms(c.expires_at) - now() < 7 * 864e5; }).length;
-    var work = inStage('konsep').length + inStage('produksi').length;
     var oldest = fresh.reduce(function (a, l) { return !a || ms(l.created_at) < ms(a.created_at) ? l : a; }, null);
+    function tile(label, num, sub) { return '<div class="stat"><span class="stat__l">' + label + '</span><b class="stat__n">' + num + '</b><span class="stat__d">' + sub + '</span></div>'; }
     $('#stats').innerHTML =
-      '<div class="stat"><span class="stat__l">' + t('Permintaan baru', 'New requests') + '</span><b class="stat__n">' + W[n - 1] + '</b>' +
-        '<span class="stat__d">' + (diff ? '<b>' + (diff > 0 ? '+' : '') + diff + '</b> ' + t('dari minggu lalu', 'on last week') : t('sama dengan minggu lalu', 'same as last week')) + '</span>' +
-        '<svg class="spark" viewBox="0 0 120 54" aria-hidden="true"><path d="' + d + '"/><circle cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="4.500"/></svg></div>' +
-      '<div class="stat"><span class="stat__l">' + t('Menunggu balasan', 'Waiting for a reply') + '</span><b class="stat__n">' + fresh.length + '</b>' +
-        '<span class="stat__d">' + (oldest ? t('terlama masuk ', 'the oldest came in ') + K.ago(oldest.created_at) : t('tidak ada antrean', 'no queue')) + '</span></div>' +
-      '<div class="stat"><span class="stat__l">' + t('Undangan dikerjakan', 'Invitations in work') + '</span><b class="stat__n">' + work + '</b>' +
-        '<span class="stat__d">' + t('di tahap konsep dan produksi', 'in concept and production') + '</span></div>' +
-      (sup() ? '<div class="stat"><span class="stat__l">' + t('Kode aktif', 'Active codes') + '</span><b class="stat__n">' + active.length + '</b>' +
-        '<span class="stat__d">' + soon + ' ' + t('habis dalam 7 hari', 'end within 7 days') + '</span></div>'
-      : '<div class="stat"><span class="stat__l">' + t('Perlu diperiksa', 'Needs a check') + '</span><b class="stat__n">' + D.invitations.filter(function (o) { return o.status === 'periksa'; }).length + '</b>' +
-        '<span class="stat__d">' + t('pesanan dari pasangan', 'orders sent by couples') + '</span></div>');
+      tile(t('Permintaan minggu ini', 'Requests this week'), W[n - 1], diff ? '<b>' + (diff > 0 ? '+' : '') + diff + '</b> ' + t('dari minggu lalu', 'on last week') : t('sama dengan minggu lalu', 'same as last week')) +
+      tile(t('Menunggu balasan', 'Waiting for a reply'), fresh.length, oldest ? t('terlama ', 'oldest: ') + K.ago(oldest.created_at) : t('tidak ada antrean', 'no queue')) +
+      tile(t('Undangan dikerjakan', 'Invitations in work'), D.invitations.filter(function (o) { return o.status === 'isi' || o.status === 'periksa'; }).length, D.invitations.filter(function (o) { return o.status === 'tayang'; }).length + ' ' + t('sudah tayang', 'already live')) +
+      (sup() ? tile(t('Kode aktif', 'Active codes'), active.length, soon + ' ' + t('habis dalam 7 hari', 'end within 7 days'))
+        : tile(t('Perlu diperiksa', 'Needs a check'), D.invitations.filter(function (o) { return o.status === 'periksa'; }).length, t('dikirim pasangan', 'sent by couples')));
 
     var counts = ORDER.map(function (k) { return inStage(k).length; }), top = Math.max.apply(null, counts.concat(1));
     $('#flow').innerHTML = STAGES.map(function (s, i) {
-      return '<li><b>' + counts[i] + '</b><i style="--o:' + (counts[i] / top).toFixed(2) + '"></i><span>' + t(s[1], s[2]) + '</span></li>';
+      return '<a href="#permintaan" data-stagef="' + s[0] + '"><span>' + t(s[1], s[2]) + '</span><span><i style="--o:' + (counts[i] / top).toFixed(2) + '"></i></span><b>' + counts[i] + '</b></a>';
     }).join('');
-
-    var calls = D.codes.filter(function (c) { return status(c) !== 'habis' && c.call && c.call.d && ms(c.call.d) > now() - 864e5; })
-      .sort(function (a, b) { return ms(a.call.d) - ms(b.call.d); }).slice(0, 4);
-    $('#today').innerHTML = calls.length ? calls.map(function (c) {
-      return '<div class="row"><span class="round" style="width:44px;height:44px">' + K.ic('video') + '</span><div class="row__t"><b>' + esc(c.label) + '</b><span>' + esc(callText(c.call)) + '</span></div><span class="row__e">' + esc(c.call.time) + '</span></div>';
-    }).join('') : '<div class="empty"><b>' + t('Belum ada yang meminta.', 'Nobody has asked yet.') + '</b>' + t('Jadwal muncul di sini setelah pasangan memilihnya di ruang mereka.', 'A time shows here once a couple picks it in their room.') + '</div>';
 
     /* bars: one series, so no legend; the newest week wears the light */
     var ceil = Math.max(4, Math.ceil(Math.max.apply(null, W) / 4) * 4), bars = '', xs = '';
@@ -189,18 +205,25 @@
       var th = bySlug[r[0]];
       return '<div class="row"><img class="thumb" src="' + N.cover(th, 's') + '" alt="" loading="lazy"><div class="row__t"><b>' + esc(K.themeName(th)) + '</b><span>' + K.tierName(th[0]) + '</span>' +
         '<div class="meter"><i style="--v:' + (r[1] / rank[0][1]).toFixed(2) + '"></i></div></div><span class="row__e">' + r[1] + '</span></div>';
-    }).join('') : '<div class="empty"><b>' + t('Belum ada tema yang dipilih.', 'No theme has been chosen yet.') + '</b>' + t('Angka muncul saat pasangan membawa tema ke kotak kontak.', 'Numbers show once couples carry a theme into the contact box.') + '</div>';
+    }).join('') : '<div class="empty"><b>' + t('Belum ada tema yang dipilih.', 'No theme has been chosen yet.') + '</b>' + t('Angka muncul saat permintaan datang dengan tema.', 'Numbers show once requests arrive with a theme.') + '</div>';
 
-    $('#me-ava').textContent = (me.name || '?').charAt(0).toUpperCase();
-    $('#me-name').textContent = me.name || '';
-    $('#me-role').textContent = roleName(me.role);
+    [['ava', (me.name || '?').charAt(0).toUpperCase()], ['name', me.name || ''], ['role', roleName(me.role)]].forEach(function (x) {
+      K.$$('[data-me="' + x[0] + '"]').forEach(function (el) { el.textContent = x[1]; });
+    });
     $('#foot-who').textContent = t('Masuk sebagai ', 'Logged in as ') + (me.name || '') + ', ' + roleName(me.role).toLowerCase() + '.';
   }
+  $('#isi').addEventListener('click', function (e) {
+    var el;
+    if ((el = e.target.closest('[data-stagef]'))) { leadFilter = el.getAttribute('data-stagef'); leads(); }   /* the link itself opens the list */
+    else if ((el = e.target.closest('[data-open-order]'))) openOrder(el.getAttribute('data-open-order'));
+    else if (e.target.closest('[data-work-all]')) { workAll = true; overview(); }
+  });
   function roleName(r) { return r === 'pemilik' ? t('Pemilik', 'Owner') : r === 'superadmin' ? 'Superadmin' : r === 'admin' || r === 'operator' ? 'Admin' : ''; }
 
   /* ---------- Requests ---------- */
   var leadFilter = 'semua';
   function codeOf(lead) { for (var i = 0; i < D.codes.length; i++) if (D.codes[i].lead_id === lead.id) return D.codes[i]; return null; }
+  function helloTo(l) { return l.lang === 'en' ? 'Hello ' + l.name + ', thank you for reaching out to Nawala.' : 'Halo ' + l.name + ', terima kasih sudah menghubungi Nawala.'; }
   function leads() {
     var keys = [['semua', t('Semua', 'All')]].concat(STAGES.map(function (s) { return [s[0], t(s[1], s[2])]; }));
     $('#lead-filter').innerHTML = keys.map(function (k) {
@@ -212,30 +235,29 @@
       return (leadFilter === 'semua' || l.stage === leadFilter) && hit(l.name, l.theme || '', th ? th[1] + ' ' + th[2] : '', l.whatsapp, local(l.whatsapp));
     });
     $('#leads').innerHTML = list.length ? list.map(function (l) {
-      var th = bySlug[l.theme], at = ORDER.indexOf(l.stage), code = codeOf(l), en = l.lang === 'en';
-      var hello = en ? 'Hello ' + l.name + ', thank you for reaching out to Nawala.' : 'Halo ' + l.name + ', terima kasih sudah menghubungi Nawala.';
+      var th = bySlug[l.theme], at = ORDER.indexOf(l.stage), code = codeOf(l);
       return '<article class="lead"><i class="ava ' + (l.stage === 'baru' ? '' : 'ava--green') + '">' + esc(String(l.name).charAt(0).toUpperCase()) + '</i>' +
         '<div class="lead__who"><b>' + esc(l.name) + '</b><span>' + esc(mask(l.whatsapp)) + '</span></div>' +
         '<span class="pill pill--' + (l.stage === 'baru' ? 'baru' : l.stage === 'tayang' ? 'tayang' : 'jalan') + '">' + stageName(l.stage) + '</span>' +
-        '<div class="lead__more">' +
+        '<div class="lead__more"><div class="lead__info">' +
           (th ? '<span class="lead__theme"><img src="' + N.cover(th, 's') + '" alt="" loading="lazy">' + esc(K.themeName(th)) + '</span>' : '<span>' + t('Belum memilih tema', 'No theme chosen yet') + '</span>') +
           '<span>' + (l.wedding_month ? t('Menikah ', 'Wedding in ') + K.month(l.wedding_month) + ' ' + l.wedding_year : t('Tanggal belum ditentukan', 'Date not set yet')) + '</span><span>' + K.ago(l.created_at) + '</span>' +
-          (l.source && l.source !== 'home' ? '<span>' + t('Dari: ', 'From: ') + esc(String(l.source).replace(/\+konsultasi/, t('+ minta konsultasi', '+ wants a consultation')).replace(/\+harga/, t('+ minta daftar harga', '+ wants the price list'))) + '</span>' : '') +
+          (l.source && l.source !== 'home' ? '<span>' + t('Dari: ', 'From: ') + esc(String(l.source).replace(/\+konsultasi/, t(', minta konsultasi', ', wants a consultation')).replace(/\+harga/, t(', minta daftar harga', ', wants the price list'))) + '</span>' : '') +
           (code ? '<span class="code">' + esc(code.code) + '</span>' : '') +
-          '<span class="lead__acts">' +
-            '<a class="btn btn--sm ' + (l.stage === 'baru' ? 'btn--main' : 'btn--line') + '" target="_blank" rel="noopener" href="' + esc(DB.wa(hello, intl(l.whatsapp))) + '"' + (l.stage === 'baru' ? ' data-reply="' + l.id + '"' : '') + '>' + (l.stage === 'baru' ? t('Balas', 'Reply') : 'WhatsApp') + '</a>' +
+          '</div><div class="lead__acts">' +
+            '<a class="btn btn--line btn--sm" target="_blank" rel="noopener" href="' + esc(DB.wa(helloTo(l), intl(l.whatsapp))) + '"' + (l.stage === 'baru' ? ' data-reply="' + l.id + '"' : '') + '>' + (l.stage === 'baru' ? t('Balas', 'Reply') : 'WhatsApp') + '</a>' +
             (at > 0 && at < ORDER.length - 1 ? '<button type="button" class="btn btn--line btn--sm" data-stage="' + ORDER[at + 1] + '" data-lead="' + l.id + '">' + t('Tahap berikut', 'Next stage') + '</button>' : '') +
             (at > 0 ? '<button type="button" class="btn btn--line btn--sm" data-stage="' + ORDER[at - 1] + '" data-lead="' + l.id + '">' + t('Mundur', 'Back a stage') + '</button>' : '') +
             (code || !sup() ? '' : '<button type="button" class="btn btn--line btn--sm" data-mk="' + l.id + '">' + t('Buat kode', 'Make a code') + '</button>') +
-          '</span>' +
+          '</div>' +
         '</div></article>';
     }).join('') : D.leads.length || q
       ? '<div class="empty"><b>' + t('Tidak ada yang cocok.', 'Nothing matches.') + '</b>' + t('Coba kata lain, atau pilih tahap yang berbeda.', 'Try another word, or pick a different stage.') + '</div>'
-      : '<div class="empty"><b>' + t('Belum ada permintaan.', 'No requests yet.') + '</b>' + t('Setiap orang yang mengisi kotak kontak di halaman utama muncul di sini.', 'Everyone who fills in the contact box on the home page shows up here.') + '</div>';
+      : '<div class="empty"><b>' + t('Belum ada permintaan.', 'No requests yet.') + '</b>' + t('Setiap orang yang meninggalkan nama dan nomor di situs muncul di sini.', 'Everyone who leaves their name and number on the site shows up here.') + '</div>';
   }
   function leadById(id) { for (var i = 0; i < D.leads.length; i++) if (D.leads[i].id === id) return D.leads[i]; return null; }
   $('#lead-filter').addEventListener('click', function (e) { var b = e.target.closest('[data-f]'); if (b) { leadFilter = b.getAttribute('data-f'); leads(); } });
-  $('#leads').addEventListener('click', function (e) {
+  $('#isi').addEventListener('click', function (e) {   /* the list of requests and the work list on the overview */
     var r = e.target.closest('[data-reply]'), s = e.target.closest('[data-stage]'), m = e.target.closest('[data-mk]'), l;
     if (r) {   /* the link itself opens WhatsApp; here the request moves on */
       write('team_set_stage', { p_lead: r.getAttribute('data-reply'), p_stage: 'dihubungi' }, function () { K.toast(t('Ditandai sudah dihubungi.', 'Marked as contacted.')); });
@@ -284,7 +306,7 @@
       var s = OSTAT[o.status], ck = checks(o), done = ck.filter(function (c) { return c[2]; }).length;
       var wd = B.norm(o.draft).date;
       return '<button type="button" class="ocard" data-order="' + esc(o.slug) + '"><span class="ocard__top"><b>' + esc(o.couple) + '</b><span class="pill pill--' + s[2] + '">' + t(s[0], s[1]) + '</span></span>' +
-        '<span class="small muted">' + esc(addr(o)) + ' &middot; ' + esc(themeLabel(o.theme)) + '</span>' +
+        '<span class="small">' + esc(themeLabel(o.theme)) + '<br><span class="muted">' + esc(addr(o)) + '</span></span>' +
         '<span class="ocard__row"><span class="pill ' + (o.pay_status === 'lunas' ? 'pill--tayang' : o.pay_status === 'dp' ? 'pill--jalan' : 'pill--habis') + '">' + t(PAY[o.pay_status][0], PAY[o.pay_status][1]) + '</span>' +
         (wd ? '<span class="small">' + t('Menikah ', 'Wedding ') + K.date(new Date(wd + 'T12:00:00')) + '</span>' : '') +
         (o.pending ? '<span class="pill pill--pink">' + t('Ada perubahan', 'Changes waiting') + '</span>' : '') + '</span>' +
@@ -297,6 +319,13 @@
     sel.value = was;
     if (openSlug) detail(false);
   }
+  /* open one order from anywhere in the console */
+  function openOrder(slug) { if (orderForm) orderForm.flush(); openSlug = slug; otab = 'ringkasan'; orderForm = null; detail(true); K.go('undangan'); }
+  /* the menu's own "Pesanan" always leads back to the list */
+  document.addEventListener('click', function (e) {
+    if (!openSlug || !e.target.closest('.k__links a[href="#undangan"]')) return;
+    if (orderForm) orderForm.flush(); openSlug = ''; orderForm = null; detail(true); orders();
+  });
   $('#order-add').addEventListener('click', function () { var f = $('#order-new'); f.hidden = !f.hidden; if (!f.hidden) $('#on-couple').focus(); });
   $('#on-couple').addEventListener('input', function () { if (!$('#on-slug').dataset.touched) $('#on-slug').value = slugFrom(this.value); });
   $('#on-slug').addEventListener('input', function () { this.dataset.touched = '1'; });
@@ -317,7 +346,7 @@
       return refresh().then(function () { K.toast(couple + ': ' + t('pesanan dibuat. Kode pasangan: ', 'order made. Couple\'s code: ') + r.code); });
     }).catch(function () {});
   });
-  $('#orders').addEventListener('click', function (e) { var b = e.target.closest('[data-order]'); if (b) { openSlug = b.getAttribute('data-order'); otab = 'ringkasan'; orderForm = null; detail(true); } });
+  $('#orders').addEventListener('click', function (e) { var b = e.target.closest('[data-order]'); if (b) { openOrder(b.getAttribute('data-order')); window.scrollTo(0, 0); } });
 
   /* save one order's fields a moment after the last change, without redrawing the page */
   function patch(o, p, quiet) {
@@ -359,7 +388,7 @@
       (live ? '<a class="link" target="_blank" rel="noopener" href="https://' + esc(addr(o)) + '">' + esc(addr(o)) + '</a>' : '<span class="muted">' + esc(addr(o)) + ' ' + t('(belum tayang)', '(not live yet)') + '</span>');
     var miss = B.missing(B.norm(o.draft)), r = B.route(o.theme, themeRows());
     var dasar = B.route(o.theme, themeRows()).route === 'dasar' && o.theme;
-    var designBits = '<button type="button" class="btn btn--line btn--sm" data-pm="' + esc(o.slug) + '">' + t('Persiapan', 'Plan') + '</button><a class="btn btn--line btn--sm" target="_blank" rel="noopener" href="' + seatLink(o) + '">' + t('Denah & kursi', 'Floor plan & seats') + '</a><a class="btn btn--line btn--sm" target="_blank" rel="noopener" href="' + camLink(o) + '">' + t('Kamera tamu', 'Guest camera') + '</a>' + (dasar ? '<a class="btn btn--line btn--sm" target="_blank" rel="noopener" href="' + editorLink(o) + '">' + t('Sunting desain', 'Edit the design') + '</a>' : '') +
+    var designBits = '<button type="button" class="btn btn--line btn--sm" data-pm="' + esc(o.slug) + '">' + t('Persiapan', 'Plan') + '</button><a class="btn btn--line btn--sm" target="_blank" rel="noopener" href="' + seatLink(o) + '">' + t('Denah dan kursi', 'Floor plan and seats') + '</a><a class="btn btn--line btn--sm" target="_blank" rel="noopener" href="' + camLink(o) + '">' + t('Kamera tamu', 'Guest camera') + '</a>' + (dasar ? '<a class="btn btn--line btn--sm" target="_blank" rel="noopener" href="' + editorLink(o) + '">' + t('Sunting desain', 'Edit the design') + '</a>' : '') +
       (designWaiting(o) ? '<p class="small" style="width:100%"><span class="pill pill--pink">' + t('Desain baru menunggu persetujuan', 'New design waiting for approval') + '</span> ' +
         t('Periksa di Pratinjau, lalu terbitkan untuk menyetujuinya.', 'Check it in Preview, then publish to approve it.') + '</p>' : '');
     if (!sup()) {
@@ -822,8 +851,9 @@
   /* ---------- Search: narrows the three lists ---------- */
   $('#search').addEventListener('input', function () {
     q = this.value.trim().toLowerCase();
-    leads(); themes(); codes(); if (sup()) actDraw();
-    if (q && $('.view.is-on') && $('.view.is-on').getAttribute('data-view') === 'ringkasan') K.go('permintaan');
+    leads(); themes(); codes();
+    if (openSlug && document.body.getAttribute('data-at') === 'undangan') { if (orderForm) orderForm.flush(); openSlug = ''; orderForm = null; detail(true); }
+    if (!openSlug) orders(); if (sup()) actDraw();
   });
 
   function all() {
@@ -841,8 +871,8 @@
     onBack: function (was) { if (was === LAUNCH && location.hash === '#peluncuran') location.hash = 'persiapan'; } });
   /* Peluncuran: Nawala's own launch plan is an internal project on the same engine; one root moves between the two views */
   var LAUNCH = 'peluncuran', pmRoot = $('#pm-root');
-  K.onShow.persiapan = function () { $('[data-view="persiapan"]').appendChild(pmRoot); if (PM.slug() === LAUNCH) PM.board(); else PM.show(); };
-  K.onShow.peluncuran = function () { $('[data-view="peluncuran"]').appendChild(pmRoot); if (PM.slug() !== LAUNCH) PM.open(LAUNCH); else PM.show(); };
+  K.onShow.persiapan = function () { if (!token) return; $('[data-view="persiapan"]').appendChild(pmRoot); if (PM.slug() === LAUNCH) PM.board(); else PM.show(); };
+  K.onShow.peluncuran = function () { if (!token) return; $('[data-view="peluncuran"]').appendChild(pmRoot); if (PM.slug() !== LAUNCH) PM.open(LAUNCH); else PM.show(); };
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-pm]'); if (!b) return;
     e.preventDefault(); PM.open(b.getAttribute('data-pm'));

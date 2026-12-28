@@ -57,13 +57,15 @@ window.K = (function () {
     seat: '<circle cx="12" cy="12" r="4"/><circle cx="12" cy="3.500" r="1.400"/><circle cx="12" cy="20.500" r="1.400"/><circle cx="3.500" cy="12" r="1.400"/><circle cx="20.500" cy="12" r="1.400"/>',
     flag: '<path d="M6 21V4"/><path d="M6 5h11l-2 4 2 4H6"/>',
     tasks: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 9 1.5 1.5L12 8M8 15l1.5 1.5L12 14M14 9.500h2.500M14 15.500h2.500"/>',
+    clock: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>',
+    wallet: '<rect x="3.500" y="6" width="17" height="13" rx="3"/><path d="M3.500 10h17M15.500 14.500h1.500"/>',
     video: '<rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3"/>'
   };
   function ic(name) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (ICON[name] || '') + '</svg>'; }
   $$('[data-ic]').forEach(function (el) { el.insertAdjacentHTML('afterbegin', ic(el.getAttribute('data-ic'))); });
 
   /* ---------- Views: the rail switches them; the address keeps a plain #name ---------- */
-  var views = $$('.view'), links = $$('.k__rail a'), onShow = {};
+  var views = $$('.view'), links = $$('.k__links a'), onShow = {}, more = $('#k-more'), menu = $('#k-menu');
   function show(name) {
     /* a view can be closed to this person (hidden): it then cannot be reached by its address either */
     var found = views.some(function (v) { return v.getAttribute('data-view') === name && !v.hidden; });
@@ -72,8 +74,25 @@ window.K = (function () {
     links.forEach(function (a) {
       if (a.getAttribute('href') === '#' + name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
+    doc.body.setAttribute('data-at', name);
     window.scrollTo(0, 0);
     if (onShow[name]) onShow[name]();
+    markMore();
+  }
+  /* "Lainnya": the pages that have no place in the phone's bottom bar (data-more), with the person, the language and the way out */
+  function inBar(a) { return !!a.getClientRects().length; }
+  function markMore() {
+    if (!more) return;
+    if (links.some(function (a) { return a.hasAttribute('aria-current') && !inBar(a); })) more.setAttribute('aria-current', 'page'); else more.removeAttribute('aria-current');
+  }
+  if (more && menu) {
+    more.addEventListener('click', function () {
+      var list = $('#k-menu-list'); list.textContent = '';
+      links.forEach(function (a) { if (!a.hidden && !inBar(a)) { var c = a.cloneNode(true); c.removeAttribute('id'); list.appendChild(c); } });
+      menu.showModal();
+    });
+    menu.addEventListener('click', function (e) { if (e.target === menu || e.target.closest('a,[data-logout]')) menu.close(); });
+    window.addEventListener('resize', markMore);
   }
   function go(name) {
     if (location.hash === '#' + name) show(name); else location.hash = name;

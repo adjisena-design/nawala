@@ -7,24 +7,15 @@
 <meta name="referrer" content="no-referrer">
 <title>Nawala, konsol tim</title>
 <link rel="icon" href="../assets/img/icon-64.png">
-<link rel="stylesheet" href="../assets/css/console.css?v=20261226a">
-<link rel="stylesheet" href="../assets/css/persiapan.css?v=20261226a">
-<link rel="stylesheet" href="../assets/css/kit.css?v=20261123n1">
+<link rel="stylesheet" href="../assets/css/console.css?v=20261229b">
+<link rel="stylesheet" href="../assets/css/persiapan.css?v=20261229b">
 </head>
 <body class="k k--tim is-locked">
 
 <!-- The team console. Nothing here is a sample: every list is read from the Nawala database with the team token. -->
-<div class="k__bg" aria-hidden="true">
-  <picture>
-    <source media="(max-width:700px)" srcset="../assets/img/putih/plate-treetops-mobile-sm.webp">
-    <source media="(max-width:1500px)" srcset="../assets/img/putih/plate-treetops-desktop-sm.webp">
-    <img src="../assets/img/putih/plate-treetops-desktop.webp" alt="">
-  </picture>
-</div>
-
 <!-- The door: a team token, nothing else. It is checked by the database on every call. -->
 <section class="gate" id="gate">
-  <form class="gate__box g" id="gate-form" novalidate>
+  <form class="gate__box" id="gate-form" novalidate>
     <img src="../assets/img/nawala-hero-480.webp" width="480" height="413" alt="">
     <h1 data-en="Nawala team console">Konsol tim Nawala</h1>
     <p data-en="Enter your team token. Capitals or small letters both work. Five wrong tries lock the door for 15 minutes.">Masukkan token tim Anda. Huruf besar atau kecil sama saja. Lima kali salah, pintu terkunci 15 menit.</p>
@@ -43,67 +34,72 @@
 </section>
 
 <header class="k__top">
-  <a class="k__brand g" href="../"><img src="../assets/img/nawala-hero-480.webp" width="480" height="413" alt=""><b>nawala</b><em data-en="Team">Tim</em><span class="sr" data-en="Back to the home page">Kembali ke halaman utama</span></a>
-  <div class="k__title g"><b data-en="Team console">Konsol tim</b></div>
-  <label class="k__search g" data-ic="search"><span class="sr" data-en="Search">Cari</span><input id="search" type="search" placeholder="Cari nama, tema, atau kode" data-en-placeholder="Search a name, theme or code" autocomplete="off"></label>
-  <div class="k__me">
-    <div class="k__lang g" role="group" aria-label="Bahasa">
-      <button type="button" data-lang="id" aria-pressed="true">ID</button>
-      <button type="button" data-lang="en" aria-pressed="false">EN</button>
-    </div>
-    <span class="k__user g"><i class="ava" id="me-ava"></i><span><b id="me-name"></b><small id="me-role"></small></span></span>
-  </div>
+  <a class="k__brand" href="../"><img src="../assets/img/nawala-hero-480.webp" width="480" height="413" alt=""><b>Nawala</b><em data-en="Team">Tim</em><span class="sr" data-en="Back to the home page">Kembali ke halaman utama</span></a>
+  <label class="k__search field" data-ic="search"><span class="sr" data-en="Search">Cari</span><input id="search" type="search" placeholder="Cari nama, tema, atau kode" data-en-placeholder="Search a name, theme or code" autocomplete="off"></label>
+  <span class="k__user"><i class="ava" data-me="ava"></i><span><b data-me="name"></b><small data-me="role"></small></span></span>
 </header>
 
-<nav class="k__rail g" aria-label="Konsol tim">
-  <a href="#ringkasan" data-ic="home"><span data-en="Overview">Ringkasan</span></a>
-  <a href="#permintaan" data-ic="inbox"><span data-en="Requests">Permintaan</span><i id="badge-new" hidden></i></a>
-  <a href="#undangan" data-ic="letter"><span data-en="Orders">Pesanan</span></a>
-  <a href="#persiapan" data-ic="tasks"><span data-en="Plans">Persiapan</span><i id="badge-pm" hidden></i></a>
-  <a href="#peluncuran" data-ic="flag" data-need="super"><span data-en="Launch">Peluncuran</span></a>
-  <a href="#tema" data-ic="themes"><span data-en="Themes">Tema</span></a>
-  <a href="#kode" data-ic="key" data-need="super"><span data-en="Codes">Kode</span></a>
-  <a href="#aktivitas" data-ic="pulse" data-need="super"><span data-en="Activity">Aktivitas</span></a>
+<nav class="k__rail" aria-label="Konsol tim">
+  <a class="k__brand" href="../"><img src="../assets/img/nawala-hero-480.webp" width="480" height="413" alt=""><b>Nawala</b><em data-en="Team">Tim</em><span class="sr" data-en="Back to the home page">Kembali ke halaman utama</span></a>
+  <div class="k__links">
+    <p class="k__sec" data-en="Daily work">Kerja harian</p>
+    <a href="#ringkasan" data-ic="home"><span data-en="Overview">Ringkasan</span></a>
+    <a href="#permintaan" data-ic="inbox"><span data-en="Requests">Permintaan</span><i id="badge-new" hidden></i></a>
+    <a href="#undangan" data-ic="letter"><span data-en="Orders">Pesanan</span></a>
+    <a href="#persiapan" data-ic="tasks"><span data-en="Plans">Persiapan</span><i id="badge-pm" hidden></i></a>
+    <p class="k__sec" data-en="Manage">Kelola</p>
+    <a href="#tema" data-ic="themes" data-more><span data-en="Themes">Tema</span></a>
+    <a href="#kode" data-ic="key" data-more data-need="super"><span data-en="Codes and team">Kode dan tim</span></a>
+    <a href="#aktivitas" data-ic="pulse" data-more data-need="super"><span data-en="Activity">Aktivitas</span></a>
+    <a href="#peluncuran" data-ic="flag" data-more data-need="super"><span data-en="Launch">Peluncuran</span></a>
+  </div>
+  <button type="button" class="k__more" id="k-more" data-ic="grid" aria-haspopup="dialog"><span data-en="More">Lainnya</span></button>
+  <div class="k__foot">
+    <span class="k__user"><i class="ava" data-me="ava"></i><span><b data-me="name"></b><small data-me="role"></small></span></span>
+    <div class="k__foot__b"><div class="k__lang" role="group" aria-label="Bahasa">
+        <button type="button" data-lang="id" aria-pressed="true">ID</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div><button type="button" class="link" data-logout data-en="Log out">Keluar</button></div>
+  </div>
 </nav>
+
+<!-- the rest of the menu on phones and tablets; filled by console.js from the links above -->
+<dialog class="menu" id="k-menu" aria-label="Konsol tim">
+  <div class="pop__box">
+    <span class="k__user"><i class="ava" data-me="ava"></i><span><b data-me="name"></b><small data-me="role"></small></span></span>
+    <div class="menu__list" id="k-menu-list"></div>
+    <div class="menu__foot"><div class="k__lang" role="group" aria-label="Bahasa">
+        <button type="button" data-lang="id" aria-pressed="true">ID</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div><button type="button" class="link" data-logout data-en="Log out">Keluar</button></div>
+  </div>
+</dialog>
 
 <main class="k__main" id="isi">
 
-  <!-- 1. Overview: the greeting sits on the scenery, the numbers on glass -->
+  <!-- 1. Overview: what waits for the team first, then the numbers -->
   <section class="view" data-view="ringkasan">
-    <div class="over">
-      <div class="hero">
-        <div class="fly" aria-hidden="true"><div class="fly__bob"><div class="fly__glow"></div><div class="fly__wing"><img src="../assets/img/nw-flap.webp" width="4800" height="167" alt=""></div></div></div>
-        <h1 id="hello"></h1>
-        <p class="hero__sub" id="hello-sub"></p>
-        <div class="hero__go">
-          <button class="btn btn--main" type="button" data-go="permintaan" data-en="Reply to requests">Balas permintaan</button>
-          <button class="btn btn--line" type="button" data-go="kode" data-need="super" data-en="Make a code">Buat kode</button>
-        </div>
-      </div>
-
+    <h1 class="duo hello" id="hello"></h1>
+    <div class="over over--tim">
+      <section class="card kerja" aria-labelledby="h-work">
+        <div class="card__h"><div><h2 id="h-work" data-en="Needs you now">Perlu dikerjakan</h2><p id="work-note"></p></div></div>
+        <div class="rows" id="work"></div>
+      </section>
       <div class="over__side">
-        <section class="card g" aria-labelledby="h-week">
-          <div class="card__h"><div><h2 id="h-week" data-en="This week">Minggu ini</h2><p id="week-range"></p></div></div>
-          <div class="stats" id="stats"></div>
-        </section>
-        <section class="card g" aria-labelledby="h-flow">
+        <div class="stats tiles" id="stats"></div>
+        <section class="card" aria-labelledby="h-flow">
           <div class="card__h"><div><h2 id="h-flow" data-en="From request to live">Dari permintaan sampai tayang</h2><p data-en="Couples at each stage right now">Jumlah pasangan di tiap tahap saat ini</p></div></div>
-          <ol class="flow" id="flow"></ol>
+          <div class="flow" id="flow"></div>
         </section>
       </div>
-
       <div class="over__low">
-        <section class="card g" aria-labelledby="h-bars">
-          <div class="card__h"><div><h2 id="h-bars" data-en="Requests per week">Permintaan per minggu</h2><p data-en="From the contact box, last 12 weeks">Dari kotak kontak, 12 minggu terakhir</p></div></div>
+        <section class="card" aria-labelledby="h-bars">
+          <div class="card__h"><div><h2 id="h-bars" data-en="Requests per week">Permintaan per minggu</h2><p data-en="The last 12 weeks">12 minggu terakhir</p></div></div>
           <div class="bars" id="bars"></div>
         </section>
-        <section class="card g" aria-labelledby="h-rank">
-          <div class="card__h"><div><h2 id="h-rank" data-en="Most chosen themes">Tema paling dipilih</h2><p data-en="Times carried into the contact box">Berapa kali dibawa ke kotak kontak</p></div><a href="#tema" data-en="All themes">Semua tema</a></div>
-          <div class="rows rank rows--fit" id="rank"></div>
-        </section>
-        <section class="card g" aria-labelledby="h-today">
-          <div class="card__h"><div><h2 id="h-today" data-en="Video calls asked for">Panggilan video diminta</h2><p data-en="Times couples picked in their room">Jadwal yang dipilih pasangan di ruang mereka</p></div><a href="#kode" data-en="All codes">Semua kode</a></div>
-          <div class="rows rows--fit" id="today"></div>
+        <section class="card" aria-labelledby="h-rank">
+          <div class="card__h"><div><h2 id="h-rank" data-en="Most chosen themes">Tema paling dipilih</h2><p data-en="By couples who sent a request">Oleh pasangan yang mengirim permintaan</p></div><a href="#tema" data-en="All themes">Semua tema</a></div>
+          <div class="rows rank" id="rank"></div>
         </section>
       </div>
     </div>
@@ -111,9 +107,9 @@
 
   <!-- 2. Requests from the contact box -->
   <section class="view" data-view="permintaan">
-    <div class="panel g">
+    <div class="panel">
       <div class="panel__h">
-        <div><h1 data-en="Requests">Permintaan</h1><p data-en="Everyone who answered the three questions on the home page. Reply on WhatsApp, then move them along.">Semua yang menjawab tiga pertanyaan di halaman utama. Balas lewat WhatsApp, lalu pindahkan tahapnya.</p></div>
+        <div><h1 data-en="Requests">Permintaan</h1><p data-en="Everyone who left their name and number on the site. Reply on WhatsApp, then move them along.">Semua yang meninggalkan nama dan nomor di situs. Balas lewat WhatsApp, lalu pindahkan tahapnya.</p></div>
         <div class="panel__tools chips" id="lead-filter" role="group"></div>
       </div>
       <div class="leads" id="leads"></div>
@@ -122,7 +118,7 @@
 
   <!-- 3. Orders: one invitation per couple. The couple fills it in in their room; the team checks, then publishes. -->
   <section class="view" data-view="undangan">
-    <div class="panel g" id="orders-panel">
+    <div class="panel" id="orders-panel">
       <div class="panel__h">
         <div><h1 data-en="Orders">Pesanan</h1><p data-en="Every couple who ordered. They fill in their invitation in their room; you check it here, then publish it at nawalainvite.com/their-name.">Setiap pasangan yang memesan. Mereka mengisi undangan di ruang mereka; tim memeriksa di sini, lalu menerbitkannya di nawalainvite.com/nama-mereka.</p></div>
         <div class="panel__tools"><span class="chips" id="order-count"></span><button type="button" class="btn btn--main btn--sm" id="order-add" data-need="super" data-en="New order">Pesanan baru</button></div>
@@ -136,12 +132,12 @@
       </form>
       <div class="orders" id="orders"></div>
     </div>
-    <div class="panel g" id="order" hidden></div>
+    <div class="panel" id="order" hidden></div>
   </section>
 
   <!-- 4. Themes -->
   <section class="view" data-view="tema">
-    <div class="panel g">
+    <div class="panel">
       <div class="panel__h">
         <div><h1 data-en="Themes">Tema</h1><p data-en="Everything the site shows. Add, edit, hide or delete a theme; mark an Exclusive theme as owned only after a real sale. Changes show on the site at its next opening.">Semua yang tampil di situs. Tambah, ubah, sembunyikan, atau hapus tema; tandai tema Eksklusif sudah dimiliki hanya setelah benar-benar terjual. Perubahan tampil di situs saat halaman dibuka lagi.</p></div>
         <div class="panel__tools"><button type="button" class="btn btn--main btn--sm" id="theme-add" data-need="super" data-en="Add a theme">Tambah tema</button></div>
@@ -153,7 +149,7 @@
 
   <!-- 5. Access codes -->
   <section class="view" data-view="kode" data-need="super">
-    <div class="panel g">
+    <div class="panel">
       <div class="panel__h">
         <div><h1 data-en="Access codes">Kode akses</h1><p data-en="A code opens the couple's room: every theme, every film, matching and saving. When a couple asks for more time, extend it here.">Kode membuka ruang pasangan: semua tema, semua film, pencocokan, dan pilihan tersimpan. Kalau pasangan meminta waktu lebih, perpanjang di sini.</p></div>
         <div class="panel__tools chips" id="code-stats"></div>
@@ -180,7 +176,7 @@
     </div>
 
     <!-- The team: who may open this console, at which rank. Owner and superadmins only. -->
-    <div class="panel g" id="team-panel">
+    <div class="panel" id="team-panel">
       <div class="panel__h">
         <div><h2 class="h1" data-en="Team">Tim</h2><p data-en="Who may open this console. Each person has their own token, shown once when it is made; cutting someone off works at once, even on a console they still have open.">Siapa saja yang boleh membuka konsol ini. Setiap orang punya token sendiri yang tampil sekali saat dibuat; mencabut akses berlaku saat itu juga, termasuk di konsol yang masih terbuka.</p></div>
       </div>
@@ -205,7 +201,7 @@
 
   <!-- 6. Activity: owner and superadmins only, the last 30 days -->
   <section class="view" data-view="aktivitas" data-need="super">
-    <div class="panel g">
+    <div class="panel">
       <div class="panel__h">
         <div><h1 data-en="Activity">Aktivitas</h1><p data-en="Who logged in and what they changed, the team and couples alike. Kept for 30 days.">Siapa yang masuk dan apa yang diubah, dari tim maupun pasangan. Disimpan 30 hari.</p></div>
         <div class="panel__tools"><div class="chips" id="act-filter" role="group"></div></div>
@@ -228,16 +224,16 @@
   <!-- Peluncuran: Nawala's own launch plan, an internal project on the same engine (supabase/migrations/20261202_peluncuran.sql); owner and superadmins -->
   <section class="view" data-view="peluncuran" data-need="super"></section>
 
-  <p class="k__sample g"><span id="foot-who"></span> <button type="button" class="link" id="reload" data-en="Reload the data">Muat ulang data</button> <button type="button" class="link" id="logout" data-en="Log out">Keluar</button></p>
+  <p class="k__sample"><span id="foot-who"></span> <button type="button" class="link" id="reload" data-en="Reload the data">Muat ulang data</button></p>
 </main>
 
 <script>window.NAWALA_BASE = '../';</script>
 <script src="../assets/js/origin.js?v=3"></script>
 <script src="../assets/js/db.js"></script>
 <script src="../assets/js/themes.js?v=20261226a"></script>
-<script src="../assets/js/console.js?v=20261228a"></script>
+<script src="../assets/js/console.js?v=20261229b"></script>
 <script src="../assets/js/builder.js?v=20261228a"></script>
-<script src="../assets/js/persiapan.js?v=20261228b"></script>
-<script src="../assets/js/tim.js?v=20261229a"></script>
+<script src="../assets/js/persiapan.js?v=20261229b"></script>
+<script src="../assets/js/tim.js?v=20261229b"></script>
 </body>
 </html>
