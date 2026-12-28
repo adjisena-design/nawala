@@ -1,0 +1,31 @@
+/* Lakon: the cloth above, the words below. The words never stand on the shadows. */
+@font-face{font-family:"Yeseva";src:url("../../../assets/fonts/ed/yeseva-one.woff2") format("woff2");font-display:swap}
+:root{--l-display:"Yeseva",Georgia,serif;--l-accent:#9C2F1C;--kain:60dvh}
+body{background:#120805;color:#F8E7C8}
+.lk{position:fixed;inset:0;display:grid;grid-template-rows:var(--kain) minmax(0,1fr) auto;background:linear-gradient(#120805 var(--kain),#26110A calc(var(--kain) + 2px),#120805 92%)}
+.lk__kelir{grid-area:1/1;width:100%;height:100%;display:block;touch-action:none;cursor:none}
+.lk__tools{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;display:flex;gap:8px}
+.lk__tools button{min-height:44px;min-width:48px;padding:0 15px;border-radius:999px;border:1px solid rgba(248,231,200,.3);background:rgba(18,8,5,.74);color:#F8E7C8;font-weight:600;font-size:16px}
+.lk__tools [aria-pressed=true]{background:#F8E7C8;color:#2B1108}
+.lk__kata{overflow:auto;overscroll-behavior:contain;padding:16px 24px 6px;text-align:center;display:grid;align-content:safe center;justify-items:center;transition:opacity .35s}
+.lk__kata.is-ganti{opacity:0}
+.lk__kata h1,.lk__kata h2{font:400 clamp(1.75rem,7.4vw,2.6rem)/1.08 var(--l-display);margin:0 0 8px;color:#FFD88F;text-wrap:balance;overflow-wrap:anywhere}
+.lk__kata p{margin:0 0 6px;max-width:34rem;text-wrap:pretty}
+.lk__kata .kuat{font-weight:700}
+.lk__acara{display:grid;gap:4px 28px;margin:2px 0 4px}
+.lk__acara>div{display:grid;gap:0}
+.lk__tombol{display:flex;flex-wrap:wrap;gap:8px 6px;justify-content:center;margin:8px -10px 2px}
+.lk__tombol a,.lk__tombol button{display:inline-flex;align-items:center;min-height:46px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,216,143,.5);background:none;color:#FFE6B8;text-decoration:none;font-weight:600}
+.lk__tombol .utama{background:#FFD88F;color:#2B1108;border-color:#FFD88F}
+.lk__nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px calc(14px + env(safe-area-inset-bottom));width:min(100%,560px);margin:auto}
+.lk__babak{font-weight:600;font-variant-numeric:tabular-nums;opacity:.85}
+.lk__b{min-height:50px;min-width:104px;padding:0 20px;border-radius:999px;border:1px solid rgba(248,231,200,.3);background:none;color:#F8E7C8;font-weight:700}
+.lk__b--utama{background:#C8472B;border-color:#C8472B;color:#fff}
+.lk__b:disabled{opacity:.35}
+.lk__b:active,.lk__tombol :active{transform:scale(.97)}
+@media (min-width:900px){
+  :root{--kain:66dvh}
+  .lk__acara{grid-template-columns:repeat(2,auto)}
+}
+@media (max-height:700px){:root{--kain:48dvh}.lk__kata{padding-top:10px}}
+html.tanpa-gl .lk__kelir{background:#C97A2C url("../../../assets/img/pameran/lakon.webp") center/cover}

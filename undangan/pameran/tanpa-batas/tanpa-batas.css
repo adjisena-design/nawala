@@ -1,0 +1,42 @@
+/* Tanpa Batas: one picture the size of the screen; the words stand low on a shade that is solid under them. */
+@font-face{font-family:"Marcellus";src:url("../../../assets/fonts/ed/marcellus.woff2") format("woff2");font-display:swap}
+@property --n{syntax:"<color>";inherits:true;initial-value:#04060F}
+:root{--l-display:"Marcellus",Georgia,serif;--l-accent:#7A4A12;--l-paper:#FBF7EF;--l-ink:#1D1712}
+body{background:#04060F;color:#fff}
+.tb{position:fixed;inset:0;--n:#04060F;transition:--n .8s}
+.tb__layar{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.tb__layar:active{cursor:grabbing}
+.tb__naung{position:absolute;inset:38% 0 0;pointer-events:none;background:linear-gradient(transparent,color-mix(in srgb,var(--n) 86%,transparent) 42%,var(--n) 72%);transition:opacity .5s}
+.is-jatuh .tb__naung{opacity:.25}
+.tb__tools{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;display:flex;gap:8px}
+.tb__tools button{min-height:44px;min-width:48px;padding:0 15px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(6,8,18,.66);color:#fff;font-weight:600;font-size:16px}
+.tb__tools [aria-pressed=true]{background:#fff;color:#0B0E1C}
+.tb__lebar{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;margin:0;min-height:44px;padding:5px 15px;border-radius:14px;background:rgba(6,8,18,.66);font-size:14px;line-height:1.2;pointer-events:none}
+.tb__lebar b{display:block;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tb__kata{position:absolute;left:0;right:0;bottom:calc(82px + env(safe-area-inset-bottom));padding:0 24px;text-align:center;display:grid;justify-items:center;transition:opacity .4s,transform .6s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+.is-jatuh .tb__kata{opacity:0;transform:scale(1.12);visibility:hidden;transition:opacity .25s,transform .4s,visibility 0s .4s}
+.tb__kata h1,.tb__kata h2{font:400 clamp(1.9rem,8vw,3.4rem)/1.08 var(--l-display);margin:0 0 10px;text-wrap:balance;overflow-wrap:anywhere}
+.tb__kata h2.kecil{font-size:clamp(1.5rem,6.2vw,2.3rem);margin:8px 0 2px}
+.tb__kata p{margin:0 0 6px;max-width:32rem;text-wrap:pretty}
+.tb__kata .kuat{font-weight:700}
+.tb__tombol{display:flex;flex-wrap:wrap;gap:8px 6px;justify-content:center;margin:10px -14px 2px}
+.tb__kata a,.tb__kata button{pointer-events:auto}
+.tb__tombol a,.tb__tombol button{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.2);color:#fff;text-decoration:none;font-weight:600}
+.tb__tombol .utama{background:#fff;color:#14100C;border-color:#fff}
+.tb__nav{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px calc(16px + env(safe-area-inset-bottom));pointer-events:none}
+.tb__b{pointer-events:auto;min-height:52px;min-width:112px;padding:0 22px;border-radius:999px;border:1px solid rgba(255,255,255,.34);background:rgba(6,8,18,.5);color:#fff;font-weight:700}
+.tb__b--utama{background:#FFD98A;border-color:#FFD98A;color:#241503}
+.tb__b:disabled{opacity:.4}
+.tb__b:active,.tb__tombol :active{transform:scale(.97)}
+@media (min-width:900px){
+  .tb__naung{inset:0 34% 0 0;background:linear-gradient(90deg,var(--n),color-mix(in srgb,var(--n) 82%,transparent) 48%,transparent)}
+  .tb__kata{left:7vw;right:auto;width:min(33vw,520px);bottom:auto;top:50%;transform:translateY(-50%);padding:0;text-align:left;justify-items:start}
+  .is-jatuh .tb__kata{transform:translateY(-50%) scale(1.08)}
+  .tb__tombol{justify-content:flex-start;margin:14px 0 0}
+  .tb__nav{left:7vw;right:auto;padding:0 0 36px;gap:12px}
+  .tb__lebar{left:7vw;top:28px}.tb__tools{top:28px;right:36px}
+}
+@media (max-height:700px){.tb__kata{bottom:calc(72px + env(safe-area-inset-bottom))}}
+@media (min-width:900px) and (max-height:700px){.tb__kata{bottom:auto}}
+html.tanpa-gl .tb__layar{background:#04060F url("../../../assets/img/pameran/tanpa-batas.webp") center/cover}
+@media (prefers-reduced-motion:reduce){.tb,.tb__naung,.tb__kata,.is-jatuh .tb__kata{transition:none}}

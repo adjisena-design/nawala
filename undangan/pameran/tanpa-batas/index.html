@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tanpa Batas, undangan pameran Nawala</title>
+<meta name="description" content="Undangan yang jatuh dari galaksi sampai ke dalam cincin, lalu mulai lagi. Tidak ada ujungnya.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#04060F">
+<link rel="icon" href="../../../assets/img/nawala-mark.webp">
+<link rel="stylesheet" href="../inti.css?v=1">
+<link rel="stylesheet" href="tanpa-batas.css?v=1">
+</head>
+<body>
+<main class="tb" id="tb">
+  <canvas class="tb__layar" id="layar" aria-hidden="true"></canvas>
+  <div class="tb__naung" aria-hidden="true"></div>
+  <p class="tb__lebar" aria-hidden="true"><span id="ket"></span><b id="lebar"></b></p>
+  <div class="tb__tools">
+    <button type="button" id="bunyi" aria-pressed="false">Bunyi</button>
+    <button type="button" id="bahasa">EN</button>
+  </div>
+  <section class="tb__kata" id="kata" aria-live="polite"></section>
+  <nav class="tb__nav" id="nav" hidden>
+    <button type="button" id="mundur" class="tb__b"></button>
+    <button type="button" id="maju" class="tb__b tb__b--utama"></button>
+  </nav>
+</main>
+<script src="../../couple-laras-bima.js"></script>
+<script src="../../live.js"></script>
+<script src="../../../assets/js/db.js"></script>
+<script src="../../../assets/js/origin.js"></script>
+<script src="../inti.js?v=1"></script>
+<script src="jatuh.js?v=1"></script>
+<script src="tanpa-batas.js?v=1"></script>
+</body>
+</html>
