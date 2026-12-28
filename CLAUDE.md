@@ -504,6 +504,13 @@ Where this section and an older one disagree, this one is right. The path is: ho
 - **Persiapan**: a couple who deletes an item with team-only rows under it hides that branch from themselves; the team keeps it. Dates that do not exist are dropped.
 - `_config.yml` keeps the notes, `supabase/`, `cloudflare/` and `tools/` off the site. Add new non-page folders there.
 
+## The film behind the hero (28 Dec 2026, from the owner's "video background with no sound, people in it, no face, serene")
+The home page's hero (`.hero--film`) stands on a silent 21 s loop: a couple waiting on a veranda, a guest opening the invitation, a phone scanned at the door, the walk down the aisle. Nobody's face is shown; two onlookers far behind the aisle are blurred in the edit. Keep it that way.
+- Files: `assets/video/hero.mp4` (1600x900, 2.6 MB, from 900px), `hero-hp.mp4` (640x720, 0.9 MB, cropped to the right half), stills `assets/img/hero-film.webp` and `hero-film-hp.webp` (the loop's first frame). Bump `?v=` in `index.html` when they change. `beranda.js` fetches one of the two after `load`, never on data saver, 2G/3G or reduced motion (the still stays), pauses it off screen, and shows the pause button.
+- Every shot keeps its left half empty and bright for the words. Phones: the film fills the top and fades to white behind the headline.
+- From 900px the drawn phone waits until a name is typed (`.is-nama`), then settles in over the film. Phones still have it under the form.
+- Made with Higgsfield: stills nano_banana_pro (2 credits), clips magi_2 (5 s at 1080p, 12.5 credits), 64 credits in all. Clips play at 0.8 speed (20 fps), 1.2 s crossfades, the last one folding into the first. Job numbers: veranda `a5272878-b7c9-4e55-a671-c29e519149fb`, invitation `360eb0a5-df60-4c6c-b3b4-a1299596b93c`, door `663a4e11-e4f7-4a3f-abb4-bfe5f7a77a80`, aisle `ed7117c2-a70e-4044-b708-36e8ef2f8198`. No cultural review of the dress yet.
+
 ## Personal links and private files (28 Dec 2026)
 - `supabase/migrations/20261228_tamu_dan_berkas.sql` goes in **before** the pages that came with it. Safe to run twice.
 - **A guest is known by the key, not the name.** Each guest on the list has a key, and their link is `?to=<name>&k=<key>`. `guest_rsvp`, `guest_wish` and `guest_seat` take it as `p_key`; use `private.guest_by_key()` for anything new. Anything that rewrites an invitation's address must keep `k`. Deleting a guest and adding them again makes a new link.
