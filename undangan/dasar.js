@@ -467,6 +467,8 @@
   if (live) DB.rpc('guest_wishes', { p_invitation: D.slug }).then(function (list) { if (Array.isArray(list)) { guests = list; wall(); relabel(); } }, function () {});
 
   /* ---------- RSVP: saved to the database on a live invitation; written out for WhatsApp on a sample, or if saving fails ---------- */
+  /* the key in the guest's own link (&k=): with it the answer counts as that guest's; without it, as unconfirmed */
+  var linkKey = /^[a-z0-9]{12}$/.test(params.k || '') ? params.k : null;
   var busy = false, viaWa = !live, keptKey = 'nawala-rsvp-' + (D.slug || 'contoh');
   function kept() { try { return JSON.parse(store(keptKey) || '{}') || {}; } catch (e) { return {}; } }
   function sendLabel() {
@@ -514,8 +516,8 @@
       busy = true; send.setAttribute('aria-busy', 'true');
       var a = answer(), had = kept();
       Promise.all([
-        DB.rpc('guest_rsvp', { p_invitation: D.slug, p_guest: n, p_attending: a === 'ya' ? 'hadir' : a === 'tidak' ? 'tidak' : 'ragu', p_headcount: count, p_replace: had.rsvp || null }),
-        w ? DB.rpc('guest_wish', { p_invitation: D.slug, p_guest: n, p_body: w, p_replace: had.wish || null }) : (had.wish || null)
+        DB.rpc('guest_rsvp', { p_invitation: D.slug, p_guest: n, p_attending: a === 'ya' ? 'hadir' : a === 'tidak' ? 'tidak' : 'ragu', p_headcount: count, p_replace: had.rsvp || null, p_key: linkKey }),
+        w ? DB.rpc('guest_wish', { p_invitation: D.slug, p_guest: n, p_body: w, p_replace: had.wish || null, p_key: linkKey }) : (had.wish || null)
       ]).then(function (r) {
         if (!r[0]) throw new Error('not kept');
         store(keptKey, JSON.stringify({ rsvp: r[0], wish: r[1] || null }));
@@ -598,7 +600,7 @@
   });
 
   /* ---------- The opening ---------- */
-  var gate = $('#gate'), opening = false;
+  var gate = $('#gate'), opening = false, hideT = 0;
   var HEART = 'M12 20.500c-5-3.600-8-6.500-8-10a4.300 4.300 0 0 1 8-2.300 4.300 4.300 0 0 1 8 2.300c0 3.500-3 6.400-8 10z';
   (function hearts() {
     var h = $('#hearts');
@@ -615,7 +617,7 @@
   function lock(on) { root.classList.toggle('is-locked', on); document.body.classList.toggle('is-locked', on); }
   function inside() {
     lock(false); gate.classList.add('is-gone'); root.classList.add('is-inside');
-    setTimeout(function () { gate.hidden = true; }, reduced ? 50 : 1100);
+    clearTimeout(hideT); hideT = setTimeout(function () { gate.hidden = true; }, reduced ? 50 : 1100);
   }
   function open() {
     if (opening) return; opening = true;
@@ -623,11 +625,12 @@
     if (reduced) return inside();
     gate.classList.add('is-turn');
     var alt = (root.getAttribute('data-open') || 'nawala') !== 'nawala';   /* a seal, a photo or flowers: shorter than Nawala's flight */
-    setTimeout(function () { gate.classList.add('is-open'); }, alt ? 700 : 900);
-    setTimeout(inside, alt ? 1500 : 2700);
+    var amplop = root.hasAttribute('data-amplop');   /* the sealed envelope (amplop.js) keeps its own time */
+    setTimeout(function () { gate.classList.add('is-open'); }, amplop ? 620 : alt ? 700 : 900);
+    setTimeout(inside, amplop ? 1450 : alt ? 1500 : 2700);
   }
   function replay() {
-    opening = false; stop(); audio.currentTime = 0;
+    clearTimeout(hideT); opening = false; stop(); audio.currentTime = 0;
     gate.hidden = false; gate.classList.remove('is-turn', 'is-open', 'is-gone'); root.classList.remove('is-inside');
     window.scrollTo(0, 0); lock(true);
   }

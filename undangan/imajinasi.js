@@ -1,13 +1,14 @@
 /* Ruang Imajinasi, the part inside a sample invitation (rebuilt 26 Dec 2026; the room itself is undangan/coba.html).
    The visitor's own things live in this tab's sessionStorage under "nawala-imajinasi":
-     { bride, groom, date, photos: {cover, bride, groom, gallery[]}, font, pal }
+     { bride, groom, date, photos: {cover, bride, groom, gallery[]}, font, pal, amplop }
    and the sample couple they picked under "nawala-pasangan". Nothing is sent anywhere.
    Loaded right after live.js, before the engine, on samples only. It
    - puts one of the two sample couples into the couple file, in the attire that suits the theme (pasangan.js), unless
      the visitor has photos of their own; names typed without photos keep the sample couple's pictures;
    - lays the visitor's names, date, photos, letter style and colour over it;
    - with ?coba=1 (the live preview inside the room) opens past the envelope, hides the tools and answers the room
-     through window.NAWALA_COBA: names(), style(), where(), go(), picture().
+     through window.NAWALA_COBA: names(), style(), where(), go(), picture(),
+     and for the opening amplop(), tutup(), masuk().
    ?still=1 (the bake of a theme's own picture) shows no couple. */
 (function () {
   'use strict';
@@ -41,6 +42,7 @@
     if (b) D.bride = Object.assign({}, D.bride, { short: b.slice(0, 24), full: b.slice(0, 60), parents: KIN.bride });
     if (g) D.groom = Object.assign({}, D.groom, { short: g.slice(0, 24), full: g.slice(0, 60), parents: KIN.groom });
     if (/^\d{4}-\d{2}-\d{2}$/.test(set.date || '')) D.date = set.date;
+    if (/^[a-z]+(\.[a-z]+){3}$/.test(set.amplop || '')) D.amplop = set.amplop;   /* the sealed envelope (amplop.js) */
     var P = set.photos || {}, ph = {};
     ['cover', 'bride', 'groom', 'side'].forEach(function (k) { if (okData(P[k])) ph[k] = P[k]; });
     var gal = (P.gallery || []).filter(okData).slice(0, 6);
@@ -143,12 +145,19 @@
       var v = D[m[1]][m[2]], two = Array.isArray(v);
       el.setAttribute('data-id', two ? v[0] : v); el.setAttribute('data-en', two ? v[1] : v); el.textContent = two ? t(v[0], v[1]) : v;
     });
+    if (window.NAWALA_AMPLOP) window.NAWALA_AMPLOP.pasang(D.amplop);   /* the initials on the seal */
     if (window.NAWALA_MUAT) window.NAWALA_MUAT();
   }
   if (ROOM) {
-    var hide = d.createElement('style'); hide.textContent = '.gate,.tools{display:none!important}'; d.head.appendChild(hide);
+    var hide = d.createElement('style'); hide.textContent = 'html:not(.is-tutup) .gate,.tools{display:none!important}.is-tutup .bar{visibility:hidden}@media (prefers-reduced-motion:no-preference){.is-tutup .gate:not(.is-gone){animation:tutup .45s ease both}}@keyframes tutup{from{opacity:0}}'; d.head.appendChild(hide);
     window.NAWALA_COBA = {
       names: names, style: style, picture: picture,
+      /* the envelope: change it (pt: where the colour lands), show it closed, go past it. A tap on it opens it for real;
+         onMasuk is called once the guest is inside. */
+      amplop: function (kode, pt) { D.amplop = kode; if (window.NAWALA_AMPLOP) window.NAWALA_AMPLOP.pasang(kode, pt); if (window.NAWALA_MUAT) window.NAWALA_MUAT(); },
+      tutup: function () { if (root.classList.contains('is-tutup') || !window.NAWALA_PAGE) return; window.NAWALA_PAGE.replay(); root.classList.add('is-tutup'); if (window.NAWALA_MUAT) window.NAWALA_MUAT(); },
+      masuk: function () { if (!root.classList.contains('is-tutup')) return; window.NAWALA_PAGE.inside(); root.classList.remove('is-tutup'); },
+      onMasuk: null,
       where: function () { return DASAR0 ? String(Math.round(window.scrollY)) : (window.NAWALA_PAGE ? window.NAWALA_PAGE.step() : ''); },
       /* a place is a scroll position (Klasik) or a step (Dunia), or the id of a part in either */
       go: function (p, soft) {
@@ -161,6 +170,11 @@
   }
 
   function start() {
+    if (ROOM) new MutationObserver(function () {
+      if (!root.classList.contains('is-tutup') || !root.classList.contains('is-inside')) return;
+      setTimeout(function () { if (root.classList.contains('is-inside')) root.classList.remove('is-tutup'); }, 1000);   /* the fade is over */
+      if (window.NAWALA_COBA.onMasuk) window.NAWALA_COBA.onMasuk();
+    }).observe(root, { attributes: true, attributeFilter: ['class'] });
     /* Dasar's review sheet changes the theme without a reload: when the attire that suits the new theme is another
        one (and the visitor has not picked a couple themselves), open that theme afresh so couple and theme agree */
     if (PS && pair && DASAR0) {

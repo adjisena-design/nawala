@@ -206,7 +206,7 @@ window.NAWALA_PM = (function () {
     K.onLang(function () { if (!root.offsetParent) return; if (slug || H.as === 'pasangan') { if (S) draw(); } else if (B) drawBoard(); });
   }
   function show() {
-    if (!H) return;
+    if (!H || !H.who()) return;   /* the door is not open yet: asking now would send the team back to it */
     if (H.as === 'pasangan') { if (!S) { root.innerHTML = '<div class="pm-wait">' + t('Memuat persiapan...', 'Loading the plan...') + '</div>'; } load(); }
     else if (slug) load(); else boardLoad();
     poll();
@@ -601,11 +601,48 @@ window.NAWALA_PM = (function () {
   }
 
   /* ---------------------------------------------------------------- Berkas */
-  function fileUrl(path) { return DB.url + '/storage/v1/object/public/pm/' + path; }
-  function isImg(f) { return /^image\//.test(f.type || '') || /\.(webp|jpg|png)$/.test(f.path || ''); }
+  /* Files are encrypted here, in the browser, before they are uploaded (AES-GCM, the first 12 bytes are the nonce). The key
+     of each file is kept with its row, which only this plan's own people can open, so a file's address alone opens nothing.
+     Rows hold {path, key, name, type, size}. fileA and fileImg write the link and the picture; the picture is fetched and
+     opened once it is near the screen, the link when it is tapped. */
+  var TYPES = { 'image/webp': 1, 'image/jpeg': 1, 'image/png': 1, 'application/pdf': 1 }, KNOWN = {}, OPENED = {};
+  function know(f) { if (f && f.path) KNOWN[f.path] = f; return esc((f && f.path) || ''); }
+  function fileA(f, cls) { return '<a target="_blank" rel="noopener" href="#" data-pmf="' + know(f) + '"' + (cls ? ' class="' + cls + '"' : '') + '>'; }
+  function fileImg(f, alt) { return '<img data-pmf="' + know(f) + '" alt="' + esc(alt || '') + '">'; }
+  function b64(u8) { return btoa(String.fromCharCode.apply(null, u8)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function unb64(s) { return Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), function (c) { return c.charCodeAt(0); }); }
+  function seal(blob) {
+    var raw = crypto.getRandomValues(new Uint8Array(32)), iv = crypto.getRandomValues(new Uint8Array(12));
+    return Promise.all([blob.arrayBuffer(), crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt'])])
+      .then(function (r) { return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, r[1], r[0]); })
+      .then(function (c) { return { key: b64(raw), body: new Blob([iv, c], { type: 'application/octet-stream' }) }; });
+  }
+  function unseal(path) {
+    var f = KNOWN[path];
+    if (!f || !f.key || !/^pm\/[a-z0-9-]+\/[a-z0-9]{16}\.enc$/.test(path)) return Promise.reject(new Error('file'));
+    /* the type comes from whoever attached the file: anything but these four is only ever plain bytes, never a page */
+    return OPENED[path] || (OPENED[path] = fetch(DB.url + '/storage/v1/object/public/pm/' + path).then(function (r) { if (!r.ok) throw new Error('file ' + r.status); return r.arrayBuffer(); })
+      .then(function (buf) {
+        return crypto.subtle.importKey('raw', unb64(f.key), 'AES-GCM', false, ['decrypt'])
+          .then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, k, buf.slice(12)); });
+      }).then(function (d) { return URL.createObjectURL(new Blob([d], { type: TYPES[f.type] ? f.type : 'application/octet-stream' })); })
+      .catch(function (e) { delete OPENED[path]; throw e; }));
+  }
+  var near = window.IntersectionObserver ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { near.unobserve(e.target); fill(e.target); } }); }, { rootMargin: '300px' }) : null;
+  function fill(im) { unseal(im.getAttribute('data-pmf')).then(function (u) { im.src = u; }, function () { im.classList.add('is-gone'); }); }
+  function watch(el) { if (el.nodeType === 1) [].forEach.call(el.matches('img[data-pmf]') ? [el] : el.querySelectorAll('img[data-pmf]'), function (im) { if (near) near.observe(im); else fill(im); }); }
+  new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, watch); }); }).observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-pmf]'); if (!a) return;
+    e.preventDefault();
+    var w = window.open('', '_blank');   /* opened inside the tap, or phones block it */
+    unseal(a.getAttribute('data-pmf')).then(function (u) { if (w) { w.opener = null; w.location.replace(u); } else location.href = u; },
+      function () { if (w) w.close(); K.toast(t('Berkas ini tidak bisa dibuka. Periksa sambungan, lalu coba lagi.', 'This file could not be opened. Check the connection and try again.')); });
+  });
+  function isImg(f) { return /^image\//.test(f.type || ''); }
   function filesStrip(fs) {
     if (!fs || !fs.length) return '';
-    return '<div class="pm-files">' + fs.map(function (f) { return '<a target="_blank" rel="noopener" href="' + esc(fileUrl(f.path)) + '" class="pm-file">' + (isImg(f) ? '<img src="' + esc(fileUrl(f.path)) + '" alt="" loading="lazy">' : svg(IC.file)) + '<span>' + esc(f.name || 'berkas') + '</span></a>'; }).join('') + '</div>';
+    return '<div class="pm-files">' + fs.map(function (f) { return fileA(f, 'pm-file') + (isImg(f) ? fileImg(f) : svg(IC.file)) + '<span>' + esc(f.name || 'berkas') + '</span></a>'; }).join('') + '</div>';
   }
   function vBerkas(b) {
     var mood = ui.fileTab === 'mood', fs = all('berkas').filter(function (f) { return (f.data.mood ? 'mood' : 'berkas') === ui.fileTab; });
@@ -613,8 +650,8 @@ window.NAWALA_PM = (function () {
       (canEdit() ? '<label class="btn btn--line btn--sm pm-up">' + svg(IC.plus) + (mood ? t('Tambah gambar', 'Add pictures') : t('Unggah berkas', 'Upload files')) + '<input type="file" multiple data-upload="' + ui.fileTab + '" accept="' + (mood ? 'image/*' : 'image/*,application/pdf') + '"></label>' : '') +
       '<span class="small muted">' + t('Gambar dikecilkan otomatis. PDF sampai 10 MB.', 'Pictures are shrunk automatically. PDF up to 10 MB.') + '</span></div>';
     if (!fs.length) h += empty(mood ? t('Moodboard masih kosong.', 'The moodboard is empty.') : t('Belum ada berkas.', 'No files yet.'), mood ? t('Kumpulkan gambar inspirasi: dekorasi, busana, warna.', 'Collect inspiration: decor, attire, colours.') : t('Kontrak, penawaran vendor, denah tempat, dokumen lain.', 'Contracts, vendor quotes, venue plans, other documents.'));
-    else if (mood) h += '<div class="pm-mood">' + fs.map(function (f) { return '<figure class="pm-mood__i"><a target="_blank" rel="noopener" href="' + esc(fileUrl(f.data.path)) + '"><img src="' + esc(fileUrl(f.data.path)) + '" alt="' + esc(f.data.name || '') + '" loading="lazy"></a><figcaption><span>' + esc(f.data.note || f.data.name || '') + '</span>' + lockMark(f) + (canEdit() ? '<button type="button" data-edit="' + f.id + '">' + t('Ubah', 'Edit') + '</button>' : '') + '</figcaption></figure>'; }).join('') + '</div>';
-    else h += '<div class="rows pm-flist">' + fs.map(function (f) { var d = f.data; return '<div class="row"><a class="pm-file" target="_blank" rel="noopener" href="' + esc(fileUrl(d.path)) + '">' + (isImg(d) ? '<img src="' + esc(fileUrl(d.path)) + '" alt="" loading="lazy">' : svg(IC.file)) + '</a><span class="row__t"><b>' + esc(d.name || '') + lockMark(f) + '</b><small>' + (d.size ? Math.round(d.size / 1024) + ' KB · ' : '') + esc(f.by || '') + (d.note ? ' · ' + esc(d.note) : '') + '</small></span>' + (canEdit() ? '<button type="button" class="btn btn--line btn--sm" data-edit="' + f.id + '">' + t('Ubah', 'Edit') + '</button>' : '') + '</div>'; }).join('') + '</div>';
+    else if (mood) h += '<div class="pm-mood">' + fs.map(function (f) { return '<figure class="pm-mood__i">' + fileA(f.data) + fileImg(f.data, f.data.name) + '</a><figcaption><span>' + esc(f.data.note || f.data.name || '') + '</span>' + lockMark(f) + (canEdit() ? '<button type="button" data-edit="' + f.id + '">' + t('Ubah', 'Edit') + '</button>' : '') + '</figcaption></figure>'; }).join('') + '</div>';
+    else h += '<div class="rows pm-flist">' + fs.map(function (f) { var d = f.data; return '<div class="row">' + fileA(d, 'pm-file') + (isImg(d) ? fileImg(d) : svg(IC.file)) + '</a><span class="row__t"><b>' + esc(d.name || '') + lockMark(f) + '</b><small>' + (d.size ? Math.round(d.size / 1024) + ' KB · ' : '') + esc(f.by || '') + (d.note ? ' · ' + esc(d.note) : '') + '</small></span>' + (canEdit() ? '<button type="button" class="btn btn--line btn--sm" data-edit="' + f.id + '">' + t('Ubah', 'Edit') + '</button>' : '') + '</div>'; }).join('') + '</div>';
     b.innerHTML = '<section class="card g pm-card">' + h + '</section>';
   }
   /* pictures to WebP (1600 px), PDFs as they are; one ticket per file */
@@ -635,15 +672,14 @@ window.NAWALA_PM = (function () {
   function upload(file) {
     if (file.size > 25 * 1048576 || !/^image\/|application\/pdf/.test(file.type)) return Promise.reject(new Error('type'));
     return shrink(file).then(function (blob) {
-      if (blob.size > 10485760) throw new Error('size');
-      var ext = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png', 'application/pdf': 'pdf' }[blob.type];
-      if (!ext) throw new Error('type');
-      return DB.rpc('pm_ticket', { p_who: H.who(), p_slug: slug }).then(function (pre) {
+      if (blob.size > 10485000) throw new Error('size');
+      if (!TYPES[blob.type]) throw new Error('type');
+      return seal(blob).then(function (box) { return DB.rpc('pm_ticket', { p_who: H.who(), p_slug: slug }).then(function (pre) {
         if (!pre) throw new Error('ticket');
-        var path = pre + '.' + ext;
-        return fetch(DB.url + '/storage/v1/object/pm/' + path, { method: 'POST', headers: { apikey: DB.key, Authorization: 'Bearer ' + DB.key, 'Content-Type': blob.type, 'x-upsert': 'false', 'cache-control': 'max-age=31536000' }, body: blob })
-          .then(function (r) { if (!r.ok) throw new Error('upload ' + r.status); return { path: path, name: file.name.slice(0, 120), type: blob.type, size: blob.size }; });
-      });
+        var path = pre + '.enc';
+        return fetch(DB.url + '/storage/v1/object/pm/' + path, { method: 'POST', headers: { apikey: DB.key, Authorization: 'Bearer ' + DB.key, 'Content-Type': 'application/octet-stream', 'x-upsert': 'false', 'cache-control': 'max-age=31536000' }, body: box.body })
+          .then(function (r) { if (!r.ok) throw new Error('upload ' + r.status); return { path: path, key: box.key, name: file.name.slice(0, 120), type: blob.type, size: blob.size }; });
+      }); });
     });
   }
   function uploadMany(list, done) {
@@ -822,7 +858,7 @@ window.NAWALA_PM = (function () {
       '<button type="button" class="pm-x" data-act-del="' + i + '" aria-label="' + t('Hapus', 'Remove') + '">' + svg('<path d="m6 6 12 12M18 6 6 18"/>') + '</button></div>';
   }
   function filesEdit(fs, key) {
-    return '<div class="pm-files">' + (fs || []).map(function (f, i) { return '<span class="pm-file"><a target="_blank" rel="noopener" href="' + esc(fileUrl(f.path)) + '">' + (isImg(f) ? '<img src="' + esc(fileUrl(f.path)) + '" alt="">' : svg(IC.file)) + '<span>' + esc(f.name || '') + '</span></a><button type="button" class="pm-x" data-file-del="' + i + '"' + (key ? ' data-pay="' + key + '"' : '') + ' aria-label="' + t('Hapus', 'Remove') + '">' + svg('<path d="m6 6 12 12M18 6 6 18"/>') + '</button></span>'; }).join('') + '</div>';
+    return '<div class="pm-files">' + (fs || []).map(function (f, i) { return '<span class="pm-file">' + fileA(f) + (isImg(f) ? fileImg(f) : svg(IC.file)) + '<span>' + esc(f.name || '') + '</span></a><button type="button" class="pm-x" data-file-del="' + i + '"' + (key ? ' data-pay="' + key + '"' : '') + ' aria-label="' + t('Hapus', 'Remove') + '">' + svg('<path d="m6 6 12 12M18 6 6 18"/>') + '</button></span>'; }).join('') + '</div>';
   }
   function payRows() {
     return '<div class="pm-fl pm-fl--wide"><span>' + t('Tahap pembayaran', 'Payment stages') + '</span><div class="pm-pays">' + payDraft.map(function (p, i) {
@@ -955,7 +991,7 @@ window.NAWALA_PM = (function () {
     var x = e.target;
     if (x.hasAttribute('data-upload')) {
       var mood = x.getAttribute('data-upload') === 'mood';
-      uploadMany(x.files, function (out) { out.forEach(function (f) { make('berkas', { name: f.name, path: f.path, type: f.type, size: f.size, mood: mood || undefined }); }); body(); });
+      uploadMany(x.files, function (out) { out.forEach(function (f) { make('berkas', { name: f.name, path: f.path, key: f.key, type: f.type, size: f.size, mood: mood || undefined }); }); body(); });
       x.value = ''; return;
     }
     if (x.hasAttribute('data-chat-file')) { uploadMany(x.files, function (out) { out.forEach(function (f) { say('', f); }); }); x.value = ''; return; }

@@ -3,7 +3,7 @@
    - The preview is the real invitation in a frame (?coba=1, see imajinasi.js). Names, lettering and colour change inside
      it; a photo, a date, a couple or another design loads a second frame behind the first and fades over, at the same place.
    - Everything lives in this tab (sessionStorage "nawala-imajinasi", "nawala-pasangan"); photos never leave the device.
-   - A shared link carries the design, names, date, lettering, colour and sample couple (tema, b, g, t, h, w, p), never the
+   - A shared link carries the design, names, date, lettering, colour, envelope and sample couple (tema, b, g, t, h, w, p, a), never the
      photos. The order message on WhatsApp ends with the same link, so we open exactly what the couple saw. */
 (function () {
   'use strict';
@@ -36,6 +36,7 @@
   if (dateOk(q.get('t'))) set.date = q.get('t');
   if (FONTS.indexOf(q.get('h')) > 0) set.font = q.get('h');
   if (palOk(q.get('w'))) set.pal = q.get('w');
+  if (window.NAWALA_AMPLOP.baca(q.get('a'))) set.amplop = q.get('a');
   if (PS.sets[q.get('p')]) duo = q.get('p');
   if (!PS.sets[duo]) duo = null;
   var th = C.find((q.get('tema') || '').toLowerCase()) || C.find('sage');
@@ -62,7 +63,7 @@
   function shared() {
     var o = new URLSearchParams(); o.set('tema', C.slug(th));
     if (set.bride) o.set('b', set.bride); if (set.groom) o.set('g', set.groom); if (set.date) o.set('t', set.date);
-    if (set.font) o.set('h', set.font); if (set.pal && C.kind(th) === 'klasik') o.set('w', set.pal); if (duo) o.set('p', duo);
+    if (set.font) o.set('h', set.font); if (set.pal && C.kind(th) === 'klasik') o.set('w', set.pal); if (duo) o.set('p', duo); if (set.amplop) o.set('a', set.amplop);
     if (en) o.set('lang', 'en');
     return location.origin + location.pathname + '?' + o.toString();
   }
@@ -74,7 +75,7 @@
     $('#penuh').href = page() + '?tema=' + encodeURIComponent(C.kit(th)) + '&to=' + encodeURIComponent(t('Nama Tamu', 'Guest Name')) + (en ? '&lang=en' : '');
     $('#balik').href = '../tema/' + (en ? '?lang=en' : '');
     var nice = set.date ? new Date(set.date + 'T00:00:00Z').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
-    $('#pesan').href = C.wa('Halo Nawala, kami ' + (w ? w + ', ' : '') + 'ingin memesan undangan desain ' + th[1] + ' (' + k[0] + ').\nTanggal pernikahan: ' + nice + '\nPilihan kami: ' + shared());
+    $('#pesan').href = C.wa('Halo Nawala, kami ' + (w ? w + ', ' : '') + 'ingin memesan undangan desain ' + th[1] + ' (' + k[0] + ').\nTanggal pernikahan: ' + nice + (set.amplop ? '\nAmplop: ' + window.NAWALA_AMPLOP.kata(set.amplop) : '') + '\nPilihan kami: ' + shared());
   }
 
   /* ---------- the preview ---------- */
@@ -95,13 +96,13 @@
         if (f !== coming) return;
         if (r) r.go(place);   /* lazy pictures may have moved the page */
         f.classList.add('is-on'); hp.classList.remove('is-sibuk');
-        var was = now; now = f; coming = null;
+        var was = now; now = f; coming = null; if (closed) close(true);
         if (was) setTimeout(function () { was.remove(); }, 550);
       }, 260);
     });
     layar.appendChild(f);
   }
-  function show(part) { var r = room(now); if (r && !coming) r.go(part, true); }
+  function show(part) { if (closed) close(false); var r = room(now); if (r && !coming) r.go(part, true); }
   function fit() {
     var box = $('.lihat'), cs = getComputedStyle(box), wide = innerWidth >= 1000, side = innerWidth < 760 ? 0 : wide ? 220 : 0;
     var h = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), w = box.clientWidth - 24 - side;
@@ -117,14 +118,13 @@
   });
 
   /* ---------- tabs (phone only; from 760px every part is open) ---------- */
-  var tabs = $$('#tab button');
+  var tabs = $$('#tab button'), wide = matchMedia('(min-width:760px)');
   function tab(name, focus) {
     tabs.forEach(function (b) {
       var on = b.getAttribute('data-tab') === name; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus();
     });
     $$('.panel').forEach(function (p) { p.classList.toggle('is-on', p.getAttribute('data-panel') === name); });
-    if (name === 'gaya') faces();
-    if (name === 'desain') reveal($('#desain'));
+    if (!wide.matches) close(name === 'amplop');
   }
   tabs.forEach(function (b, i) {
     b.addEventListener('click', function () { tab(b.getAttribute('data-tab')); });
@@ -133,8 +133,6 @@
       if (k) { e.preventDefault(); tab(tabs[(i + k) % tabs.length].getAttribute('data-tab'), true); }
     });
   });
-  function reveal(row) { var on = row.querySelector('[aria-pressed="true"]'); if (on) row.scrollLeft = on.offsetLeft - row.offsetLeft - row.clientWidth / 2 + on.clientWidth / 2; }
-
   /* ---------- names and date ---------- */
   var ib = $('#i-b'), ig = $('#i-g'), it = $('#i-t'), typing = 0;
   ib.value = set.bride || ''; ig.value = set.groom || ''; it.value = set.date || '';
@@ -142,7 +140,7 @@
   function named() {
     set.bride = clean(ib.value); set.groom = clean(ig.value);
     var r = room(now); if (r) r.names(set.bride, set.groom);
-    clearTimeout(typing); typing = setTimeout(function () { keep(); faceNames(); }, 200);
+    clearTimeout(typing); typing = setTimeout(function () { keep(); faceNames(); tryOn(); amp.inisial(initials()); }, 200);
   }
   [ib, ig].forEach(function (i) {
     i.addEventListener('input', named);
@@ -172,7 +170,7 @@
     });
     if (hasPhotos()) {
       var x = make('button', 'lepas', t('Hapus foto kami', 'Remove our photos'));
-      x.addEventListener('click', function () { set.photos = {}; keep(); photos(); load(); });
+      x.addEventListener('click', function () { set.photos = {}; keep(); photos(); tryOn(); load(); });
       row.appendChild(x);
       return;   /* with photos of their own the sample couples have no place */
     }
@@ -184,7 +182,7 @@
       b.appendChild(i); b.appendChild(make('span', '', t(s[2], s[3]))); b.setAttribute('aria-pressed', String(k === open));
       b.setAttribute('aria-label', t('Pasangan contoh, ', 'Sample couple, ') + t(s[2], s[3]));
       b.addEventListener('click', function () {
-        if (k === duo) return; duo = k; keep();
+        if (k === duo) return; duo = k; keep(); tryOn(); amp.inisial(initials());
         Array.prototype.forEach.call(row.querySelectorAll('[aria-pressed]'), function (o) { o.setAttribute('aria-pressed', String(o === b)); });
         load();
       });
@@ -222,40 +220,77 @@
           keep(); hp.classList.remove('is-sibuk');
           return say(t('Fotonya terlalu banyak untuk peramban ini. Coba lebih sedikit di galeri.', 'Too many photos for this browser. Try fewer in the gallery.'));
         }
-        photos(); load(partOf(p[0]));
+        closed = false; mark(); photos(); tryOn(); load(partOf(p[0]));
       }, function () { hp.classList.remove('is-sibuk'); say(t('Berkas itu tidak bisa dibuka. Coba foto JPG atau PNG.', 'That file could not be opened. Try a JPG or PNG photo.')); });
     });
     d.body.appendChild(i); i.click();
   }
 
-  /* ---------- design ---------- */
-  function designs() {
-    var row = $('#desain'), list = C.FIRST.map(C.find).filter(Boolean); row.textContent = '';
-    if (list.indexOf(th) < 0) list.unshift(th);
-    list.forEach(function (x) {
-      var b = make('button', 'ubin'), i = make('i'), im = new Image(), name = en ? x[2] : x[1];
-      im.src = window.NAWALA.cover(x, 's'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.width = 88; im.height = 112; i.appendChild(im);
-      b.appendChild(i); b.appendChild(make('span', '', name)); b.setAttribute('aria-pressed', String(x === th));
-      b.setAttribute('aria-label', name + ', ' + C.KIND[C.kind(x)][0]);
-      b.addEventListener('click', function () {
-        if (x === th) return; th = x;
-        Array.prototype.forEach.call(row.querySelectorAll('[aria-pressed]'), function (o) { o.setAttribute('aria-pressed', String(o === b)); });
-        address(); keep(); photos(); colours(); load('sampul');
-      });
-      row.appendChild(b);
-    });
-    var all = make('a', 'ubin ubin--kosong'), ic = make('i'); all.href = '../tema/' + (en ? '?lang=en' : '');
-    ic.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v7H4zM14 4h6v7h-6zM4 15h6v5H4zM14 15h6v5h-6z"/></svg>';
-    all.appendChild(ic); all.appendChild(make('span', '', t('Semua', 'See all'))); row.appendChild(all);
-    reveal(row);
+  /* ---------- design: the dial, each design tried on with the couple's own names and photo (putaran.js) ---------- */
+  var dial = null, INK = window.NAWALA_KARTU || {}, ALL = { semua: true };
+  function own() { var p = set.photos; return p.cover || p.bride || p.groom || (p.gallery || [])[0] || ''; }
+  /* an empty box shows the sample couple this design opens with */
+  function names(x) { var c = PS.couples[PS.sets[duo || PS.match(C.slug(x))][0]] || {}; return [set.bride || (c.bride || {}).short || 'Laras', set.groom || (c.groom || {}).short || 'Bima']; }
+  function card(c, x) {
+    if (x === ALL) {
+      if (!c.firstChild) { c.classList.add('ptr__kartu--semua'); c.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v7H4zM14 4h6v7h-6zM4 15h6v5H4zM14 15h6v5h-6z"/></svg>'; }
+      return;
+    }
+    var s = C.slug(x), clean = INK[s] !== undefined, pair = names(x);
+    if (!c.firstChild) {
+      var im = new Image(); im.alt = ''; im.decoding = 'async'; im.draggable = false; im.width = 300; im.height = 534;
+      im.src = clean ? '../assets/img/kartu/' + s + '.webp' : window.NAWALA.cover(x, 'm'); c.appendChild(im);
+      if (!clean) return;   /* a cover uploaded in the console already carries its own writing */
+      c.style.color = INK[s] || '#FFFDF6'; if (!INK[s]) c.classList.add('ptr__kartu--gelap');
+      var p = make('p'); p.appendChild(make('b')); p.appendChild(make('i', '', '&')); p.appendChild(make('b')); c.appendChild(p);
+      if (!PS.drawn(s)) { var ph = new Image(); ph.className = 'ptr__foto'; ph.alt = ''; ph.decoding = 'async'; ph.draggable = false; c.appendChild(ph); }
+    }
+    if (!clean) return;
+    var n = c.querySelectorAll('b'), foto = c.querySelector('.ptr__foto'), url = own() || PS.tile(duo || PS.match(s));
+    n[0].textContent = pair[0]; n[1].textContent = pair[1]; c.style.setProperty('--n', Math.max(6, pair[0].length, pair[1].length));
+    if (foto && foto.getAttribute('src') !== url) foto.src = url;
   }
+  function designs() {
+    var list = C.FIRST.map(C.find).filter(Boolean);
+    if (list.indexOf(th) < 0) list.unshift(th);
+    dial = window.NAWALA_PUTARAN($('#desain'), {
+      items: list.concat(ALL), at: th, label: t('Pilih desain', 'Choose a design'), geser: [t('Desain sebelumnya', 'Previous design'), t('Desain berikutnya', 'Next design')],
+      isi: card,
+      nama: function (x) { if (x === ALL) return [t('Semua desain', 'All designs'), t('Ketuk untuk melihat', 'Tap to see them')]; var k = C.KIND[C.kind(x)]; return [en ? x[2] : x[1], k[0] + ', ' + (en ? k[2] : k[1])]; },
+      ketuk: function (x) { if (x === ALL) location.href = $('#balik').href; },
+      pilih: function (x) {
+        if (x === ALL || x === th) return; th = x; closed = false;
+        address(); keep(); photos(); colours(); amp.inisial(initials()); load('sampul');
+      }
+    });
+    tryOn();
+  }
+  function tryOn() { $('#desain').style.setProperty('--huruf', set.font ? '"nw-' + set.font + '",Georgia,serif' : '"nw-asli",Georgia,serif'); if (dial) dial.segar(); }
+
+  /* ---------- the envelope guests open first (amplop.js) ---------- */
+  var closed = false, amp = null;   /* closed: the preview shows the envelope */
+  function initials() { return names(th).map(function (n) { return n.charAt(0).toUpperCase(); }); }
+  function envelope() {
+    amp = window.NAWALA_AMPLOP.pilihan($('#amplop'), {
+      kode: set.amplop, en: en, ini: initials(), asli: ['Nawala', 'Nawala'],
+      sasaran: function () { return { el: hp, k: parseFloat(root.style.getPropertyValue('--k')) || 1 }; },
+      pilih: function (kode, pt) { set.amplop = kode; keep(); close(true); var r = room(now); if (r) r.amplop(kode, pt); }
+    });
+  }
+  function close(on) {
+    closed = on; mark(); var r = room(now); if (!r) return;
+    r.onMasuk = function () { closed = false; mark(); };   /* they opened it themselves */
+    if (on) r.tutup(); else r.masuk();
+  }
+  function mark() { var b = $('#lihat-amplop'); b.setAttribute('aria-pressed', String(closed)); b.lastElementChild.textContent = closed ? t('Lihat isi', 'See inside') : t('Lihat amplop', 'See envelope'); }
+  $('#lihat-amplop').addEventListener('click', function () { close(!closed); });
   /* only the design stays in the address bar; names belong to the shared link */
   function address() { try { history.replaceState(null, '', '?tema=' + C.slug(th) + (en ? '&lang=en' : '')); } catch (e) {} }
 
   /* ---------- lettering and colour ---------- */
   var faced = false;
   function faces() {
-    if (faced) return; faced = true;   /* the faces are fetched only when this part is first seen */
+    if (faced) return; faced = true;   /* a face is fetched by the browser only once something in sight is written in it */
     var row = $('#huruf'), css = '@font-face{font-family:"nw-asli";src:url("../assets/fonts/fraunces.woff2") format("woff2");font-weight:100 900;font-display:swap}';
     FONTS.forEach(function (f) {
       if (f) css += '@font-face{font-family:"nw-' + f + '";src:url("../assets/fonts/ed/' + f + '.woff2") format("woff2");font-display:swap}';
@@ -263,7 +298,7 @@
       b.setAttribute('aria-pressed', String((set.font || '') === f));
       b.setAttribute('aria-label', f ? t('Huruf ', 'Lettering ') + f.replace(/-/g, ' ') : t('Huruf asli desain', "The design's own lettering"));
       b.addEventListener('click', function () {
-        set.font = f; keep(); var r = room(now); if (r) r.style(set.font, set.pal); show('sampul');
+        set.font = f; keep(); tryOn(); var r = room(now); if (r) r.style(set.font, set.pal); show('sampul');
         Array.prototype.forEach.call(row.children, function (o) { o.setAttribute('aria-pressed', String(o === b)); });
       });
       row.appendChild(b);
@@ -279,7 +314,7 @@
       if (p[0]) { var i = make('i'), c = p[0].split('-'); i.style.background = 'linear-gradient(135deg,#' + c[0] + ' 50%,#' + c[1] + ' 50%)'; b.appendChild(i); b.setAttribute('aria-label', t(p[1], p[2])); }
       b.setAttribute('aria-pressed', String((set.pal || '') === p[0]));
       b.addEventListener('click', function () {
-        set.pal = p[0]; keep(); var r = room(now); if (r) r.style(set.font, set.pal);
+        set.pal = p[0]; keep(); if (closed) close(false); var r = room(now); if (r) r.style(set.font, set.pal);
         Array.prototype.forEach.call(row.children, function (o) { o.setAttribute('aria-pressed', String(o === b)); });
       });
       row.appendChild(b);
@@ -306,9 +341,8 @@
   });
 
   /* ---------- start ---------- */
-  address(); keep(); photos(); designs(); colours(); tab('nama'); load('sampul');
-  if (matchMedia('(min-width:760px)').matches) faces();
-  matchMedia('(min-width:760px)').addEventListener('change', function (e) { if (e.matches) faces(); });
+  address(); keep(); faces(); photos(); designs(); envelope(); mark(); colours(); tab('nama'); load('sampul');
+  var had = C.FIRST.filter(C.find).length;
   /* the list in the database may hide or add designs; the one on screen stays */
-  window.NAWALA.load().then(function () { var s = C.slug(th); th = C.find(s) || th; designs(); links(); });
+  window.NAWALA.load().then(function () { var s = C.slug(th); var was = th, n = C.FIRST.filter(C.find).length; th = C.find(s) || th; if (th !== was || n !== had) designs(); links(); });
 })();
