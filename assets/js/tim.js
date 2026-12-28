@@ -371,7 +371,7 @@
     var body = $('#o-body');
     if (otab === 'ringkasan') summary(o, body);
     else if (otab === 'data') {
-      orderForm = B.form(body, o.draft, { slug: o.slug, who: function () { return token; }, onChange: function (d) { o.draft = d; o.draft_at = new Date().toISOString(); if (o.status === 'tayang') o.pending = true; call('team_order_save', { p_slug: o.slug, p_patch: { draft: d } }).catch(function () {}); head(o); } });
+      orderForm = B.form(body, o.draft, { slug: o.slug, view: function () { return { order: o, themes: themeRows() }; }, who: function () { return token; }, onChange: function (d) { o.draft = d; o.draft_at = new Date().toISOString(); if (o.status === 'tayang') o.pending = true; call('team_order_save', { p_slug: o.slug, p_patch: { draft: d } }).catch(function () {}); head(o); } });
     } else if (otab === 'tamu') guestsView(o, body);
     else previewView(o, body);
     if (otab !== 'data') orderForm = null;

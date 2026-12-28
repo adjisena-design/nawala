@@ -16,7 +16,7 @@
 (function(){var d=document.documentElement;window.NAWALA_BASE='../';
 try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('nawala-lang');if(l==='en')d.lang='en'}catch(e){}})();
 </script>
-<link rel="stylesheet" href="coba.css?v=2">
+<link rel="stylesheet" href="coba.css?v=3">
 </head>
 <body>
 
@@ -67,7 +67,8 @@ try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem
     <div class="panel" id="p-foto" data-panel="foto">
       <h2 data-en="Photos">Foto</h2>
       <div class="geser" id="foto"></div>
-      <p class="kecil" id="foto-kata" data-en="Pick several at once. They stay on this device.">Boleh pilih beberapa sekaligus. Fotonya tetap di perangkat ini.</p>
+      <div id="atur"></div>
+      <p class="kecil" id="foto-kata" data-en="Tap a photo to adjust it. Photos stay on this device.">Ketuk foto untuk mengaturnya. Fotonya tetap di perangkat ini.</p>
     </div>
     <div class="panel" id="p-gaya" data-panel="gaya">
       <h2 data-en="Lettering and colour">Huruf dan warna</h2>
@@ -87,8 +88,10 @@ try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem
 <script src="../assets/js/pintu.js?v=2" defer></script>
 <script src="pasangan.js?v=20261128c"></script>
 <script src="amplop.js?v=1"></script>
+<script src="pas.js?v=1"></script>
+<script src="atur.js?v=1"></script>
 <script src="kartu-data.js?v=1"></script>
 <script src="putaran.js?v=1"></script>
-<script src="coba.js?v=2"></script>
+<script src="coba.js?v=3"></script>
 </body>
 </html>

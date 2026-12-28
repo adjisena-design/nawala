@@ -17,6 +17,8 @@
   var msg = 'Halo Nawala, kami ' + (who ? who + ', ' : '') + 'ingin memesan undangan desain ' + name + ' (' + (klasik ? 'Klasik, Rp449rb' : 'Dunia, Rp799rb') + ').\nTanggal pernikahan: ' + when;
   if (D.amplop && window.NAWALA_AMPLOP) msg += '\nAmplop: ' + window.NAWALA_AMPLOP.kata(D.amplop);
 
+  if (window.NAWALA_PAS && NAWALA_PAS.kata(D.fit)) msg += '\nFoto: ' + NAWALA_PAS.kata(D.fit);
+
   var css = 'html{--psn:62px}' +
     '.psn{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:59;display:flex;gap:4px;padding:5px;border-radius:999px;' +
     'background:#fff;box-shadow:0 0 0 1px rgba(58,48,53,.1),0 14px 34px -16px rgba(58,48,53,.6);' +

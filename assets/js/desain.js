@@ -7,7 +7,8 @@
      opening 'nawala' | 'monogram' | 'foto' | 'tema'   never a blank envelope: Nawala, or no envelope at all
      nawala  true | false            Nawala travels with the couple; false keeps only the small Nawala at the very end
      frame  ''|<frame id>, frames {bride, groom, cover}, back 'kertas'|'aksen'|'tanpa'
-     photos {bride|groom|cover: {x, y, z, r, s, al}}   pan (0..100), zoom (1..3), turn (deg), size (.6..1.3), align l|c|r
+     photos {bride|groom|cover: {x, y, z, r, s, al, o}}   pan (0..100), zoom (1..3), turn (deg), size (.6..1.3), align l|c|r,
+            o 'atas' = the cover photo above the names; the couple's form keeps the same in draft.fit (undangan/pas.js)
      items  [{id, b, k, s, x, y, w, r, c, t, f, fs, z}]   added elements, pinned to a block (b), in % of that block
      at     ISO time of the last change (the console compares it with the publish time)
    Everything that comes in is shaped again here, so a design can never carry a foreign picture or a script. */
@@ -45,7 +46,7 @@ window.NAWALA_DESIGN = (function () {
     ['sudut-sulur', 'sudut', 'Sudut sulur', 'Vine corner', 1], ['sudut-garis', 'sudut', 'Sudut garis', 'Line corner', 1], ['sudut-bunga', 'sudut', 'Sudut bunga', 'Flower corner', 1], ['sudut-deko', 'sudut', 'Sudut deko', 'Deco corner', 1],
     ['mawar', 'bunga', 'Mawar', 'Rose', .833], ['eukaliptus', 'bunga', 'Eukaliptus', 'Eucalyptus', .615], ['ranting-zaitun', 'bunga', 'Ranting zaitun', 'Olive branch', 2.333], ['lili', 'bunga', 'Lili', 'Lily', .769],
     ['melati', 'bunga', 'Melati', 'Jasmine', 1.1], ['tulip', 'bunga', 'Tulip', 'Tulip', .615], ['bunga-liar', 'bunga', 'Bunga liar', 'Wildflowers', .923], ['anggrek', 'bunga', 'Anggrek', 'Orchid', 1],
-    ['karangan-bulat', 'bingkai', 'Karangan bulat', 'Round wreath', 1], ['lengkung-daun', 'bingkai', 'Lengkung daun', 'Leaf arch', .857], ['bingkai-oval', 'bingkai', 'Bingkai oval', 'Oval frame', .786], ['bingkai-deko', 'bingkai', 'Bingkai deko', 'Deco frame', .786],
+    ['karangan-bulat', 'bingkai', 'Karangan bulat', 'Round wreath', 1], ['lengkung-daun', 'bingkai', 'Lengkung daun', 'Leaf arch', .857], ['bingkai-oval', 'bingkai', 'Bingkai oval', 'Oval frame', .786], ['bingkai-deko', 'bingkai', 'Bingkai deko', 'Deco frame', .748],
     ['lingkaran', 'bentuk', 'Lingkaran', 'Circle', 1], ['hati', 'bentuk', 'Hati', 'Heart', 1.053], ['berlian', 'bentuk', 'Berlian', 'Diamond', 1], ['bintang-delapan', 'bentuk', 'Bintang delapan', 'Eight-point star', 1],
     ['lengkung', 'bentuk', 'Lengkung', 'Arch', .833], ['awan', 'bentuk', 'Awan', 'Cloud', 1.857],
     ['cincin', 'nikah', 'Cincin', 'Rings', 1.333], ['merpati', 'nikah', 'Merpati', 'Dove', 1.333], ['lonceng', 'nikah', 'Lonceng', 'Bells', 1], ['lilin', 'nikah', 'Lilin', 'Candle', .538],
@@ -57,9 +58,7 @@ window.NAWALA_DESIGN = (function () {
   var TEXTS = [['judul', 'Judul', 'Title', 30], ['kutipan', 'Kutipan', 'Quote', 19], ['catatan', 'Catatan kecil', 'Small note', 17]];
 
   /* ---------- Photo frames ---------- */
-  var FRAMES = [['oval', 'Oval', 'Oval'], ['lengkung', 'Lengkung', 'Arch'], ['bulat', 'Bulat', 'Circle'], ['kotak', 'Kotak lembut', 'Soft square'], ['polaroid', 'Polaroid', 'Polaroid'],
-    ['ganda', 'Cincin ganda', 'Double ring'], ['gerigi', 'Gerigi', 'Scalloped'], ['segi8', 'Segi delapan', 'Octagon'], ['wajik', 'Wajik', 'Diamond'], ['karangan', 'Karangan daun', 'Leaf wreath'],
-    ['emas', 'Lengkung emas', 'Gilded arch'], ['perangko', 'Perangko', 'Stamp']];
+  var PAS = window.NAWALA_PAS, FRAMES = PAS.FRAMES;   /* undangan/pas.js: how a photo sits in its frame */
   /* each family starts with its own frame, so themes do not all look alike */
   var FAMILY_FRAME = { foto: 'oval', bunga: 'karangan', tempat: 'lengkung', budaya: 'emas', waktu: 'ganda', hidup: 'karangan' };
   var OPENINGS = [['nawala', 'Nawala membawa surat', 'Nawala brings the letter'], ['monogram', 'Segel monogram', 'Monogram seal'], ['foto', 'Foto berdua', 'Your photo'], ['tema', 'Bunga tema', 'The theme\'s flowers']];
@@ -102,7 +101,8 @@ window.NAWALA_DESIGN = (function () {
     o.photos = {};
     ['bride', 'groom', 'cover'].forEach(function (k) {
       var p = d.photos && d.photos[k]; if (!p || typeof p !== 'object') return;
-      o.photos[k] = { x: num(p.x, 0, 100, 50), y: num(p.y, 0, 100, 50), z: num(p.z, 1, 3, 1), r: num(p.r, -45, 45, 0), s: num(p.s, .6, 1.3, 1), al: one([['l'], ['c'], ['r']], p.al, 'c') };
+      o.photos[k] = { x: num(p.x, 0, 100, 50), y: num(p.y, 0, 100, PAS.muka(k)), z: num(p.z, 1, 3, 1), r: num(p.r, -45, 45, 0), s: num(p.s, .6, 1.3, 1), al: one([['l'], ['c'], ['r']], p.al, 'c') };
+      if (k === 'cover' && p.o === 'atas') o.photos[k].o = 'atas';
     });
     o.items = (Array.isArray(d.items) ? d.items : []).slice(0, 40).map(function (it, i) {
       if (!it || typeof it !== 'object' || BLOCKS.indexOf(it.b) < 0) return null;
@@ -156,16 +156,18 @@ window.NAWALA_DESIGN = (function () {
     slots.forEach(function (s) {
       var el = s[1]; if (!el) return;
       var fr = el.classList.contains('fr') ? el : null;
-      if (!fr) { fr = document.createElement('span'); fr.className = 'fr'; el.parentNode.insertBefore(fr, el); fr.appendChild(el); }
+      /* .fr is the frame, .fr__w the window in it: the photo zooms inside the window and never grows over the frame */
+      if (!fr) { fr = document.createElement('span'); fr.className = 'fr'; el.parentNode.insertBefore(fr, el); var w = document.createElement('span'); w.className = 'fr__w'; w.appendChild(el); fr.appendChild(w); PAS.utuh(fr, el); }
       fr.setAttribute('data-slot', s[0]);
       fr.setAttribute('data-frame', frameOf(D, s[0]));
       fr.setAttribute('data-back', D.back);
-      var ini = initials(); fr.setAttribute('data-ini', s[0] === 'bride' ? ini[0] : s[0] === 'groom' ? ini[1] : ini[0] + ' & ' + ini[1]);
+      var ini = initials(); fr.firstChild.setAttribute('data-ini', s[0] === 'bride' ? ini[0] : s[0] === 'groom' ? ini[1] : ini[0] + ' & ' + ini[1]);
       var img = fr.querySelector('img'), p = D.photos[s[0]] || {}, photo = img && !/nawala-|nw-/.test(img.getAttribute('src') || '');
       fr.classList.toggle('is-photo', !!photo);
       fr.style.setProperty('--fs', p.s || 1);
       fr.setAttribute('data-al', p.al || 'c');
-      if (img && photo) { img.style.objectPosition = (p.x != null ? p.x : 50) + '% ' + (p.y != null ? p.y : 50) + '%'; img.style.transform = 'scale(' + (p.z || 1) + ') rotate(' + (p.r || 0) + 'deg)'; }
+      if (p.o) fr.setAttribute('data-o', p.o); else fr.removeAttribute('data-o');
+      if (img && photo) PAS.img(img, { x: p.x != null ? p.x : 50, y: p.y != null ? p.y : PAS.muka(s[0]), z: p.z || 1, r: p.r });
     });
   }
   function initials() {
@@ -230,7 +232,7 @@ window.NAWALA_DESIGN = (function () {
   }
   var current = norm({});
   function apply(design) {
-    var D = current = norm(design), root = document.documentElement;
+    var D = current = norm(PAS.merge(design, (window.NAWALA_INVITE || {}).fit)), root = document.documentElement;
     setVars(root, D.box);
     loadFont(D.font.judul); loadFont(D.font.teks);
     if (D.font.judul) root.style.setProperty('--display', face(D.font.judul)); else root.style.removeProperty('--display');

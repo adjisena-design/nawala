@@ -5,7 +5,7 @@
    Needs window.K (console.js) and window.NAWALA_DB (db.js). */
 window.NAWALA_BUILDER = (function () {
   'use strict';
-  var K = window.K, DB = window.NAWALA_DB, t = K.t, esc = K.esc;
+  var K = window.K, DB = window.NAWALA_DB, PAS = window.NAWALA_PAS, t = K.t, esc = K.esc;
   var GALLERY = 8;
   var ORDERS = [['pertama', 'first'], ['kedua', 'second'], ['ketiga', 'third'], ['keempat', 'fourth'], ['kelima', 'fifth'], ['bungsu', 'youngest'], ['tunggal', 'only']];
   var KINDS = [['akad', 'Akad nikah', 'Akad nikah'], ['pemberkatan', 'Pemberkatan', 'Holy matrimony'], ['resepsi', 'Resepsi', 'Reception'], ['lain', 'Acara lain', 'Another event']];
@@ -38,6 +38,7 @@ window.NAWALA_BUILDER = (function () {
     var ph = obj(d.photos);
     b.photos = { cover: DB.isMedia(ph.cover) ? ph.cover : '', bride: DB.isMedia(ph.bride) ? ph.bride : '', groom: DB.isMedia(ph.groom) ? ph.groom : '', side: DB.isMedia(ph.side) ? ph.side : '',
       gallery: arr(ph.gallery).filter(DB.isMedia).slice(0, GALLERY) };
+    if (d.fit && typeof d.fit === 'object') b.fit = PAS.norm(d.fit);   /* how each photo sits in its frame (undangan/pas.js) */
     /* the design (undangan/sunting.html) travels with the draft; the invitation shapes it again (assets/js/desain.js) */
     if (d.design && typeof d.design === 'object' && !Array.isArray(d.design)) b.design = d.design;
     return b;
@@ -98,7 +99,8 @@ window.NAWALA_BUILDER = (function () {
       wishes: [],
       photos: { cover: d.photos.cover, bride: d.photos.bride, groom: d.photos.groom, side: d.photos.side, gallery: d.photos.gallery.slice() },
       design: d.design || undefined,
-      amplop: d.amplop || undefined
+      amplop: d.amplop || undefined,
+      fit: d.fit || undefined
     };
     if (!out.events.length && preview) out.events = [{ kind: 'reception', start: '10:00', end: '12:00', place: '(tempat acara)', address: '', map: '' }];
     if (d.dress.note || d.dress.colours.length) out.dress = { note: pair(d.dress.note), colours: d.dress.colours.map(function (c) { return [c.hex, c.name || c.hex, c.name || c.hex]; }) };
@@ -152,7 +154,7 @@ window.NAWALA_BUILDER = (function () {
   function slot(key, url, label, wide) {
     return '<div class="ph' + (wide ? ' ph--wide' : '') + '"><div class="ph__img">' + (url ? '<img src="' + esc(url) + '" alt="" loading="lazy">' : '<span>' + t('Belum ada foto', 'No photo yet') + '</span>') + '</div>' +
       '<b>' + label + '</b><span class="ph__acts"><label class="btn btn--line btn--sm">' + (url ? t('Ganti', 'Replace') : t('Pilih foto', 'Choose a photo')) +
-      '<input type="file" accept="image/*" data-photo="' + key + '" hidden></label>' + (url ? '<button type="button" class="btn btn--line btn--sm" data-unphoto="' + key + '">' + t('Hapus', 'Remove') + '</button>' : '') + '</span></div>';
+      '<input type="file" accept="image/*" data-photo="' + key + '" hidden></label>' + (url && key !== 'side' ? '<button type="button" class="btn btn--line btn--sm" data-atur="' + key + '">' + t('Atur', 'Adjust') + '</button>' : '') + (url ? '<button type="button" class="btn btn--line btn--sm" data-unphoto="' + key + '">' + t('Hapus', 'Remove') + '</button>' : '') + '</span></div>';
   }
 
   /* the envelope choices are only fetched where the form is */
@@ -164,6 +166,34 @@ window.NAWALA_BUILDER = (function () {
       s.onload = function () { ok(window.NAWALA_AMPLOP); }; s.onerror = function () { amplopP = null; no(); }; document.head.appendChild(s);
     }));
   }
+  /* the controls for one photo beside the running invitation (undangan/atur.js), fetched when first asked for */
+  var aturP = null;
+  function aturLoad() {
+    return aturP || (aturP = new Promise(function (ok, no) {
+      var s = document.createElement('script'); s.src = (window.NAWALA_BASE || '../') + 'undangan/atur.js?v=1';
+      s.onload = ok; s.onerror = function () { aturP = null; no(); }; document.head.appendChild(s);
+    }));
+  }
+  function aturOpen(key, d, opts, changed) {
+    var v = opts.view && opts.view(), base = window.NAWALA_BASE || '../'; if (!v) return;
+    aturLoad().then(function () {
+      var fit = d.fit = PAS.dari(d.design, d.fit), dl = document.createElement('dialog'); dl.className = 'pop aturd'; dl.setAttribute('aria-label', t('Atur foto', 'Adjust the photo'));
+      dl.innerHTML = '<div class="pop__box"><div class="aturd__lihat"><div class="aturd__hp"><iframe title="' + t('Undangan kalian', 'Your invitation') + '"></iframe></div></div><div class="aturd__alat"></div></div>';
+      document.body.appendChild(dl);
+      var fr = K.$('iframe', dl), see = K.$('.aturd__lihat', dl);
+      /* everything on: the gallery can be set even when the order's level does not show it yet */
+      var c = compile(d, Object.assign({}, v.order, { level: 3 }), v.themes, true), a;
+      try { localStorage.setItem('nawala-preview', JSON.stringify(c.data)); } catch (e) {}
+      a = window.NAWALA_ATUR(K.$('.aturd__alat', dl), { en: K.lang() === 'en', base: base, fit: fit, klasik: function () { return c.route === 'dasar'; }, ubah: changed, selesai: function () { dl.close(); } });
+      fr.addEventListener('load', function () { if (!fr.contentWindow.NAWALA_PAS) return; a.pasang(fr.contentWindow); a.pilih(key); setTimeout(function () { if (dl.open) fr.contentWindow.NAWALA_PAS.pilih(key, 'langsung'); fr.classList.add('is-on'); }, 350); });
+      fr.src = base + 'undangan/' + (c.route === 'dasar' ? 'dasar.html' : '') + '?preview=1&atur=1&lang=' + K.lang() + '&n=' + Date.now();
+      function size() { if (see.clientHeight) see.style.setProperty('--k', Math.max(.2, Math.min(1, (see.clientHeight - 16) / 844, (see.clientWidth - 16) / 390)).toFixed(4)); }
+      var ro = window.ResizeObserver ? new ResizeObserver(size) : null; if (ro) ro.observe(see);
+      dl.addEventListener('close', function () { if (ro) ro.disconnect(); dl.remove(); });
+      dl.showModal(); size();
+    }, function () { K.toast(t('Belum bisa dibuka. Periksa sambungan, lalu coba lagi.', 'It could not be opened. Check the connection and try again.')); });
+  }
+
   function form(box, draft, opts) {
     var d = norm(draft), saveTimer = 0;
     function changed() { clearTimeout(saveTimer); saveTimer = setTimeout(function () { opts.onChange(d); }, 800); say(); }
@@ -194,7 +224,7 @@ window.NAWALA_BUILDER = (function () {
               f(p + '.address', t('Alamat', 'Address'), { max: 160, wide: true }) +
               f(p + '.map', t('Tautan Google Maps', 'Google Maps link'), { max: 400, wide: true, ph: 'https://maps.app.goo.gl/...', hint: t('Boleh dikosongkan: peta dicari dari alamat.', 'May stay empty: the map is found from the address.') });
           }, t('Tambah acara', 'Add an event'), 4) + '</section>' +
-        '<section class="bf__sec"><h3>' + t('Foto', 'Photos') + '</h3><p class="small muted">' + t('Foto diperkecil otomatis sebelum dikirim. Ruang yang kosong diisi Nawala.', 'Photos are made smaller before they are sent. Empty spaces show Nawala.') + '</p>' +
+        '<section class="bf__sec"><h3>' + t('Foto', 'Photos') + '</h3><p class="small muted">' + t('Foto diperkecil otomatis sebelum dikirim. Ruang yang kosong diisi Nawala. Ketuk Atur untuk memperbesar, menggeser, atau mengganti bentuk bingkainya.', 'Photos are made smaller before they are sent. Empty spaces show Nawala. Tap Adjust to zoom, move or reshape a photo.') + '</p>' +
           '<div class="ph-grid">' + slot('cover', d.photos.cover, t('Sampul, berdua', 'Cover, the two of you'), true) +
           slot('bride', d.photos.bride, t('Mempelai wanita', 'The bride')) + slot('groom', d.photos.groom, t('Mempelai pria', 'The groom')) +
           slot('side', d.photos.side, t('Gambar di samping undangan (layar komputer, mendatar)', 'Picture beside the invitation (computer screens, landscape)'), true) + '</div>' +
@@ -232,6 +262,7 @@ window.NAWALA_BUILDER = (function () {
     });
     box.addEventListener('change', function (e) { if (e.target.matches && e.target.matches('select[data-k]')) { set(e.target.getAttribute('data-k'), e.target.value); draw(); changed(); } });
     box.addEventListener('click', function (e) {
+      var at = e.target.closest('[data-atur]'); if (at) return aturOpen(at.getAttribute('data-atur').replace('gallery.', 'g'), d, opts, changed);
       var a = e.target.closest('[data-add]'), x = e.target.closest('[data-del]'), u = e.target.closest('[data-unphoto]');
       if (a) {
         var k = a.getAttribute('data-add'), l = get(k);
@@ -241,7 +272,7 @@ window.NAWALA_BUILDER = (function () {
         var p = x.getAttribute('data-del').split('.'), i = +p.pop(); get(p.join('.')).splice(i, 1); draw(); changed();
       } else if (u) {
         var q = u.getAttribute('data-unphoto');
-        if (q.indexOf('gallery.') === 0) d.photos.gallery.splice(+q.split('.')[1], 1); else d.photos[q] = '';
+        if (q.indexOf('gallery.') === 0) { d.photos.gallery.splice(+q.split('.')[1], 1); if (d.fit && d.fit.g) d.fit.g.splice(+q.split('.')[1], 1); } else { d.photos[q] = ''; PAS.lupa(d.fit, q); }
         draw(); changed();
       }
     });
@@ -257,8 +288,8 @@ window.NAWALA_BUILDER = (function () {
             return DB.put(opts.who(), 'inv', opts.slug, [{ blob: blob }]).then(function (base) {
               var url = base + (blob.type === 'image/jpeg' ? '.jpg' : '.webp');
               if (key === 'gallery.new') d.photos.gallery.push(url);
-              else if (key.indexOf('gallery.') === 0) d.photos.gallery[+key.split('.')[1]] = url;
-              else d.photos[key] = url;
+              else if (key.indexOf('gallery.') === 0) { d.photos.gallery[+key.split('.')[1]] = url; PAS.lupa(d.fit, 'g' + key.split('.')[1]); }
+              else { d.photos[key] = url; d.fit = PAS.dari(d.design, d.fit); PAS.lupa(d.fit, key); }
             });
           });
         });
@@ -268,6 +299,8 @@ window.NAWALA_BUILDER = (function () {
         draw(); K.toast(t('Foto belum bisa dikirim. Periksa sambungan, lalu coba lagi.', 'The photo could not be sent. Check the connection and try again.'));
       });
     });
+    /* the frames chosen in the Ruang Imajinasi on this device are where the couple's own form starts */
+    if (opts.pasangan && !d.fit && !(d.design && d.design.at)) try { var tata = localStorage.getItem('nawala-tata'); if (tata) { d.fit = PAS.baca(tata, PAS.norm()); changed(); } } catch (e) {}
     draw();
     return { get: function () { return d; }, redraw: draw, flush: function () { clearTimeout(saveTimer); opts.onChange(d); } };
   }

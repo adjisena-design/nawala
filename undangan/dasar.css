@@ -455,8 +455,9 @@ fieldset.field{border:0;margin:0;padding:0;min-width:0}
 .fr[data-al="r"]{align-self:flex-end;margin-right:6%}
 .fr[data-back="aksen"]{--bk:var(--accent-wash)}
 .fr[data-back="tanpa"]{--bk:transparent}
-.fr > img{position:absolute;inset:0;width:100%!important;height:100%!important;margin:0!important;padding:0!important;box-shadow:none!important;border-radius:inherit!important;background:var(--bk)!important;object-fit:cover;animation:none!important;transform-origin:50% 50%}
-.fr:not(.is-photo) > img{object-fit:contain;padding:9% 5% 7%!important;transform:none!important}
+.fr__w{position:absolute;inset:0;display:block;overflow:hidden;border-radius:inherit;background:var(--bk)}
+.fr__w > img{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none;margin:0!important;padding:0!important;box-shadow:none!important;border-radius:0!important;background:none!important;object-fit:cover;animation:none!important}
+.fr:not(.is-photo) .fr__w > img{object-fit:contain;padding:9% 5% 7%!important;transform:none!important}
 .fr{border-radius:50%;overflow:hidden;background:var(--bk);box-shadow:0 0 0 5px var(--paper),0 0 0 7px var(--ring),0 18px 30px -16px rgba(0,0,0,.5)}
 .fr[data-frame="lengkung"]{border-radius:999px 999px 18px 18px}
 .fr[data-frame="bulat"]{aspect-ratio:1}
@@ -467,14 +468,22 @@ fieldset.field{border:0;margin:0;padding:0;min-width:0}
 .fr[data-frame="segi8"]{border-radius:0;box-shadow:none;clip-path:polygon(30% 0,70% 0,100% 22%,100% 78%,70% 100%,30% 100%,0 78%,0 22%)}
 .fr[data-frame="wajik"]{aspect-ratio:1;border-radius:0;box-shadow:none;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);width:calc(min(64%,250px) * var(--fs,1))}
 .fr[data-frame="karangan"]{aspect-ratio:1;overflow:visible;box-shadow:none;background:none}
-.fr[data-frame="karangan"] > img{inset:10%;width:80%!important;height:80%!important;border-radius:50%!important;box-shadow:0 0 0 4px var(--paper)!important}
+.fr[data-frame="karangan"] .fr__w{inset:11.5%;border-radius:50%;box-shadow:0 0 0 3px var(--paper)}
 .fr[data-frame="karangan"]::after{content:"";position:absolute;inset:-4%;background:var(--accent);-webkit-mask:url("../assets/el/karangan-bulat.svg") center/contain no-repeat;mask:url("../assets/el/karangan-bulat.svg") center/contain no-repeat;pointer-events:none}
-.fr[data-frame="emas"]{border-radius:999px 999px 8px 8px;overflow:visible;box-shadow:none;background:none}
-.fr[data-frame="emas"] > img{border-radius:999px 999px 8px 8px!important;box-shadow:0 0 0 4px var(--paper),0 18px 30px -16px rgba(0,0,0,.5)!important}
-.fr[data-frame="emas"]::after{content:"";position:absolute;inset:-9% -9% -4%;background:var(--accent);-webkit-mask:url("../assets/el/bingkai-deko.svg") center/100% 100% no-repeat;mask:url("../assets/el/bingkai-deko.svg") center/100% 100% no-repeat;pointer-events:none}
-.fr[data-frame="perangko"]{border-radius:0;aspect-ratio:4/5;box-shadow:none;padding:9px;background:#FFFDF8;-webkit-mask:radial-gradient(circle 6px at 6px 6px,transparent 98%,#000) -6px -6px/16px 16px;mask:radial-gradient(circle 6px at 6px 6px,transparent 98%,#000) -6px -6px/16px 16px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.3))}
-.fr[data-frame="perangko"] > img{inset:9px;width:calc(100% - 18px)!important;height:calc(100% - 18px)!important}
+/* the gilding stands around the window, never over the photo: a double line in an arch (bingkai-emas.svg, 200 x 232) */
+.fr[data-frame="emas"]{aspect-ratio:200/232;border-radius:0;overflow:visible;box-shadow:none;background:none;width:calc(min(66%,258px) * var(--fs,1))}
+.fr[data-frame="emas"] .fr__w{inset:8.7% 10% 4.4%;border-radius:999px 999px 3px 3px;box-shadow:0 0 0 3px var(--paper),0 18px 30px -16px rgba(0,0,0,.5)}
+.fr[data-frame="emas"]::before{content:"";position:absolute;inset:0;background:var(--accent);-webkit-mask:url("../assets/el/bingkai-emas.svg") center/100% 100% no-repeat;mask:url("../assets/el/bingkai-emas.svg") center/100% 100% no-repeat;pointer-events:none}
+.fr[data-frame="utuh"]{aspect-ratio:var(--ar,3/4);border-radius:18px}
+.fr[data-frame="perangko"]{border-radius:0;aspect-ratio:4/5;box-shadow:none;background:#FFFDF8;-webkit-mask:linear-gradient(#000 0 0) center/calc(100% - 9px) calc(100% - 9px) no-repeat,radial-gradient(farthest-side,#000 96%,transparent) 0 0/10px 10px round;mask:linear-gradient(#000 0 0) center/calc(100% - 9px) calc(100% - 9px) no-repeat,radial-gradient(farthest-side,#000 96%,transparent) 0 0/10px 10px round;filter:drop-shadow(0 10px 14px rgba(0,0,0,.3))}
+.fr[data-frame="perangko"] .fr__w{inset:14px}
 .cover > .fr{margin:1.2rem auto 0;width:calc(min(64%,250px,24svh) * var(--fs,1))}
+.cover > .fr[data-frame="emas"]{margin-top:.6rem;width:calc(min(74%,290px,29svh) * var(--fs,1))}
+.cover > .fr[data-frame="utuh"]{width:calc(min(64%,250px,28svh * var(--ar,.75)) * var(--fs,1))}
+/* the photo first, then the names */
+.cover > .fr[data-o="atas"]{order:-1;margin:0 auto 1.4rem}
+.cover:has(> .fr[data-o="atas"])::before{top:26vh;height:50vh}
+[data-art="hidup"]:has(.cover > .fr[data-o="atas"]) .hd-hero{opacity:.28}   /* the names now stand where the bouquet is */
 /* names, photo, Nawala and the guest's card all stand on the first screen, above the menu (and the order bar on a sample) */
 .cover:has(> .fr) .flap{width:min(34vw,150px);margin-top:1.2vh}
 .has-psn .cover{padding-bottom:calc(var(--bar) + 1.6rem + var(--psn,0px))}
@@ -484,8 +493,8 @@ fieldset.field{border:0;margin:0;padding:0;min-width:0}
 
 /* without Nawala: the couple's frames show their initials when there is no photo yet; the small Nawala at the end stays */
 .no-nawala .flap-wrap,.no-nawala .duo{display:none}
-.no-nawala .fr:not(.is-photo) > img{opacity:0}
-.no-nawala .fr:not(.is-photo)::before{content:attr(data-ini);position:absolute;inset:0;display:grid;place-items:center;font:500 2.6rem/1 var(--display);color:var(--accent)}
+.no-nawala .fr:not(.is-photo) .fr__w > img{opacity:0}
+.no-nawala .fr:not(.is-photo) .fr__w::before{content:attr(data-ini);position:absolute;inset:0;display:grid;place-items:center;font:500 2.6rem/1 var(--display);color:var(--accent)}
 
 /* Openings that stand in for Nawala (never a blank envelope) */
 html[data-open]:not([data-open="nawala"]) .env,html[data-open]:not([data-open="nawala"]) .gate__open,html[data-open]:not([data-open="nawala"]) .gate__hearts{display:none}
@@ -501,7 +510,7 @@ html[data-open]:not([data-open="nawala"]) .env,html[data-open]:not([data-open="n
 .gate.is-turn .mono__half--r{transform:translateX(26%) rotate(14deg);opacity:0}
 .gate.is-turn .mono b{opacity:0}
 .gphoto{width:min(64vw,270px);aspect-ratio:4/5;border-radius:999px 999px 24px 24px;overflow:hidden;background:var(--paper-2);box-shadow:0 0 0 6px var(--paper),0 0 0 8px var(--accent-soft),0 24px 34px -16px rgba(0,0,0,.5);display:grid;place-items:center}
-.gphoto img{width:100%;height:100%;object-fit:cover}
+.gphoto img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
 .gate.is-turn .gate__alt{transform:translate(-50%,-56%) scale(1.25);opacity:0}
 .gflow{position:relative;width:min(70vw,300px);aspect-ratio:1;display:grid;place-items:center}
 .gflow::before{content:"";position:absolute;inset:16%;border-radius:50%;background:var(--paper);box-shadow:0 20px 30px -16px rgba(0,0,0,.45)}
@@ -538,7 +547,7 @@ html:not([data-art="lukis"]) .gflow i{background:var(--accent);-webkit-mask:url(
 @media (prefers-reduced-motion:reduce){#sheet-x{animation:none}}
 
 /* Photographs of the couple in the gallery (live invitations and the sample couples, 28 Nov 2026): fill the frame */
-.shot--photo img.ph{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;filter:none}
+.shot--photo img.ph{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;filter:none}
 
 /* The names on the closed letter: the mist has to sit above the picture, so the head is its own layer. */
 .gate__head{isolation:isolate}

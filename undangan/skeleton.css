@@ -567,9 +567,20 @@ dialog::backdrop{background:rgba(8,18,12,.8)}
 
 /* Photographs of the couple (live invitations and the sample couples, 28 Nov 2026) in Nawala's place: an arched
    portrait on each person's step, a lying picture on the closing step, gallery frames filled. Nothing moves. */
-.person > img.portrait{width:auto;height:clamp(170px,34vh,300px);aspect-ratio:3/4;object-fit:cover;object-position:50% 16%;border-radius:999px 999px 20px 20px;
-  box-shadow:0 0 0 3px rgba(255,255,255,.88),0 22px 34px -18px rgba(0,0,0,.6);filter:none;animation:none}
-.duo--photo{margin-bottom:-1.1rem}
-.duo.duo--photo img.portrait--wide{width:min(88%,340px);height:auto;aspect-ratio:16/10;margin:0;object-fit:cover;object-position:var(--side-pos,50% 40%);border-radius:20px;
-  box-shadow:0 0 0 3px rgba(255,255,255,.88),0 22px 34px -18px rgba(0,0,0,.6);filter:none;animation:none}
+/* .pf is the frame, the photo fills and zooms inside it (pas.js: --fs size, data-al side, data-frame shape) */
+.pf{position:relative;z-index:1;flex:none;display:block;overflow:hidden;box-sizing:border-box;height:calc(clamp(170px,34vh,300px)*var(--fs,1));aspect-ratio:3/4;margin-bottom:-1.6rem;border-radius:999px 999px 20px 20px;
+  box-shadow:0 0 0 3px rgba(255,255,255,.88),0 22px 34px -18px rgba(0,0,0,.6)}
+.pf img.portrait{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none;margin:0!important;object-fit:cover;object-position:50% 6%;filter:none;animation:none!important}
+.pf--wide{width:calc(min(88%,340px)*var(--fs,1));height:auto;aspect-ratio:16/10;margin:0;border-radius:20px}
+.pf--wide img.portrait{object-position:var(--side-pos,50% 20%)}
+.pf[data-frame]{height:calc(clamp(170px,34vh,300px)*var(--fs,1));width:auto}
+.pf--wide[data-frame]{height:calc(clamp(150px,27vh,240px)*var(--fs,1))}
+.pf[data-frame="oval"]{border-radius:50%;aspect-ratio:3/3.7}
+.pf[data-frame="lengkung"]{border-radius:999px 999px 20px 20px;aspect-ratio:3/4}
+.pf[data-frame="bulat"]{border-radius:50%;aspect-ratio:1}
+.pf[data-frame="kotak"]{border-radius:26px;aspect-ratio:4/5}
+.pf[data-frame="utuh"]{border-radius:18px;aspect-ratio:var(--ar,3/4);height:min(calc(clamp(170px,34vh,300px)*var(--fs,1)),calc(300px*var(--fs,1)/var(--ar,.75)))}
+.person > .pf[data-al="l"]{align-self:flex-start;margin-left:6%}.person > .pf[data-al="r"]{align-self:flex-end;margin-right:6%}
+.duo--photo:has(> [data-al="l"]){justify-content:flex-start;align-self:stretch;padding-left:4%}.duo--photo:has(> [data-al="r"]){justify-content:flex-end;align-self:stretch;padding-right:4%}
+.duo--photo{margin-bottom:-1.1rem;width:100%}
 .shot--photo img.ph{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;filter:none}

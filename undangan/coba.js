@@ -3,12 +3,13 @@
    - The preview is the real invitation in a frame (?coba=1, see imajinasi.js). Names, lettering and colour change inside
      it; a photo, a date, a couple or another design loads a second frame behind the first and fades over, at the same place.
    - Everything lives in this tab (sessionStorage "nawala-imajinasi", "nawala-pasangan"); photos never leave the device.
-   - A shared link carries the design, names, date, lettering, colour, envelope and sample couple (tema, b, g, t, h, w, p, a), never the
-     photos. The order message on WhatsApp ends with the same link, so we open exactly what the couple saw. */
+   - A photo is set in its frame here too: zoom, size, shape, place (atur.js, pas.js); dragged right in the preview.
+   - A shared link carries the design, names, date, lettering, colour, envelope, sample couple and the photo frames
+     (tema, b, g, t, h, w, p, a, f), never the photos. The order message on WhatsApp ends with the same link, so we open exactly what the couple saw. */
 (function () {
   'use strict';
   var d = document, root = d.documentElement, en = root.lang === 'en';
-  var C = window.NAWALA_PILIHAN, PS = window.NAWALA_PASANGAN, KEY = 'nawala-imajinasi';
+  var C = window.NAWALA_PILIHAN, PS = window.NAWALA_PASANGAN, PAS = window.NAWALA_PAS, KEY = 'nawala-imajinasi';
   function $(s) { return d.querySelector(s); }
   function $$(s) { return Array.prototype.slice.call(d.querySelectorAll(s)); }
   function t(id, e) { return en ? e : id; }
@@ -37,6 +38,8 @@
   if (FONTS.indexOf(q.get('h')) > 0) set.font = q.get('h');
   if (palOk(q.get('w'))) set.pal = q.get('w');
   if (window.NAWALA_AMPLOP.baca(q.get('a'))) set.amplop = q.get('a');
+  if (!set.fit || typeof set.fit !== 'object') set.fit = {};
+  set.fit = PAS.norm(set.fit); if (q.get('f')) PAS.baca(q.get('f'), set.fit);
   if (PS.sets[q.get('p')]) duo = q.get('p');
   if (!PS.sets[duo]) duo = null;
   var th = C.find((q.get('tema') || '').toLowerCase()) || C.find('sage');
@@ -50,6 +53,7 @@
     try {
       if (duo) sessionStorage.setItem(PS.KEY, duo); else sessionStorage.removeItem(PS.KEY);
       sessionStorage.setItem('nawala-coba', JSON.stringify({ b: set.bride || '', g: set.groom || '' }));   /* the home page's names box reads this */
+      if (PAS.kode(set.fit)) localStorage.setItem('nawala-tata', PAS.kode(set.fit)); else localStorage.removeItem('nawala-tata');   /* the form of their order starts from these frames (builder.js) */
     } catch (e) {}
     links();
     return full;
@@ -64,6 +68,7 @@
     var o = new URLSearchParams(); o.set('tema', C.slug(th));
     if (set.bride) o.set('b', set.bride); if (set.groom) o.set('g', set.groom); if (set.date) o.set('t', set.date);
     if (set.font) o.set('h', set.font); if (set.pal && C.kind(th) === 'klasik') o.set('w', set.pal); if (duo) o.set('p', duo); if (set.amplop) o.set('a', set.amplop);
+    if (PAS.kode(set.fit)) o.set('f', PAS.kode(set.fit));
     if (en) o.set('lang', 'en');
     return location.origin + location.pathname + '?' + o.toString();
   }
@@ -75,7 +80,7 @@
     $('#penuh').href = page() + '?tema=' + encodeURIComponent(C.kit(th)) + '&to=' + encodeURIComponent(t('Nama Tamu', 'Guest Name')) + (en ? '&lang=en' : '');
     $('#balik').href = '../tema/' + (en ? '?lang=en' : '');
     var nice = set.date ? new Date(set.date + 'T00:00:00Z').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
-    $('#pesan').href = C.wa('Halo Nawala, kami ' + (w ? w + ', ' : '') + 'ingin memesan undangan desain ' + th[1] + ' (' + k[0] + ').\nTanggal pernikahan: ' + nice + (set.amplop ? '\nAmplop: ' + window.NAWALA_AMPLOP.kata(set.amplop) : '') + '\nPilihan kami: ' + shared());
+    $('#pesan').href = C.wa('Halo Nawala, kami ' + (w ? w + ', ' : '') + 'ingin memesan undangan desain ' + th[1] + ' (' + k[0] + ').\nTanggal pernikahan: ' + nice + (set.amplop ? '\nAmplop: ' + window.NAWALA_AMPLOP.kata(set.amplop) : '') + (PAS.kata(set.fit) ? '\nFoto: ' + PAS.kata(set.fit) : '') + '\nPilihan kami: ' + shared());
   }
 
   /* ---------- the preview ---------- */
@@ -97,6 +102,7 @@
         if (r) r.go(place);   /* lazy pictures may have moved the page */
         f.classList.add('is-on'); hp.classList.remove('is-sibuk');
         var was = now; now = f; coming = null; if (closed) close(true);
+        if (r) { atur.pasang(f.contentWindow); if (nanti) { atur.pilih(nanti); nanti = ''; } if (atur.buka()) open(); else d.body.classList.remove('is-atur'); }
         if (was) setTimeout(function () { was.remove(); }, 550);
       }, 260);
     });
@@ -120,6 +126,7 @@
   /* ---------- tabs (phone only; from 760px every part is open) ---------- */
   var tabs = $$('#tab button'), wide = matchMedia('(min-width:760px)');
   function tab(name, focus) {
+    if (name !== 'foto' && atur.buka()) selesai();
     tabs.forEach(function (b) {
       var on = b.getAttribute('data-tab') === name; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus();
     });
@@ -159,18 +166,21 @@
   function partOf(k) { return k === 'gallery' ? 'galeri' : k === 'groom' && C.kind(th) === 'dunia' ? 'mempelai-pria' : k === 'cover' ? (C.kind(th) === 'dunia' ? 'penutup' : 'sampul') : 'mempelai'; }
   function photos() {
     var row = $('#foto'); row.textContent = '';
+    var at = make('button', 'ubin ubin--atur'), ai = make('i'); ai.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.5V17h14.5M2.5 7H17v14.5"/></svg>';
+    at.appendChild(ai); at.appendChild(make('span', '', t('Atur letak', 'Adjust'))); at.setAttribute('aria-label', t('Atur ukuran dan letak foto', 'Adjust photo size and place'));
+    at.addEventListener('click', function () { setel('cover'); }); row.appendChild(at);
     PLACES.forEach(function (p) {
       var v = p[0] === 'gallery' ? (set.photos.gallery || [])[0] : set.photos[p[0]], n = (set.photos.gallery || []).length;
       var b = make('button', 'ubin' + (v ? '' : ' ubin--kosong')), i = make('i'), name = t(p[1][0], p[1][1]);
       if (v) i.style.backgroundImage = 'url(' + v + ')'; else i.innerHTML = PLUS;
       b.appendChild(i); b.appendChild(make('span', '', p[0] === 'gallery' && n ? name + ' (' + n + ')' : name));
-      b.setAttribute('aria-label', (v ? t('Ganti foto: ', 'Change photo: ') : t('Tambah foto: ', 'Add photo: ')) + name);
-      b.addEventListener('click', function () { choose(p); });
+      b.setAttribute('aria-label', (v ? t('Atur foto: ', 'Adjust photo: ') : t('Tambah foto: ', 'Add photo: ')) + name);
+      b.addEventListener('click', function () { if (v) setel(p[0] === 'gallery' ? 'g0' : p[0]); else choose(p); });
       row.appendChild(b);
     });
     if (hasPhotos()) {
       var x = make('button', 'lepas', t('Hapus foto kami', 'Remove our photos'));
-      x.addEventListener('click', function () { set.photos = {}; keep(); photos(); tryOn(); load(); });
+      x.addEventListener('click', function () { set.photos = {}; forget(); keep(); photos(); tryOn(); load(); });
       row.appendChild(x);
       return;   /* with photos of their own the sample couples have no place */
     }
@@ -182,13 +192,35 @@
       b.appendChild(i); b.appendChild(make('span', '', t(s[2], s[3]))); b.setAttribute('aria-pressed', String(k === open));
       b.setAttribute('aria-label', t('Pasangan contoh, ', 'Sample couple, ') + t(s[2], s[3]));
       b.addEventListener('click', function () {
-        if (k === duo) return; duo = k; keep(); tryOn(); amp.inisial(initials());
+        if (k === duo) return; duo = k; forget(); keep(); tryOn(); amp.inisial(initials());
         Array.prototype.forEach.call(row.querySelectorAll('[aria-pressed]'), function (o) { o.setAttribute('aria-pressed', String(o === b)); });
         load();
       });
       row.appendChild(b);
     });
   }
+  function forget() { ['cover', 'bride', 'groom', 'galeri'].forEach(function (k) { PAS.lupa(set.fit, k); }); }
+
+  /* ---------- one photo in its frame: the controls take the panel's place, the photo is dragged in the preview ---------- */
+  var atur = window.NAWALA_ATUR($('#atur'), {
+    en: en, fit: set.fit, klasik: function () { return C.kind(th) === 'klasik'; },
+    ubah: function () { keep(); },
+    dipilih: function () { open(); },
+    ganti: function (k) {   /* one photo of their own gallery is replaced alone */
+      var g = /^g(\d)$/.exec(k); choose(PLACES.filter(function (p) { return p[0] === (g ? 'gallery' : k); })[0], g && (set.photos.gallery || [])[+g[1]] ? +g[1] : -1);
+    },
+    selesai: function () { selesai(); }
+  });
+  function open() {
+    if (!dikatakan) { dikatakan = true; say(t('Geser fotonya langsung di undangan. Cubit untuk memperbesar.', 'Drag the photo right in the invitation. Pinch to zoom.')); }
+    if (!d.body.classList.contains('is-atur')) { if (!wide.matches) tab('foto'); d.body.classList.add('is-atur'); }
+    /* the hint stands just above the controls, clear of the photo */
+    requestAnimationFrame(function () { $('#kabar').style.setProperty('--pb', (wide.matches ? 0 : $('#p-foto').offsetHeight) + 'px'); });
+    if (wide.matches) $('#p-foto').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  function setel(k) { if (closed) close(false); open(); if (room(now) && !coming) atur.pilih(k); else nanti = k; }
+  var dikatakan = false, nanti = '';   /* a photo just added: its controls open once the invitation shows it */
+  function selesai() { d.body.classList.remove('is-atur'); nanti = ''; atur.tutup(); keep(); photos(); }
   function shrink(file, max) {
     return new Promise(function (ok, no) {
       var im = new Image(), url = URL.createObjectURL(file);
@@ -202,14 +234,17 @@
       im.src = url;
     });
   }
-  function choose(p) {
-    var i = make('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = true; i.hidden = true;
+  function choose(p, one) {
+    one = one > -1 ? one : -1;
+    var i = make('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = one < 0; i.hidden = true;
     i.addEventListener('change', function () {
       var files = Array.prototype.slice.call(i.files || [], 0, p[0] === 'gallery' ? 6 : 9); i.remove(); if (!files.length) return;
       hp.classList.add('is-sibuk');
       Promise.all(files.map(function (f) { return shrink(f, p[2]); })).then(function (urls) {
         var before = JSON.stringify(set.photos);
-        if (p[0] === 'gallery') set.photos.gallery = urls;
+        PAS.lupa(set.fit, one > -1 ? 'g' + one : p[0] === 'gallery' ? 'galeri' : p[0]);
+        if (one > -1) set.photos.gallery[one] = urls[0];
+        else if (p[0] === 'gallery') set.photos.gallery = urls;
         else {   /* the first goes where they tapped, the rest into the places still empty, then the gallery */
           set.photos[p[0]] = urls.shift();
           ['cover', 'bride', 'groom'].forEach(function (k) { if (urls.length && !set.photos[k]) set.photos[k] = urls.shift(); });
@@ -220,7 +255,7 @@
           keep(); hp.classList.remove('is-sibuk');
           return say(t('Fotonya terlalu banyak untuk peramban ini. Coba lebih sedikit di galeri.', 'Too many photos for this browser. Try fewer in the gallery.'));
         }
-        closed = false; mark(); photos(); tryOn(); load(partOf(p[0]));
+        closed = false; mark(); photos(); tryOn(); nanti = p[0] === 'gallery' ? 'g' + Math.max(0, one) : p[0]; load(partOf(p[0]));
       }, function () { hp.classList.remove('is-sibuk'); say(t('Berkas itu tidak bisa dibuka. Coba foto JPG atau PNG.', 'That file could not be opened. Try a JPG or PNG photo.')); });
     });
     d.body.appendChild(i); i.click();

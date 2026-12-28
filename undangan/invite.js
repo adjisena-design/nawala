@@ -343,10 +343,11 @@
     /* the Imagination Room's own photos, kept on this device (imajinasi.js): only on samples */
     || (window.NAWALA_IMAJINASI === true && D.sample === true && typeof u === 'string' && /^data:image\/(jpeg|webp|png);base64,/.test(u)); }
   function photo(u, cls) { var im = new Image(); im.className = cls; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.src = u; return im; }
-  [['#mempelai .person > img', PH.bride], ['#mempelai-pria .person > img', PH.groom]].forEach(function (p) {
-    var el = $(p[0]); if (el && okPhoto(p[1])) el.replaceWith(photo(p[1], 'portrait'));
+  var PAS = window.NAWALA_PAS;   /* the frames and what shows in them: pas.js */
+  [['#mempelai .person > img', PH.bride, 'bride'], ['#mempelai-pria .person > img', PH.groom, 'groom']].forEach(function (p) {
+    var el = $(p[0]); if (el && okPhoto(p[1])) el.replaceWith(PAS.bingkai(photo(p[1], 'portrait'), p[2]));
   });
-  if (okPhoto(PH.cover)) { var duo = $('#penutup .duo'); if (duo) { duo.textContent = ''; duo.classList.add('duo--photo'); duo.appendChild(photo(PH.cover, 'portrait portrait--wide')); } }
+  if (okPhoto(PH.cover)) { var duo = $('#penutup .duo'); if (duo) { duo.textContent = ''; duo.classList.add('duo--photo'); duo.appendChild(PAS.bingkai(photo(PH.cover, 'portrait'), 'cover', 'pf--wide')); } }
   var album = (PH.gallery || []).filter(okPhoto).slice(0, 8);
   if (album.length) {
     var tb = $('#thumbs'); tb.textContent = ''; tb.style.setProperty('--n', album.length > 6 ? 4 : album.length);
@@ -365,6 +366,7 @@
   }
   thumbs.forEach(function (s) { s.addEventListener('click', function () { showShot(s); }); });
   showShot(thumbs[0]);
+  PAS.apply();
 
   /* ---------- Music: starts with the tap that opens the letter ---------- */
   var audio = $('#audio'), musicBtn = $('#music'), triedFallback = false, wanted = false;
