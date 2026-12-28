@@ -11,7 +11,7 @@
 <link rel="icon" href="../assets/img/icon-64.png" type="image/png">
 <link rel="preload" href="../assets/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kamera.css?v=1">
-<link rel="stylesheet" href="atur.css?v=1">
+<link rel="stylesheet" href="atur.css?v=2">
 </head>
 <!-- The couple's side of the guest camera: ?as=ruang (their code), ?as=tim&u=<address> (a team token), ?demo=1 (sample
      couple, nothing saved to Nawala). Three parts: settings, the card with the QR, the album. See atur.js. -->
@@ -37,6 +37,8 @@
         <p class="kecil" data-en="A few shots make guests choose their moment. A shot cannot be repeated.">Jatah yang sedikit membuat tamu memilih momennya. Jepretan tidak bisa diulang.</p>
         <h2 data-en="How many guests will take photos?">Berapa tamu yang memotret?</h2>
         <div class="pil" id="guests" role="group"></div>
+        <p class="kecil" id="guests-kata"></p>
+        <button type="button" class="pill" id="jual-tutup" hidden data-en="Close the camera for this order">Tutup kamera untuk pesanan ini</button>
       </div>
       <div class="kotak">
         <h2 data-en="When is the camera open?">Kapan kameranya terbuka?</h2>
@@ -87,7 +89,7 @@
   </section>
 </main>
 
-<section class="tutup" id="tutup" hidden><img src="../assets/img/nawala-hero-480.webp" width="480" height="413" alt=""><h2 id="tutup-judul"></h2><p id="tutup-kata"></p><div class="baris"><a class="btn-main" id="tutup-a"></a><a class="pill" href="atur.html?demo=1" data-en="Try the demo">Coba demonya</a></div></section>
+<section class="tutup" id="tutup" hidden><img src="../assets/img/nawala-hero-480.webp" width="480" height="413" alt=""><h2 id="tutup-judul"></h2><p id="tutup-kata"></p><div class="baris" id="tutup-buka" hidden></div><div class="baris"><a class="btn-main" id="tutup-a"></a><a class="pill" href="atur.html?demo=1" data-en="Try the demo">Coba demonya</a></div></section>
 
 <dialog class="satu" id="satu" aria-labelledby="satu-kata"><div class="satu__box">
   <button type="button" class="bulat satu__x" id="satu-x" aria-label="Tutup" data-en-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -101,8 +103,8 @@
 <script src="../assets/js/origin.js?v=3"></script>
 <script src="../assets/js/db.js?v=20261122s"></script>
 <script src="../assets/js/vendor/qrcode.js?v=1"></script>
-<script src="inti.js?v=1"></script>
+<script src="inti.js?v=2"></script>
 <script src="poster.js?v=1"></script>
-<script src="atur.js?v=1"></script>
+<script src="atur.js?v=2"></script>
 </body>
 </html>

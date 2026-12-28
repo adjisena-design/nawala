@@ -204,8 +204,11 @@ window.NAWALA_KAMERA = (function () {
     [[0, 0x06054b50, 4], [8, files.length, 2], [10, files.length, 2], [12, size, 4], [16, at, 4]].forEach(function (z) { e['setUint' + z[2] * 8](z[0], z[1], true); });
     return new Blob(parts.concat(cen, [e.buffer]), { type: 'application/zip' });
   }
+  /* what is sold: guests, and the price in thousands of rupiah (the one place for it; null = no price shown). The database takes only these sizes. */
+  var SIZES = [[50, 149], [100, 269], [150, 389]];
+  function price(n) { var v = SIZES.filter(function (x) { return x[0] === n; })[0]; return !v ? null : v[1] ? 'Rp' + v[1] + t('rb', 'k') : ''; }
   function uuid() { if (crypto.randomUUID) return crypto.randomUUID(); var b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128; return Array.prototype.map.call(b, function (x, i) { return (i === 4 || i === 6 || i === 8 || i === 10 ? '-' : '') + (x + 256).toString(16).slice(1); }).join(''); }
 
   return { P: P, EN: EN, t: t, $: $, $$: $$, esc: esc, words: words, say: say, clock: clock, day: day, range: range, F: F, ORDER: ORDER, apply: apply, stamp: stamp, develop: develop,
-    store: store, samples: samples, album: album, save: save, down: down, zip: zip, uuid: uuid, A: A };
+    store: store, samples: samples, album: album, save: save, down: down, zip: zip, uuid: uuid, A: A, SIZES: SIZES, price: price };
 })();
