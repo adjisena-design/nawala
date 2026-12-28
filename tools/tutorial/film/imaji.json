@@ -1,0 +1,7 @@
+{"dur":44,"rec":"/film/rec/imaji",
+"buka":{"rec":"/film/rec/a","n":130,"sd":5.2,"hp":[540,970],"miring":11,"zoom":2.25,"ke":1105},
+"rol":[{"t":0,"f":0,"sd":0},{"t":5.7,"f":0,"sd":121},{"t":11.3,"f":122,"sd":305},{"t":18.7,"f":306,"sd":473},{"t":25.5,"f":474,"sd":638},{"t":32.1,"f":639,"sd":759}],
+"kamera":[[0,1],[5.6,1.26,1.1],[10.6,1,0.8],[12.0,1.18,1],[18.0,1,0.7],[19.6,1.18,1],[24.8,1,0.7],[26.4,1.18,1],[31.6,1.3,1],[36.4,1.12,0.9]],
+"kata":[{"t":0.4,"sd":4.7,"b":"Lihat dulu,","s":"sebelum memesan."},{"t":5.3,"sd":11.2,"b":"Ketik nama kalian.","s":"Undangannya langsung berubah."},{"t":11.4,"sd":18.6,"b":"Pilih desainnya.","s":"Putar sampai ketemu yang paling kalian."},{"t":18.8,"sd":25.3,"b":"Pilih amplop dan segel.","s":"Tamu membukanya seperti surat."},{"t":25.6,"sd":31.9,"b":"Masukkan foto kalian.","s":"Fotonya tetap di HP kalian."},{"t":32.2,"sd":37.1,"b":"Suka hasilnya?","s":"Bagikan, atau pesan lewat WhatsApp."}],
+"tutup":{"rec":"/film/rec/c","n":130,"t":37.0,"b":"Ruang Imajinasi","s":"Gratis dicoba, tanpa mendaftar."},
+"suara":[["n1",0.5],["n2",5.9],["n3",11.7],["n4",19.0],["n5",25.8],["n6",32.3],["n7",38.0]]}

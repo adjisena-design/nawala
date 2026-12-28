@@ -1,0 +1,31 @@
+/* "Lihat caranya" on the home page: one short upright film per service (28 Dec 2026). Tokens come from beranda.css.
+   The film plays inside its own card; nothing opens elsewhere. */
+.caranya{display:grid;gap:36px}
+.caranya__film{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),320px));gap:16px;justify-content:center}
+.cf{position:relative;display:block;aspect-ratio:9/16;border-radius:28px;overflow:hidden;background:var(--soft);border:1px solid var(--line);box-shadow:0 40px 80px -44px rgba(120,60,85,.42);isolation:isolate}
+.cf>a{position:absolute;inset:0;color:#fff;text-decoration:none;border-radius:inherit;-webkit-tap-highlight-color:transparent}
+.cf>a:focus-visible{outline-offset:-6px;outline-color:#fff}
+.cf img{width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease-expo)}
+.cf>a::after{content:"";position:absolute;inset:45% 0 0;z-index:0;background:linear-gradient(rgba(47,39,43,0),rgba(47,39,43,.8) 78%);transition:opacity .4s}
+.cf__isi{position:absolute;inset:auto 18px 20px;z-index:1;display:flex;align-items:center;gap:14px;transition:opacity .3s}
+.cf__isi b{display:block;font-size:19px;font-weight:650;letter-spacing:-.02em;line-height:1.25}
+.cf__isi small{display:block;margin-top:4px;font-size:15px;line-height:1.35}
+.cf__putar{flex:none;position:relative;width:60px;height:60px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px rgba(255,255,255,.28);transition:transform .5s var(--ease-expo)}
+.cf__putar::before{content:"";position:absolute;inset:19px 17px 19px 23px;background:var(--ink);clip-path:polygon(0 0,100% 50%,0 100%)}
+@media (hover:hover){.cf:hover img{transform:scale(1.03)}.cf:hover .cf__putar{transform:scale(1.07)}}
+.cf>a:active .cf__putar{transform:scale(.94)}
+.cf video{position:absolute;inset:0;z-index:2;width:100%;height:100%;background:#F4EFEC;opacity:0;pointer-events:none;transition:opacity .35s}
+.cf.is-main video{opacity:1;pointer-events:auto}
+.cf.is-main>a{visibility:hidden;transition:visibility 0s .35s}
+.cf.is-muat:not(.is-main) .cf__putar{animation:cf-muat 1.1s ease-in-out infinite}
+@keyframes cf-muat{50%{transform:scale(.88)}}
+.cf video::cue{font-family:"Jakarta",sans-serif;font-size:17px;line-height:1.35;background:rgba(47,39,43,.86);color:#fff}
+@media (min-width:760px){
+  .caranya{grid-template-columns:1fr minmax(0,1fr);align-items:center;gap:56px}
+  .caranya .sec__lede{max-width:36ch}
+}
+/* from two films on, the words stand above and the films share the full width */
+@media (min-width:760px){
+  .caranya:has(li:nth-child(2)){grid-template-columns:1fr;gap:36px}
+  .caranya:has(li:nth-child(2)) .caranya__film{justify-content:start}
+}
