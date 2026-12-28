@@ -267,6 +267,8 @@
   if (live) DB.rpc('guest_wishes', { p_invitation: D.slug }).then(function (list) { if (Array.isArray(list)) { guests = list; wall(); relabel(); settle(); } }, function () {});
 
   /* ---------- RSVP: saved to the database on a live invitation; written out for WhatsApp on a sample, or if saving fails ---------- */
+  /* the key in the guest's own link (&k=): with it the answer counts as that guest's; without it, as unconfirmed */
+  var linkKey = /^[a-z0-9]{12}$/.test(params.k || '') ? params.k : null;
   var busy = false, viaWa = !live, keptKey = 'nawala-rsvp-' + (D.slug || 'contoh');
   function kept() { try { return JSON.parse(store(keptKey) || '{}') || {}; } catch (e) { return {}; } }
   function sendLabel() {
@@ -317,8 +319,8 @@
       busy = true; send.setAttribute('aria-busy', 'true');
       var a = answer(), had = kept();
       Promise.all([
-        DB.rpc('guest_rsvp', { p_invitation: D.slug, p_guest: n, p_attending: a === 'ya' ? 'hadir' : a === 'tidak' ? 'tidak' : 'ragu', p_headcount: count, p_replace: had.rsvp || null }),
-        w ? DB.rpc('guest_wish', { p_invitation: D.slug, p_guest: n, p_body: w, p_replace: had.wish || null }) : (had.wish || null)
+        DB.rpc('guest_rsvp', { p_invitation: D.slug, p_guest: n, p_attending: a === 'ya' ? 'hadir' : a === 'tidak' ? 'tidak' : 'ragu', p_headcount: count, p_replace: had.rsvp || null, p_key: linkKey }),
+        w ? DB.rpc('guest_wish', { p_invitation: D.slug, p_guest: n, p_body: w, p_replace: had.wish || null, p_key: linkKey }) : (had.wish || null)
       ]).then(function (r) {
         if (!r[0]) throw new Error('not kept');
         store(keptKey, JSON.stringify({ rsvp: r[0], wish: r[1] || null }));
