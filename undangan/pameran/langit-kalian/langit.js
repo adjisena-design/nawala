@@ -57,7 +57,7 @@
     var f = function (n) { return n.normalize('NFD').replace(/[^A-Za-z]/g, '').charAt(0).toUpperCase() || 'O'; }, best = 99;
     [[.13, .42, 2.5], [.18, .8, 1], [.24, 1.6, -2]].forEach(function (z) {   /* loosen the search only when nothing fits */
       if (HURUF.length) return; var a1 = cari(f(B), -29, 6, z[0], z[1]), b1 = cari(f(G), -6, 29, z[0], z[1]);
-      a1.forEach(function (p) { b1.forEach(function (q) { if (q.lo < p.hi + z[2] || p.ids.some(function (n) { return q.ids.indexOf(n) >= 0; })) return; var c = p.c + q.c + Math.abs(p.y - q.y) * .003; if (c < best) { best = c; HURUF = [p, q]; } }); });
+      a1.forEach(function (p) { b1.forEach(function (q) { if (q.lo < p.hi + z[2] || p.ids.some(function (n) { return q.ids.indexOf(n) >= 0; })) return; var c = p.c + q.c + Math.abs(p.y - q.y) * .003 + Math.max(0, -25 - p.lo) * .05 + Math.max(0, q.hi - 25) * .05; if (c < best) { best = c; HURUF = [p, q]; } }); });
     });
     HURUF.forEach(function (h) { h.jalan = h.p.map(function (n) { return h.ids[n]; }); h.sampai = 0; }); HURUF.biaya = best; DAY = kd; JAM = kj; az = ka; el = ke; sky(); aim();
   }
