@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kereta Malam, undangan pameran Nawala</title>
+<meta name="description" content="Undangan berupa perjalanan kereta malam melintasi Jawa, dari stasiun Sendiri ke stasiun Berdua.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1B0F0A">
+<link rel="icon" href="../../../assets/img/nawala-mark.webp">
+<link rel="stylesheet" href="../inti.css?v=1">
+<link rel="stylesheet" href="kereta.css?v=1">
+</head>
+<body>
+<main class="km">
+  <canvas class="km__luar" id="luar" aria-hidden="true"></canvas>
+  <img class="km__gerbong" id="gerbong" alt="" draggable="false">
+  <div class="km__fajar" id="fajar" aria-hidden="true"></div>
+  <div class="km__tools">
+    <button type="button" id="klakson" hidden>Suling</button>
+    <button type="button" id="bunyi" aria-pressed="false">Bunyi</button>
+    <button type="button" id="bahasa">EN</button>
+  </div>
+  <section class="km__kartu" id="kartu">
+    <div class="km__kata" id="kata" aria-live="polite"></div>
+    <nav class="km__nav" id="nav" hidden>
+      <button type="button" id="mundur" class="km__b"></button>
+      <span id="jam"></span>
+      <button type="button" id="maju" class="km__b km__b--utama"></button>
+    </nav>
+  </section>
+</main>
+<script src="../../couple-laras-bima.js"></script>
+<script src="../../live.js"></script>
+<script src="../../../assets/js/db.js"></script>
+<script src="../../../assets/js/origin.js"></script>
+<script src="../inti.js?v=1"></script>
+<script src="suara.js?v=1"></script>
+<script src="kereta.js?v=1"></script>
+</body>
+</html>
