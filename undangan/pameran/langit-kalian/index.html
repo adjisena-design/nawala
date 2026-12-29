@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Langit Kalian, undangan pameran Nawala</title>
+<meta name="description" content="Undangan berupa langit sungguhan di atas kota pernikahan, dihitung untuk malam itu. Dua huruf tersembunyi di antara bintangnya.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070C18">
+<link rel="icon" href="../../../assets/img/nawala-mark.webp">
+<link rel="stylesheet" href="../inti.css?v=1">
+<link rel="stylesheet" href="langit.css?v=1">
+</head>
+<body>
+<main class="lt">
+  <canvas class="lt__langit" id="langit" aria-hidden="true"></canvas>
+  <canvas class="lt__garis" id="garis" role="img" tabindex="-1"></canvas>
+  <div class="lt__tools">
+    <button type="button" id="rasi" aria-pressed="false">Rasi</button>
+    <button type="button" id="bunyi" aria-pressed="false">Bunyi</button>
+    <button type="button" id="bahasa">EN</button>
+  </div>
+  <section class="lt__kartu" id="kartu">
+    <div class="lt__kata" id="kata" aria-live="polite"></div>
+    <nav class="lt__nav" id="nav" hidden>
+      <button type="button" id="mundur" class="lt__b"></button>
+      <span id="hal"></span>
+      <button type="button" id="maju" class="lt__b lt__b--utama"></button>
+    </nav>
+  </section>
+</main>
+<script src="../../couple-laras-bima.js"></script>
+<script src="../../live.js"></script>
+<script src="../../../assets/js/db.js"></script>
+<script src="../../../assets/js/origin.js"></script>
+<script src="../inti.js?v=1"></script>
+<script src="hitung.js?v=1"></script>
+<script src="bintang.js?v=1"></script>
+<script src="langit.js?v=1"></script>
+</body>
+</html>

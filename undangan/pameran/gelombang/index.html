@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gelombang, undangan pameran Nawala</title>
+<meta name="description" content="Undangan berupa radio tua. Tamu memutar tombolnya, dan di antara desis muncul tahun-tahun milik satu pasangan.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2A1109">
+<link rel="icon" href="../../../assets/img/nawala-mark.webp">
+<link rel="stylesheet" href="../inti.css?v=1">
+<link rel="stylesheet" href="gelombang.css?v=1">
+</head>
+<body>
+<main class="gl">
+  <div class="gl__radio" id="radio">
+    <img id="badan" alt="" draggable="false">
+    <canvas class="gl__kain" id="kain" aria-hidden="true"></canvas>
+    <canvas class="gl__kaca" id="kaca" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100"></canvas>
+    <canvas class="gl__mata" id="mata" aria-hidden="true"></canvas>
+    <button type="button" class="gl__knop" id="daya"><i></i></button>
+    <div class="gl__knop gl__knop--putar" id="putar" aria-hidden="true"><i></i></div>
+  </div>
+  <div class="gl__tools">
+    <button type="button" id="bunyi" aria-pressed="false">Bunyi</button>
+    <button type="button" id="bahasa">EN</button>
+  </div>
+  <section class="gl__kartu" id="kartu">
+    <div class="gl__kata" id="kata" aria-live="polite"></div>
+    <nav class="gl__nav" id="nav" hidden>
+      <button type="button" id="mundur" class="gl__b"></button>
+      <span id="hal"></span>
+      <button type="button" id="maju" class="gl__b gl__b--utama"></button>
+    </nav>
+  </section>
+</main>
+<script src="../../couple-laras-bima.js"></script>
+<script src="../../live.js"></script>
+<script src="../../../assets/js/db.js"></script>
+<script src="../../../assets/js/origin.js"></script>
+<script src="../inti.js?v=1"></script>
+<script src="suara.js?v=1"></script>
+<script src="gelombang.js?v=1"></script>
+</body>
+</html>
