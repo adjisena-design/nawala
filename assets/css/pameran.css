@@ -1,0 +1,29 @@
+/* pameran/ : one page for the one-of-a-kind exhibitions (29 Dec 2026). On top of beranda.css. The films are the show,
+   so everything around them stays white and quiet. */
+.pam{max-width:1240px;margin:0 auto;padding:clamp(28px,6vh,72px) var(--pad) 0}
+.pam__atas{display:grid;gap:4px}
+.pam__atas .lede{max-width:40ch;margin-top:26px}
+#jeda[hidden]{display:none}
+.pam__nama .coba__note{min-height:1.55em;text-align:left;margin:12px 0 0 4px}
+.karyas{display:grid;gap:44px;margin-top:36px}
+.karya{display:block;text-decoration:none;border-radius:26px}
+.karya__film{position:relative;display:block;overflow:hidden;aspect-ratio:4/5;border-radius:26px;background:#1d1518;isolation:isolate;transform:translateZ(0)}
+.karya__film img,.karya__film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.karya__film video{opacity:0;transition:opacity .5s linear}
+.karya__film.is-main video{opacity:1}
+.karya__kata{display:grid;gap:4px;padding:18px 6px 0;color:var(--lede)}
+.karya__kata b{font-size:clamp(26px,3vw,32px);font-weight:650;letter-spacing:-.035em;line-height:1.1;color:var(--ink)}
+.karya__apa{color:var(--ink);font-weight:550;font-size:18px;line-height:1.35}
+.karya__kata em{justify-self:start;margin-top:10px;display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--glass-line);font-style:normal;font-weight:550;font-size:16px;color:var(--ink);transition:background-color .2s}
+.karya__film{transition:transform .6s var(--ease-expo),box-shadow .6s var(--ease-expo)}
+@media (hover:hover){.karya:hover .karya__film{transform:translateY(-6px);box-shadow:0 34px 60px -38px rgba(90,40,60,.55)}.karya:hover em{background:rgba(251,220,230,.55)}}
+.karya:active .karya__film{transform:scale(.985)}
+.pam__jeda{margin-top:32px;min-height:48px;text-align:center}
+.pam__milik{padding-top:clamp(56px,10vh,110px);max-width:var(--wide);margin:0 auto}
+.pam__milik .tutup{margin-top:clamp(40px,7vh,72px)}
+.pam__milik .tutup p:not(.tutup__ajak){margin-top:-10px;color:var(--lede)}
+@media (min-width:640px){.karyas{grid-template-columns:1fr 1fr;gap:48px 24px}}
+@media (min-width:640px) and (max-width:999px){.karyas li:last-child{grid-column:1/-1;justify-self:center;width:calc(50% - 12px)}}
+@media (min-width:900px){.pam__atas{grid-template-columns:1.25fr .75fr;align-items:end;gap:56px}.pam__nama{margin:0}}
+/* three across: the middle row of pictures hangs lower, like frames on a wall */
+@media (min-width:1000px){.karyas{grid-template-columns:repeat(3,1fr);gap:64px 28px;margin-top:56px;padding-bottom:72px}.karyas li:nth-child(3n+2){transform:translateY(72px)}}

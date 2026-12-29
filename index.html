@@ -18,7 +18,7 @@
 (function(){var d=document.documentElement;d.classList.add('js');
 try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('nawala-lang');if(l==='en')d.lang='en'}catch(e){}})();
 </script>
-<link rel="stylesheet" href="assets/css/beranda.css?v=6">
+<link rel="stylesheet" href="assets/css/beranda.css?v=7">
 </head>
 <body>
 
@@ -95,6 +95,10 @@ try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem
     <li><a class="card" data-tema="peoni-merona" data-jenis="klasik" href="undangan/coba.html?tema=peoni-merona"><img loading="lazy" src="assets/img/cover-peoni-merona.webp" width="640" height="1147" alt=""><span class="card__foot"><b>Peoni Merona</b><em>Klasik</em></span></a></li>
   </ul>
   <p class="sec__more"><a class="pill" href="tema/" data-en="See all designs">Lihat semua desain</a></p>
+  <a class="pintu-pam" href="pameran/" data-reveal="blur">
+    <span class="pintu-pam__kata"><b data-en="Or one your guests can play.">Atau yang bisa dimainkan tamu.</b><span data-en="A shadow play, the true sky on your wedding night, a gamelan that plays your names. Nine pieces to open, and one to be made from your own story.">Wayang, langit asli di malam pernikahan, gamelan yang memainkan nama kalian. Sembilan karya untuk dibuka, dan satu yang bisa dibuat dari cerita kalian.</span><i class="pill" style="font-style:normal" data-en="See the exhibition">Lihat pamerannya</i></span>
+    <span class="pintu-pam__gbr" aria-hidden="true"><img src="assets/img/pameran/lakon-kartu.webp?v=1" width="480" height="600" alt="" loading="lazy" decoding="async"><img src="assets/img/pameran/langit-kalian-kartu.webp?v=1" width="480" height="600" alt="" loading="lazy" decoding="async"><img src="assets/img/pameran/buku-berdiri-kartu.webp?v=1" width="480" height="600" alt="" loading="lazy" decoding="async"></span>
+  </a>
 </section>
 
 <!-- 4. How it works: what do I do now -->
@@ -199,6 +203,7 @@ try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem
   <div class="foot__brand"><a class="mark" href="#atas"><img src="assets/img/icon-64.png" width="28" height="28" alt=""><span>Nawala</span></a><p data-en="The living letter.">Surat yang hidup.</p></div>
   <nav class="foot__links" aria-label="Lainnya">
     <a href="tema/" data-en="All designs">Semua desain</a>
+    <a href="pameran/" data-en="Exhibition">Pameran</a>
     <a href="layanan/hari-h/" data-en="The wedding-day story">Cerita hari-H</a>
     <a href="faq/" data-en="More questions">Pertanyaan lain</a>
     <a href="kabar/" data-en="Journal">Kabar</a>

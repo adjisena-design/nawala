@@ -166,6 +166,18 @@ h2.duo{font-size:clamp(30px,4.6vw,52px)}
 .card:active{scale:.985}
 @media (min-width:760px){.grid{grid-template-columns:repeat(4,1fr);gap:16px}}
 
+/* the door to pameran/ (29 Dec 2026): three pictures from the exhibitions, one tap target */
+.pintu-pam{display:grid;gap:22px;margin-top:clamp(36px,6vh,56px);padding:26px 24px 0;border-radius:26px;border:1px solid #EBDDE2;background:linear-gradient(180deg,#fff,var(--soft));text-decoration:none;overflow:hidden}
+.pintu-pam__kata{display:grid;gap:10px;align-content:center}
+.pintu-pam b{font-size:clamp(26px,3.6vw,38px);font-weight:650;letter-spacing:-.035em;line-height:1.08;text-wrap:balance}
+.pintu-pam__kata span{max-width:42ch;color:var(--lede)}
+.pintu-pam .pill{justify-self:start;margin-top:6px}
+.pintu-pam__gbr{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;height:clamp(170px,44vw,250px);align-items:start}
+.pintu-pam__gbr img{width:100%;height:auto;border-radius:16px;transition:transform .7s var(--ease-expo)}
+.pintu-pam__gbr img:nth-child(2){transform:translateY(22px)}
+@media (hover:hover){.pintu-pam:hover img{transform:translateY(-8px)}.pintu-pam:hover img:nth-child(2){transform:translateY(8px)}}
+@media (min-width:760px){.pintu-pam{grid-template-columns:.8fr 1.2fr;gap:44px;padding:0 0 0 36px}.pintu-pam__kata{padding:44px 0}.pintu-pam__gbr{height:auto;align-self:center;padding:28px 28px 50px 0}}
+
 /* ---------- 4. steps ---------- */
 .steps{display:grid;margin-top:36px;border-top:1px solid var(--line)}
 .steps li{display:grid;grid-template-columns:3.2em 1fr;gap:4px 0;padding:26px 0;border-bottom:1px solid var(--line)}
