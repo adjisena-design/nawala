@@ -1,0 +1,35 @@
+/* Langit Kalian: the whole screen is the sky (langit.js); one dark card holds the words. */
+@font-face{font-family:"Cormorant";src:url("../../../assets/fonts/ed/cormorant-garamond.woff2") format("woff2");font-weight:300 700;font-display:swap}
+:root{--l-display:"Cormorant",Georgia,serif;--l-paper:#F4F0E6;--l-ink:#101A30;--l-accent:#B4541C}
+body{background:#070C18;color:#EFEBDD}
+.lt{position:fixed;inset:0;overflow:hidden;background:linear-gradient(#060A16,#16233A 70%,#0A110F)}
+.lt canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lt__garis{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.lt__garis:active{cursor:grabbing}
+.lt__tools{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;display:flex;gap:8px}
+.lt__tools button{min-height:44px;min-width:48px;padding:0 15px;border-radius:999px;border:1px solid rgba(239,235,221,.3);background:rgba(9,15,29,.82);color:#EFEBDD;font-weight:600;font-size:16px}
+.lt__tools [aria-pressed=true]{background:#EFEBDD;color:#101A30}
+.lt__kartu{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-height:58%;background:rgba(8,14,27,.93);border:1px solid rgba(239,235,221,.16);border-radius:20px;padding:16px 18px 12px;display:flex;flex-direction:column}
+.lt__kata{overflow:auto;overscroll-behavior:contain;transition:opacity .3s;min-height:0;margin:-6px;padding:6px}
+.lt__kata.is-ganti{opacity:0}
+.lt__kata h1,.lt__kata h2{font:600 clamp(1.8rem,7.4vw,2.7rem)/1.03 var(--l-display);margin:0 0 8px;text-wrap:balance;overflow-wrap:anywhere}
+.lt__kata p{margin:0 0 8px;text-wrap:pretty}
+.lt__kata .kecil{font-size:15px;color:#C9C6BC}
+.lt__kata .kecil a{color:inherit}
+.lt__jam{display:flex;align-items:center;gap:12px;margin:4px 0 0;font-weight:600;font-variant-numeric:tabular-nums}
+.lt__jam input{flex:1;min-width:0;height:44px;margin:0;background:none;accent-color:#F2C879}
+.lt__tombol{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+.lt__tombol a,.lt__tombol button{display:inline-flex;align-items:center;min-height:48px;padding:0 17px;border-radius:999px;border:1px solid rgba(239,235,221,.34);background:none;color:#EFEBDD;text-decoration:none;font-weight:600}
+.lt__tombol .utama{background:#F2C879;border-color:#F2C879;color:#101A30}
+.lt__nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;margin-top:auto}
+.lt__nav span{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lt__b{min-height:50px;min-width:92px;padding:0 18px;white-space:nowrap;border-radius:999px;border:1px solid rgba(239,235,221,.34);background:none;color:#EFEBDD;font-weight:700}
+.lt__b--utama{background:#EFEBDD;border-color:#EFEBDD;color:#101A30}
+.lt__b[disabled]{opacity:.35}
+.lt__b:active,.lt__tombol :active,.lt__tools button:active{transform:scale(.97)}
+.lt :focus-visible{outline:3px solid #F2C879;outline-offset:2px}
+html.tanpa-gl .lt{background:url("../../../assets/img/pameran/langit-kalian.webp") center/cover}
+@media (max-height:720px) and (max-width:899px){.lt__kartu{padding:12px 16px 10px}.lt__kata h1,.lt__kata h2{font-size:1.6rem}}
+@media (min-width:600px) and (max-width:899px){.lt__kartu{left:50%;right:auto;width:536px;margin-left:-268px}}
+@media (min-width:900px){.lt__kartu{left:44px;right:auto;bottom:auto;top:50%;width:min(400px,33vw);max-height:calc(100% - 40px);padding:28px 28px 20px;transform:translateY(-50%)}}
+@media (prefers-reduced-motion:reduce){.lt__kata{transition:none}}

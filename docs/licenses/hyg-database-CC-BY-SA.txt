@@ -1,0 +1,4 @@
+undangan/pameran/langit-kalian/bintang.js holds stars taken from the HYG star database, version 4.1, by David Nash (astronexus),
+https://github.com/astronexus/HYG-Database, licensed under Creative Commons Attribution-ShareAlike 4.0,
+https://creativecommons.org/licenses/by-sa/4.0/. The file was made smaller by tools/bintang.py (magnitude 6.0 and brighter, fewer
+columns, rounded) and stays under the same licence.

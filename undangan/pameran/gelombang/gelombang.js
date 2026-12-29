@@ -88,7 +88,8 @@ void main(){
     ['S', 'K', 'T', 'p', 'q', 'lev', 'rad', 'fy', 'has', 'far', 'radio', 'pic'].forEach(function (n) { U[n] = gl.getUniformLocation(a, n); }); gl.uniform1i(U.radio, 0); gl.uniform1i(U.pic, 1); TX.none = tex(new ImageData(1, 1));
   }
   function cloth() {
-    if (!gl || !TX.radio) return; gl.viewport(0, 0, cv.width, cv.height); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, TX.radio); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, TX[near] || TX.none);
+    if (!gl) { cv.style.background = 'url(' + SIAR[near].pic + ') center ' + SIAR[near].y * 100 + '%/cover'; cv.style.borderRadius = M.r * R.offsetWidth + 'px'; cv.style.opacity = q * power; return; }
+    if (!TX.radio) return; gl.viewport(0, 0, cv.width, cv.height); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, TX.radio); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, TX[near] || TX.none);
     gl.uniform2f(U.S, cw, ch); gl.uniform4fv(U.K, M.kain); gl.uniform1f(U.T, T % 500); gl.uniform1f(U.p, power); gl.uniform1f(U.q, q); gl.uniform1f(U.lev, lev); gl.uniform1f(U.rad, M.r * R.offsetWidth); gl.uniform1f(U.fy, SIAR[near].y); gl.uniform1f(U.has, TX[near] ? 1 : 0); gl.uniform1f(U.far, far); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
