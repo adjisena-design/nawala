@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gending, undangan pameran Nawala</title>
+<meta name="description" content="Undangan berupa gamelan yang bisa dimainkan. Nama dan tanggal pasangan dihitung menjadi nada, dan pasir di atas perunggu menuliskannya.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2A160B">
+<link rel="icon" href="../../../assets/img/nawala-mark.webp">
+<link rel="stylesheet" href="../inti.css?v=1">
+<link rel="stylesheet" href="gending.css?v=1">
+</head>
+<body>
+<main class="gd">
+  <div class="gd__alas" id="alas">
+    <img id="foto" alt="" draggable="false">
+    <i class="gd__kilau" id="kilau"></i>
+    <canvas class="gd__pasir" id="pasir" role="img"></canvas>
+    <div id="bilah" role="group"></div>
+  </div>
+  <div class="gd__tools">
+    <button type="button" id="bunyi" aria-pressed="false">Bunyi</button>
+    <button type="button" id="bahasa">EN</button>
+  </div>
+  <section class="gd__kartu" id="kartu">
+    <div class="gd__kata" id="kata" aria-live="polite"></div>
+    <nav class="gd__nav" id="nav" hidden>
+      <button type="button" id="mundur" class="gd__b"></button>
+      <span id="hal"></span>
+      <button type="button" id="maju" class="gd__b gd__b--utama"></button>
+    </nav>
+  </section>
+</main>
+<script src="../../couple-laras-bima.js"></script>
+<script src="../../live.js"></script>
+<script src="../../../assets/js/db.js"></script>
+<script src="../../../assets/js/origin.js"></script>
+<script src="../inti.js?v=1"></script>
+<script src="bunyi.js?v=1"></script>
+<script src="gending.js?v=1"></script>
+</body>
+</html>
