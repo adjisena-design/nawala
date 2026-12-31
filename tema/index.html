@@ -18,8 +18,9 @@ if(q.get('masuk')==='1')location.replace('../ruang/');
 try{var l=q.get('lang')||localStorage.getItem('nawala-lang');if(l==='en')d.lang='en'}catch(e){}
 window.NAWALA_BASE='../';})();
 </script>
-<link rel="stylesheet" href="../assets/css/beranda.css?v=4">
-<link rel="stylesheet" href="../assets/css/tema.css?v=20261226a">
+<link rel="stylesheet" href="../assets/css/beranda.css?v=8">
+<link rel="stylesheet" href="../assets/css/taman.css?v=1">
+<link rel="stylesheet" href="../assets/css/tema.css?v=20261231a">
 </head>
 <body>
 
@@ -32,9 +33,33 @@ window.NAWALA_BASE='../';})();
   <a class="pill pill--sm" id="wa" href="https://wa.me/6281379211628" target="_blank" rel="noopener">WhatsApp</a>
 </header>
 
-<main class="semua">
-  <h1 class="duo"><span data-en="Pick a design.">Pilih desain.</span><span class="soft" data-en="It opens with your names.">Langsung dengan nama kalian.</span></h1>
+<main>
+<section class="panggung" id="panggung">
+  <div class="rona" aria-hidden="true"><i></i><i></i></div>
+  <div class="tmn tmn--tirai" data-taman="tirai" data-tengah=".02"></div>
+  <h1><span data-en="Pick a design.">Pilih desain.</span> <span class="soft" data-en="It opens with your names.">Langsung dengan nama kalian.</span></h1>
+  <form class="berdua" id="berdua" autocomplete="off">
+    <label><span class="sr" data-en="Bride's name">Nama mempelai wanita</span><input id="f-b" maxlength="24" enterkeyhint="next" placeholder="Laras"></label>
+    <i aria-hidden="true">&amp;</i>
+    <label><span class="sr" data-en="Groom's name">Nama mempelai pria</span><input id="f-g" maxlength="24" enterkeyhint="done" placeholder="Bima"></label>
+  </form>
+  <div class="suasana suasana--bulat" role="group" aria-label="Suasana" data-en-label="Mood" data-suasana="gambar"></div>
+  <div class="kipas" id="kipas" role="group" aria-roledescription="carousel" aria-label="Pilihan desain" data-en-label="Designs" tabindex="0">
+    <div class="kipas__dek" id="dek"></div>
+    <div class="tmn tmn--gapura" id="gapura" data-taman="gapura" data-benih="19"></div>
+    <button class="putar putar--kiri" type="button" id="mundur" aria-label="Desain sebelumnya" data-en-label="Previous design"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button>
+    <button class="putar putar--kanan" type="button" id="maju" aria-label="Desain berikutnya" data-en-label="Next design"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button>
+  </div>
+  <div class="depan">
+    <p class="depan__nama" id="depan" aria-live="polite"><b></b><span></span></p>
+    <div class="depan__aksi"><a class="btn-main" id="coba" href="../undangan/coba.html"><span data-en="Try this design">Coba desain ini</span></a><span id="depan-simpan"></span></div>
+  </div>
+</section>
 
+<section class="semua" id="semua">
+  <div class="tmn tmn--sulur kiri" data-taman="sulur" data-sisi="kiri" data-benih="31"></div>
+  <div class="tmn tmn--sulur kanan" data-taman="sulur" data-sisi="kanan" data-benih="58"></div>
+  <h2 class="duo"><span data-en="All designs.">Semua desain.</span></h2>
   <div class="pilah">
     <div class="jenis" role="group" aria-label="Jenis undangan" data-en-label="Kind of invitation" id="jenis">
       <button type="button" data-j="" data-en="All">Semua</button>
@@ -43,11 +68,11 @@ window.NAWALA_BASE='../';})();
     </div>
     <label class="cari"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr" data-en="Search designs">Cari desain</span>
       <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Cari nama atau suasana" data-en-placeholder="Search a name or a mood"></label>
-    <div class="suasana" role="group" aria-label="Suasana" data-en-label="Mood" id="suasana"></div>
+    <div class="suasana" role="group" aria-label="Suasana" data-en-label="Mood" data-suasana></div>
   </div>
   <p class="arti" id="arti" aria-live="polite"></p>
 
-  <ul class="grid" id="grid"></ul>
+  <ul class="untaian" id="grid"></ul>
   <p class="lagi"><button class="pill" type="button" id="lagi" data-en="Show more">Tampilkan lagi</button></p>
 
   <div class="kosong" id="kosong" hidden>
@@ -58,12 +83,14 @@ window.NAWALA_BASE='../';})();
   <section class="khusus">
     <h2 data-en="Want one designed just for you?">Ingin yang dirancang khusus untuk kalian?</h2>
     <p data-en="Kustom starts from your own story, or from a Dunia design we reshape for you. Worked on by Nawala's founder in person. Launch price Rp799k, only 10 couples a month.">Kustom dimulai dari cerita kalian sendiri, atau dari desain Dunia yang kami ubah untuk kalian. Dikerjakan langsung oleh pendiri Nawala. Harga peluncuran Rp799rb, hanya 10 pasangan setiap bulan.</p>
-    <a class="pill" id="kustom" href="https://wa.me/6281379211628" target="_blank" rel="noopener" data-en="Order Kustom">Pesan Kustom</a>
-    <a class="pill" href="../pameran/" data-en="See the exhibition">Lihat pamerannya</a>
+    <div class="khusus__aksi"><a class="pill" id="kustom" href="https://wa.me/6281379211628" target="_blank" rel="noopener" data-en="Order Kustom">Pesan Kustom</a>
+    <a class="pill" href="../pameran/" data-en="See the exhibition">Lihat pamerannya</a></div>
   </section>
+</section>
 </main>
 
 <footer class="foot">
+  <div class="tmn tmn--padang" data-taman="padang" data-curam="1.1"></div>
   <div class="foot__brand"><a class="mark" href="../"><img src="../assets/img/icon-64.png" width="28" height="28" alt=""><span>Nawala</span></a></div>
   <nav class="foot__links" aria-label="Lainnya" data-en-label="More">
     <a href="../" data-en="Home">Halaman utama</a>
@@ -79,6 +106,10 @@ window.NAWALA_BASE='../';})();
 <script src="../assets/js/themes.js?v=20261226a"></script>
 <script src="../assets/js/tema-tags.js?v=20261128b"></script>
 <script src="../assets/js/pilihan.js?v=2"></script>
-<script src="../assets/js/tema.js?v=20261228a"></script>
+<script src="../undangan/kartu-data.js?v=20261228b"></script>
+<script src="../assets/js/taman-data.js?v=1"></script>
+<script src="../assets/js/taman.js?v=1"></script>
+<script src="../assets/js/kartu.js?v=1"></script>
+<script src="../assets/js/tema.js?v=20261231a"></script>
 </body>
 </html>

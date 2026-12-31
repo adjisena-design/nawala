@@ -1,0 +1,110 @@
+/* The garden (31 Dec 2026): where plants stand, the small opening flowers, and the design cards that hang from a jasmine line.
+   Pairs with assets/js/taman.js (plants) and assets/js/kartu.js (cards). Loaded after beranda.css. */
+@font-face{font-family:"Fraunces";src:url("../fonts/fraunces.woff2") format("woff2");font-weight:300 700;font-display:swap}
+html{overflow-x:clip}
+.tmn{position:absolute;z-index:0;pointer-events:none}
+.tmn canvas{display:block;width:100%;height:100%}
+.kelopak{position:fixed;inset:0;z-index:30;overflow:hidden;pointer-events:none;contain:strict}
+.kelopak i{position:absolute;left:0;top:0;will-change:transform}
+
+/* breathing: the whole picture leans a hair, so it lives without being redrawn; only while on screen */
+.tmn canvas{animation:napas 7s ease-in-out infinite alternate;animation-play-state:paused}
+.tmn.is-hidup canvas{animation-play-state:running}
+.tmn--padang canvas{transform-origin:50% 100%}.tmn--sulur canvas{animation:none}.tmn--tirai canvas{animation:none}
+@keyframes napas{from{transform:rotate(-.5deg) skewX(-.5deg)}to{transform:rotate(.5deg) skewX(.5deg)}}
+
+/* full width of the window, from inside a centred section */
+.tmn--padang{left:calc(50% - 50vw);width:100vw;bottom:0;height:clamp(180px,20vw,270px)}
+.tmn--sulur{display:none;top:20px;bottom:-60px;width:calc((100vw - 1120px)/2 + 30px)}
+.tmn--sulur.kiri{left:calc(50% - 50vw)}.tmn--sulur.kanan{right:calc(50% - 50vw)}
+@media (min-width:1300px){.tmn--sulur{display:block}}
+.sec{position:relative}
+.sec>:not(.tmn){position:relative;z-index:1}
+
+/* hero */
+.hero--film>.tmn--tirai{position:absolute;z-index:1;top:0;right:0;width:100%;height:96px}
+.hero--film .film__jeda{top:112px}
+@media (min-width:900px){.hero--film>.tmn--tirai{height:220px}.hero--film .film__jeda{top:auto;bottom:150px}}
+.hero__stage{position:relative}
+.phone{z-index:1}
+.tmn--gapura{z-index:2;-webkit-mask:linear-gradient(#000 calc(100% - 18px),transparent);mask:linear-gradient(#000 calc(100% - 18px),transparent)}
+.hero__stage .tmn--gapura{left:50%;top:50%;width:calc(min(72vw,300px) + 104px);height:calc(min(72vw,300px)*2.067 + 78px);translate:-50% calc(-50% - 44px)}
+@media (min-width:900px){.hero__stage .tmn--gapura{width:calc(min(26vw,330px) + 120px);height:calc(min(26vw,330px)*2.067 + 84px);translate:-50% calc(-50% - 14px)}}
+.huruf{margin-top:30px;font-size:15px;color:var(--lede);text-align:center;max-width:30ch;text-wrap:balance}
+@media (min-width:900px){.huruf{display:none}}
+.facts{position:relative}
+.facts .tiles3{position:relative;z-index:1;background:#fff}
+.facts .tmn--padang{bottom:auto;top:calc(clamp(180px,20vw,270px)*-1 + 70px);-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
+
+@media (min-width:900px) and (max-height:860px){.hero--film>.tmn--tirai{top:-16px}}
+
+/* small flowers that open in place: twenty frames side by side, moved one at a time */
+.bunga{display:block;position:relative;overflow:hidden;width:var(--u,88px);height:var(--u,88px);pointer-events:none}
+.bunga img{position:absolute;left:0;top:0;width:2000%;max-width:none;height:100%;transition:transform 1.5s steps(19)}
+.steps li{position:relative;padding-right:clamp(84px,14vw,170px)}
+.steps .bunga{position:absolute;right:0;top:50%;--u:clamp(78px,12vw,112px);translate:0 -50%}
+.steps li:nth-child(1) .bunga img{transition:transform .6s steps(3) .5s}
+.steps li:nth-child(2) .bunga img{transition:transform 1.1s steps(10) .6s}
+.steps li:nth-child(3) .bunga img{transition:transform 1.7s steps(19) .7s}
+.steps li.bi-in:nth-child(1) .bunga img{transform:translateX(-15%)}
+.steps li.bi-in:nth-child(2) .bunga img{transform:translateX(-50%)}
+.steps li.bi-in:nth-child(3) .bunga img{transform:translateX(-95%)}
+.panel-num.bunga{--u:70px;margin:-14px 0 -14px -20px}
+.panel-num.bunga img{transition:transform .8s steps(19)}
+.panel[data-open] .panel-num.bunga img{transform:translateX(-95%)}
+@media (hover:hover){.panel:not([data-open]) .panel-toggle:hover .bunga img{transform:translateX(-20%);transition:transform .35s steps(4)}}
+
+/* below 1300px there is no margin for climbers: a bouquet beside the heading instead */
+.tmn--sudut{--s:190px;width:var(--s);height:var(--s);top:calc(clamp(20px,5vh,70px) - 46px);right:-74px}
+@media (min-width:600px){.tmn--sudut{--s:300px;right:-60px}}
+@media (min-width:1300px){.tmn--sudut{display:none}}
+
+/* price: a bouquet pinned to the corner of each card */
+.harga{gap:44px}
+.harga li{position:relative}
+.harga li>:not(.tmn){position:relative;z-index:1}
+.tmn--jepit{z-index:2;--s:140px;width:var(--s);height:var(--s);bottom:-24px;right:-44px}
+.harga li:nth-child(2) .tmn--jepit{--s:210px;bottom:auto;top:calc(var(--s)*-.5 - 12px);right:-76px}
+@media (min-width:760px){.harga{gap:16px}.harga li:nth-child(2) .tmn--jepit{--s:340px;top:calc(var(--s)*-.5 - 24px);right:-150px}}
+
+/* trust: one rose that opens as you read */
+.sec--percaya{display:grid;gap:8px}
+.mekar-besar{position:relative;left:auto;justify-self:center;width:min(116vw,520px);margin:-20px -12vw 0;aspect-ratio:1;z-index:0!important}
+@media (min-width:900px){
+  .sec--percaya{grid-template-columns:1.1fr .9fr;align-items:center;column-gap:20px}
+  .sec--percaya .besar{align-self:end}.sec--percaya .sec__lede{align-self:start}
+  .mekar-besar{grid-column:2;grid-row:1/3;width:min(50vw,700px);margin:-60px -130px -60px -40px}
+}
+
+/* closing: the couple's own arch */
+.tutup{position:relative;isolation:isolate;align-content:center;min-height:clamp(430px,64vh,560px);padding:clamp(120px,15vw,150px) 64px 60px;border:0;background:radial-gradient(44% 40% at 50% 60%,var(--blush),#fff 100%)}
+.tutup>:not(.tmn){position:relative;z-index:3}
+.tutup .tmn--gapura{inset:0 -20px;z-index:1}
+.tutup__ajak{max-width:12ch;text-wrap:balance}
+.tutup__nama{font-family:"Fraunces",serif;font-size:clamp(20px,2.6vw,28px);color:var(--seal)}
+@media (min-width:760px){.tutup{max-width:720px;margin-inline:auto}}
+
+/* footer stands in the bed */
+.foot{position:relative;padding-bottom:calc(clamp(170px,18vw,240px) + env(safe-area-inset-bottom))}
+.foot>:not(.tmn){position:relative;z-index:1}
+
+/* ---------- design cards: they hang from a line of jasmine and swing ---------- */
+.untaian{--sela:14px;display:grid;grid-template-columns:repeat(2,1fr);gap:30px var(--sela);margin-top:34px}
+.gantung{position:relative;container-type:inline-size;padding-top:calc((100% + var(--sela))*.236)}
+.gantung::before{content:"";position:absolute;z-index:2;pointer-events:none;top:0;left:calc((100% + var(--sela))*-.1167 - var(--sela)/2);width:calc((100% + var(--sela))*1.2333);aspect-ratio:740/210;background:url("../img/taman/untai.webp?v=1") 0 0/100% 100% no-repeat}
+.kd{position:relative;display:block;text-decoration:none;transform-origin:50% -14px;-webkit-tap-highlight-color:transparent}
+.kd__gbr{position:relative;display:block;aspect-ratio:300/500;container-type:inline-size;overflow:hidden;border-radius:16px;background:var(--soft);box-shadow:0 0 0 5px #fff,0 0 0 6px #F0E3E7,0 26px 40px -26px rgba(120,60,85,.5);transition:box-shadow .5s var(--ease-expo)}
+.kd__gbr>img{width:100%;height:100%;object-fit:cover;transition:scale .8s var(--ease-expo)}
+.kd__nama{position:absolute;z-index:1;left:4%;right:4%;top:7%;height:31%;display:grid;align-content:center;justify-items:center;text-align:center;font-family:"Fraunces",serif;font-weight:500;line-height:1.04;letter-spacing:-.015em;font-size:min(16cqw,150cqw/var(--n,6));color:var(--tinta,#fff);text-shadow:0 1px 8px rgba(0,0,0,.55)}
+.kd__nama[style*="--tinta"]{text-shadow:0 0 6px rgba(255,255,255,.9),0 0 16px rgba(255,255,255,.85)}
+.kd__nama[style*="--tinta"]::before{content:"";position:absolute;z-index:-1;inset:-12% -2%;background:radial-gradient(closest-side,rgba(255,255,255,.86),rgba(255,255,255,.5) 55%,rgba(255,255,255,0))}
+.kd__nama b{font-weight:inherit;white-space:nowrap}
+.kd__nama i{font-style:normal;font-size:.6em;line-height:1.15;opacity:.8}
+.kd__kaki{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 8px;padding:16px 4px 0;text-align:center;font-size:17px;line-height:1.3}
+.kd__kaki b{font-weight:650;letter-spacing:-.01em}
+.kd__kaki em{font-style:normal;font-size:15px;color:var(--muted)}
+@media (hover:hover){.kd:hover .kd__gbr{box-shadow:0 0 0 5px #fff,0 0 0 6px var(--pink),0 34px 50px -26px rgba(120,60,85,.62)}.kd:hover .kd__gbr>img{scale:1.04}}
+.kd:active .kd__gbr{scale:.98}
+@media (min-width:760px){.untaian{--sela:26px;grid-template-columns:repeat(4,1fr);row-gap:44px}}
+
+@media (prefers-reduced-motion:reduce){.bunga img{transform:translateX(-95%)!important}}
