@@ -35,6 +35,7 @@
     pg.textContent = n.g || 'Bima';
     $('#t-b').textContent = n.b || 'Laras'; $('#t-g').textContent = n.g || 'Bima';
     if (window.NAWALA_TAMAN) NAWALA_TAMAN.nama(n.b + n.g);          /* one flower per letter on both arches */
+    if (window.NAWALA_PESTA) NAWALA_PESTA.nama(n.b, n.g);           /* the welcome sign */
     if (window.NAWALA_GANTUNG) NAWALA_GANTUNG.nama(n.b, n.g);       /* and their names on every card */
     names.style.fontSize = ''; [pb, pg].forEach(function (n) { n.style.cssText = 'white-space:nowrap;max-width:none'; });
     var k = names.clientWidth / Math.max(pb.offsetWidth, pg.offsetWidth, 1);   /* a long name gets smaller, never breaks */

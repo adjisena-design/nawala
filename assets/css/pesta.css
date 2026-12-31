@@ -1,0 +1,114 @@
+/* The wedding venue (31 Dec 2026): where each piece stands. Pairs with assets/js/pesta.js. Loaded after taman.css.
+   Pieces that share a row with words are laid out in that row (.meja), so they cannot meet them at any width. */
+.hias{position:absolute;z-index:0;aspect-ratio:var(--r,1);pointer-events:none;transform-origin:50% 100%;opacity:0;transform:translateY(10px) scale(.97);transition:opacity .9s var(--ease-expo),transform 1.3s var(--ease-expo)}
+.hias.is-ada{opacity:1;transform:none}
+.hias>img{display:block;width:100%;height:100%}
+.hias>canvas{position:absolute;left:-4%;top:0;width:108%;height:100%}
+.hias.is-angin>img{visibility:hidden}
+.hias[data-balik]>img,.hias[data-balik]>canvas{scale:-1 1}
+.hias[data-ayun],.hias[data-angin="gantung"],.hias--tirai{transform-origin:50% 0;transform:none}
+.hias--awan:not(.is-ada){transform:scaleY(.5)}
+.hias--tirai:not(.is-ada){transform:scaleX(1.35)}
+/* phones and tablets: no shader, a slow lean instead */
+.hias[data-angin]:not(.is-angin)>img{transform-origin:50% 0;animation:angin 7s ease-in-out infinite alternate;animation-play-state:paused}
+.hias[data-angin="rumput"]:not(.is-angin)>img{transform-origin:50% 100%}
+.hias[data-angin].is-hidup>img{animation-play-state:running!important}
+@keyframes angin{from{transform:skewX(-1deg)}to{transform:skewX(1.1deg)}}
+
+/* ---------- a flame: its foot stands on the wick ---------- */
+.nyala{position:absolute;aspect-ratio:.42;translate:-50% -88%;transform-origin:50% 88%;transition:rotate .45s cubic-bezier(.3,1.6,.5,1)}
+.nyala::before{content:"";position:absolute;left:50%;top:58%;width:900%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,186,92,.5),rgba(255,204,130,.2) 42%,rgba(255,214,150,0));opacity:0;scale:.5;transition:opacity .9s,scale .9s}
+.nyala b{position:absolute;inset:0;border-radius:50% 50% 50% 50%/74% 74% 26% 26%;background:radial-gradient(60% 46% at 50% 66%,#FFFBEA 0 34%,#FFE48F 62%,rgba(255,176,56,.95) 84%,rgba(255,140,40,.85));box-shadow:0 0 6px 1px rgba(255,170,60,.55);transform-origin:50% 96%;opacity:0;transform:scale(.2);transition:opacity .3s,transform .7s cubic-bezier(.3,1.7,.5,1)}
+.is-nyala>.nyala:not(.mati) b{opacity:1;transform:none;transition-delay:var(--t)}
+.is-nyala>.nyala:not(.mati)::before{opacity:1;scale:1;transition-delay:var(--t)}
+.is-nyala>.nyala:not(.mati) b{animation:api var(--c) ease-in-out calc(var(--t) + .75s) infinite alternate;animation-play-state:paused}
+.is-nyala.is-hidup>.nyala b{animation-play-state:running}
+@keyframes api{0%{transform:none}22%{transform:scale(.94,1.07) skewX(3deg)}47%{transform:scale(1.04,.93) skewX(-2deg)}70%{transform:scale(.96,1.1) skewX(-3deg)}100%{transform:scale(1.02,.97) skewX(2deg)}}
+.asap{position:absolute;left:50%;top:20%;width:7px;height:34px;margin-left:-3px;border-radius:50%;background:linear-gradient(rgba(120,110,112,0),rgba(120,110,112,.5));transform-origin:50% 100%;animation:asap 1.7s ease-out both}
+@keyframes asap{from{opacity:.9;transform:scale(.5,.3)}to{opacity:0;transform:translateY(-34px) scale(1.7,1.5) skewX(14deg)}}
+
+/* phones: every third flame flickers, the rest stand still; the string lights only glow */
+@media (max-width:899px){.is-nyala>.nyala:not(:nth-child(3n)):not(.mati) b{animation:none}.is-nyala.is-hidup>.bola:not(.mati) b{animation:none!important}}
+
+/* ---------- string lights ---------- */
+.hias[data-hias=bola]{position:relative;aspect-ratio:auto;opacity:1;transform:none;left:calc(50% - 50vw);width:100vw;height:clamp(96px,11vw,150px)}
+.hias svg{position:absolute;inset:0;overflow:visible;fill:none;stroke:#8B7A6C;stroke-width:1.4}
+.bola{position:absolute;width:20px;height:31px;margin-left:-10px;transform-origin:50% 0;transition:rotate .8s cubic-bezier(.3,1.7,.5,1)}
+.bola.jauh{scale:.74;opacity:.85}
+.bola::before{content:"";position:absolute;left:50%;top:0;width:8px;height:9px;margin-left:-4px;border-radius:2px 2px 3px 3px;background:linear-gradient(90deg,#7A6147,#C5A376 45%,#7A6147)}
+.bola::after{content:"";position:absolute;inset:8px 0 0;border-radius:46% 46% 50% 50%/40% 40% 60% 60%;background:radial-gradient(40% 34% at 34% 34%,rgba(255,255,255,.95),rgba(255,255,255,0)),rgba(240,232,222,.7);box-shadow:inset 0 0 0 1px rgba(160,135,110,.45)}
+.bola b{position:absolute;z-index:1;left:50%;top:62%;width:78px;height:78px;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,#FFF6D8 0 9%,rgba(255,214,120,.95) 17%,rgba(255,190,90,.42) 30%,rgba(255,205,130,.16) 58%,rgba(255,214,150,0));opacity:0;transition:opacity .5s}
+.is-nyala>.bola:not(.mati) b{opacity:1;transition-delay:var(--t)}
+.is-nyala.is-hidup>.bola:not(.mati) b{animation:pijar var(--c) ease-in-out calc(var(--t) + .6s) infinite alternate}
+@keyframes pijar{from{opacity:1}to{opacity:.78}}
+
+/* ---------- 1. hero: a floral ceiling, a chandelier under it, silk at the side ---------- */
+.hero--film>.hias{position:absolute}
+.hero--film>.hias--awan{z-index:1;top:-2px;right:-7vw;width:min(84vw,420px)}
+.hero--film>.hias--lampu{z-index:1;top:-34px;left:2vw;height:min(30svh,250px)}
+.hero--film>.hias--tirai{display:none}
+.hero--film .film__jeda{top:auto;bottom:auto;top:min(calc(35svh - 60px),calc(74vw - 60px))}
+@media (min-width:600px) and (max-width:899px){.hero--film>.hias--awan{width:62vw}.hero--film>.hias--lampu{height:32svh;left:6vw}}
+@media (min-width:900px){
+  .hero--film>.hias--awan{width:49vw;right:-3vw}
+  .hero--film>.hias--tirai{display:block;z-index:1;top:-2px;right:-1px;height:calc(100% + 2px)}
+  .hero--film>.hias--lampu{z-index:1;left:auto;right:calc(50% - min(19vw,330px));top:-24px;height:min(52%,25vw);transition:opacity .7s var(--ease-expo),translate 1.2s var(--ease-expo)}
+  .hero--film.is-nama>.hias--lampu{translate:0 -106%;opacity:0}
+  .hero--film .film__jeda{top:auto;bottom:40px}
+}
+
+/* ---------- 2. the way in: welcome sign, column, chairs ---------- */
+.babak{position:relative;left:calc(50% - 50vw);width:100vw;height:clamp(290px,33vw,450px);margin-bottom:-1px;overflow:clip;overflow-clip-margin:120px}
+.babak::after{content:"";position:absolute;z-index:-1;left:4%;right:4%;bottom:-26px;height:60px;border-radius:50%;background:radial-gradient(closest-side,rgba(120,90,80,.17),rgba(120,90,80,0))}
+.babak>.hias{bottom:0}
+.babak .hias--pilar{height:100%;left:max(-34px,calc(50% - 610px))}
+.babak .hias--papan{height:91%;left:50%;translate:-50% 0;z-index:2}
+.babak .hias--kursi{height:54%;left:calc(50% + min(15vw,190px));display:none}
+.babak .hias--kandil{height:56%;right:max(-16px,calc(50% - 530px));z-index:1}
+.papan__kata{position:absolute;z-index:1;left:17%;right:3%;top:19%;height:40%;display:grid;align-content:center;justify-items:center;gap:.1em;text-align:center;font-family:"Fraunces",serif;color:#6B4A3E;line-height:1.08;container-type:inline-size}
+.papan__kata small{font-family:"Jakarta",sans-serif;font-size:max(12px,8cqw);line-height:1.3;color:#8A6F62;max-width:12em;margin-bottom:.5em}
+.papan__kata b{font-weight:500;white-space:nowrap;font-size:min(19cqw,158cqw/var(--n,6));letter-spacing:-.01em}
+.papan__kata i{font-style:normal;font-size:10cqw;color:var(--seal)}
+@media (max-width:599px){.papan__kata small{display:none}.babak .hias--kandil{height:50%}}
+@media (min-width:760px){.babak .hias--kursi{display:block}.babak .hias--papan{left:36%}.babak .hias--kursi{left:47%}}
+@media (min-width:1100px){.babak .hias--papan{left:calc(50% - 190px)}.babak .hias--kursi{left:calc(50% - 40px)}}
+
+/* ---------- a row where words and a setting stand side by side ---------- */
+.baris{display:grid;grid-template-columns:minmax(0,1fr);align-items:end}
+.meja{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,2vw,26px);height:clamp(200px,52vw,250px);margin-top:26px}
+.meja .hias{position:relative;flex:none;height:var(--h,100%)}
+.meja::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:-13px;height:26px;border-radius:50%;background:radial-gradient(closest-side,rgba(120,90,80,.22),rgba(120,90,80,0))}
+.baris+*{margin-top:0!important}
+@media (min-width:760px){.baris{grid-template-columns:minmax(0,1fr) auto;column-gap:32px}.meja{height:clamp(210px,20vw,290px);margin-top:0;justify-content:flex-end;padding-right:clamp(0px,3vw,40px)}.baris>.duo{padding-bottom:36px}}
+
+/* ---------- 4. three steps, three candles, one lit per step ---------- */
+.steps .hias{position:absolute;bottom:0;height:var(--h)}
+.steps li:nth-child(1) .hias{--h:96px;right:clamp(30px,6vw,84px)}
+.steps li:nth-child(2) .hias{--h:116px;right:clamp(18px,4vw,56px)}
+.steps li:nth-child(3) .hias{--h:142px;right:clamp(6px,2vw,28px)}
+@media (min-width:760px){.steps li{min-height:128px;align-content:center}.steps li:nth-child(1) .hias{--h:112px}.steps li:nth-child(2) .hias{--h:138px}.steps li:nth-child(3) .hias{--h:172px}}
+
+/* ---------- 4b. string lights over the films ---------- */
+.caranya>.hias[data-hias=bola]{grid-column:1/-1;justify-self:start;margin-bottom:-6px}
+.caranya{padding-top:clamp(56px,9vh,96px)}
+
+/* ---------- 7. questions: a candle lights with each answer ---------- */
+.panel-num.lilin{position:relative;width:34px;height:58px;margin:-12px 0}
+.panel-num.lilin .hias{position:absolute;left:0;bottom:0;height:100%}
+.panel[data-open] .nyala b{opacity:1;transform:none;animation:api 1.4s ease-in-out .6s infinite alternate}
+.panel[data-open] .nyala::before{opacity:1;scale:1}
+
+/* ---------- closing: the altar. Silk on both sides, the arch of their letters, candles in the grass ---------- */
+.tutup{max-width:none!important;border:0;min-height:clamp(620px,96svh,820px);padding-bottom:clamp(190px,30vw,330px);left:calc(50% - 50vw);width:100vw;margin-top:clamp(56px,9vh,110px)}
+.tutup .tmn--gapura{inset:auto;top:0;left:50%;translate:-50% 0;width:min(100vw - 8px,720px);height:calc(100% - clamp(56px,9vw,110px))}
+.tutup>.hias{position:absolute;z-index:0}
+.tutup>.hias--tirai{top:0;height:min(96%,62vw)}
+.tutup>.hias--tirai.kiri{left:-14px}.tutup>.hias--tirai.kanan{right:-14px}
+@media (max-width:899px){.tutup{min-height:clamp(620px,92vw,820px)}.tutup>.hias--tirai{height:min(80%,96vw + 130px)}.tutup>.hias--tirai.kiri{left:-96px}.tutup>.hias--tirai.kanan{right:-96px}}
+.tutup>.hias--altar{z-index:2;bottom:0;left:50%;translate:-50% 0;width:min(calc(100vw + 60px),1060px)}
+/* the picture ends at its own edges: they melt away */
+.hias--altar{-webkit-mask:linear-gradient(#000 86%,transparent),linear-gradient(90deg,transparent,#000 7% 93%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(#000 86%,transparent) intersect,linear-gradient(90deg,transparent,#000 7% 93%,transparent)}
+/* the altar is the last setting; the footer under it stays plain */
+.foot--polos{margin-top:0;padding-bottom:calc(40px + env(safe-area-inset-bottom));border-top:0}
+
+@media (prefers-reduced-motion:reduce){.hias,.hias *{animation:none!important;transition:none!important}}

@@ -242,7 +242,7 @@
     if (calm || !pics.atlas || !pics.atlas.im) return;
     if (!box) { box = d.createElement('div'); box.className = 'kelopak'; box.setAttribute('aria-hidden', 'true'); d.body.appendChild(box); }
     for (var i = 0; i < n && box.children.length < (small ? 14 : 26); i++) (function () {
-      var e = d.createElement('i'), s = D.at['p' + (1 + Math.floor(Math.random() * 3))], z = 13 + Math.random() * 12, k = z / s[3], A = pics.atlas.im, X = x + (Math.random() - .5) * (wide || 20), dx = (Math.random() - .5) * 190, fall = 170 + Math.random() * 260;
+      var e = d.createElement('i'), s = D.at['p' + (1 + Math.floor(Math.random() * 3))], z = 13 + Math.random() * 12, k = z / s[3], A = pics.atlas.im, X = x + (Math.random() - .5) * (wide || 20), dx = (Math.random() - .5) * (wide ? 60 : 190), fall = 170 + Math.random() * 260;
       e.style.cssText = 'width:' + (s[2] * k).toFixed(1) + 'px;height:' + z.toFixed(1) + 'px;background:url(' + A.src + ') ' + (-s[0] * k).toFixed(1) + 'px ' + (-s[1] * k).toFixed(1) + 'px/' + (A.width * k).toFixed(1) + 'px auto';
       box.appendChild(e);
       e.animate([{ transform: 'translate(' + X + 'px,' + y + 'px) rotate(0) scale(.3)', opacity: 0 }, { transform: 'translate(' + (X + dx * .4) + 'px,' + (y - (wide ? -30 : 34)) + 'px) rotate(' + dx + 'deg) scale(1)', opacity: 1, offset: .16 }, { transform: 'translate(' + (X + dx) + 'px,' + (y + fall * .6) + 'px) rotate(' + dx * 3 + 'deg) rotateX(150deg)', opacity: 1, offset: .7 }, { transform: 'translate(' + (X + dx * .7) + 'px,' + (y + fall) + 'px) rotate(' + dx * 4 + 'deg) rotateX(260deg)', opacity: 0 }], { duration: 2300 + Math.random() * 1700, easing: 'cubic-bezier(.3,.2,.5,1)', fill: 'both' }).onfinish = function () { e.remove(); };
@@ -303,7 +303,7 @@
   /* [data-hujan]: a petal now and then, only while that box is on screen */
   Array.prototype.forEach.call(d.querySelectorAll('[data-hujan]'), function (el) {
     var on = false; if (calm) return; new IntersectionObserver(function (e) { on = e[0].isIntersecting; }, { threshold: .4 }).observe(el);
-    setInterval(function () { if (on && !d.hidden) { var r = el.getBoundingClientRect(); petals(r.left + r.width * (.15 + Math.random() * .7), r.top + 40, 1, 30); } }, 900);
+    setInterval(function () { if (on && !d.hidden) { var r = el.getBoundingClientRect(); petals(r.left + r.width * (.04 + Math.random() * .16 + (Math.random() < .5 ? .76 : 0))   /* down the sides, never over the words */, r.top + 40, 1, 30); } }, 900);
   });
   window.NAWALA_TAMAN = {
     add: add, petals: petals,

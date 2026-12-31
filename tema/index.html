@@ -19,8 +19,9 @@ try{var l=q.get('lang')||localStorage.getItem('nawala-lang');if(l==='en')d.lang=
 window.NAWALA_BASE='../';})();
 </script>
 <link rel="stylesheet" href="../assets/css/beranda.css?v=8">
-<link rel="stylesheet" href="../assets/css/taman.css?v=1">
-<link rel="stylesheet" href="../assets/css/tema.css?v=20261231a">
+<link rel="stylesheet" href="../assets/css/taman.css?v=2">
+<link rel="stylesheet" href="../assets/css/pesta.css?v=1">
+<link rel="stylesheet" href="../assets/css/tema.css?v=20261231b">
 </head>
 <body>
 
@@ -36,7 +37,10 @@ window.NAWALA_BASE='../';})();
 <main>
 <section class="panggung" id="panggung">
   <div class="rona" aria-hidden="true"><i></i><i></i></div>
-  <div class="tmn tmn--tirai" data-taman="tirai" data-tengah=".02"></div>
+  <div class="hias" data-hias="awan" data-angin="gantung"></div>
+  <div class="hias" data-hias="lampu" data-ayun></div>
+  <div class="hias" data-hias="pilar"></div>
+  <div class="hias" data-hias="lentera"></div>
   <h1><span data-en="Pick a design.">Pilih desain.</span> <span class="soft" data-en="It opens with your names.">Langsung dengan nama kalian.</span></h1>
   <form class="berdua" id="berdua" autocomplete="off">
     <label><span class="sr" data-en="Bride's name">Nama mempelai wanita</span><input id="f-b" maxlength="24" enterkeyhint="next" placeholder="Laras"></label>
@@ -57,9 +61,7 @@ window.NAWALA_BASE='../';})();
 </section>
 
 <section class="semua" id="semua">
-  <div class="tmn tmn--sulur kiri" data-taman="sulur" data-sisi="kiri" data-benih="31"></div>
-  <div class="tmn tmn--sulur kanan" data-taman="sulur" data-sisi="kanan" data-benih="58"></div>
-  <h2 class="duo"><span data-en="All designs.">Semua desain.</span></h2>
+  <div class="baris"><h2 class="duo"><span data-en="All designs.">Semua desain.</span></h2><div class="meja" aria-hidden="true"><div class="hias" data-hias="gelas" style="--h:84%"></div><div class="hias" data-hias="kue"></div></div></div>
   <div class="pilah">
     <div class="jenis" role="group" aria-label="Jenis undangan" data-en-label="Kind of invitation" id="jenis">
       <button type="button" data-j="" data-en="All">Semua</button>
@@ -90,7 +92,7 @@ window.NAWALA_BASE='../';})();
 </main>
 
 <footer class="foot">
-  <div class="tmn tmn--padang" data-taman="padang" data-curam="1.1"></div>
+  <div class="hias" data-hias="altar" data-angin="rumput"></div>
   <div class="foot__brand"><a class="mark" href="../"><img src="../assets/img/icon-64.png" width="28" height="28" alt=""><span>Nawala</span></a></div>
   <nav class="foot__links" aria-label="Lainnya" data-en-label="More">
     <a href="../" data-en="Home">Halaman utama</a>
@@ -107,8 +109,10 @@ window.NAWALA_BASE='../';})();
 <script src="../assets/js/tema-tags.js?v=20261128b"></script>
 <script src="../assets/js/pilihan.js?v=2"></script>
 <script src="../undangan/kartu-data.js?v=20261228b"></script>
+<script src="../assets/js/pesta-data.js?v=1"></script>
+<script src="../assets/js/pesta.js?v=1"></script>
 <script src="../assets/js/taman-data.js?v=1"></script>
-<script src="../assets/js/taman.js?v=1"></script>
+<script src="../assets/js/taman.js?v=2"></script>
 <script src="../assets/js/kartu.js?v=1"></script>
 <script src="../assets/js/tema.js?v=20261231a"></script>
 </body>

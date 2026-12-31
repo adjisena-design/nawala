@@ -19,7 +19,8 @@
 try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('nawala-lang');if(l==='en')d.lang='en'}catch(e){}})();
 </script>
 <link rel="stylesheet" href="assets/css/beranda.css?v=8">
-<link rel="stylesheet" href="assets/css/taman.css?v=1">
+<link rel="stylesheet" href="assets/css/taman.css?v=2">
+<link rel="stylesheet" href="assets/css/pesta.css?v=1">
 </head>
 <body>
 
@@ -41,7 +42,9 @@ try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem
     <picture><source media="(min-width:900px)" srcset="assets/img/hero-film.webp"><img src="assets/img/hero-film-hp.webp" width="640" height="720" alt="" decoding="async" fetchpriority="high"></picture>
     <video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" data-lebar="assets/video/hero.mp4?v=1" data-hp="assets/video/hero-hp.mp4?v=1"></video>
   </div>
-  <div class="tmn tmn--tirai" data-taman="tirai" data-sisi="kanan"></div>
+  <div class="hias" data-hias="tirai" data-balik data-angin="kain"></div>
+  <div class="hias" data-hias="awan" data-angin="gantung"></div>
+  <div class="hias" data-hias="lampu" data-ayun></div>
   <div class="hero__copy">
     <h1 class="duo">
       <span data-reveal="lines" data-trigger="load" data-en="A digital wedding invitation">Undangan pernikahan digital</span>
@@ -77,7 +80,13 @@ try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem
 
 <!-- 2. Three facts: why this one -->
 <section class="facts" aria-label="Tiga hal">
-  <div class="tmn tmn--padang" data-taman="padang" data-curam="4"></div>
+  <!-- the way in: column, welcome sign with their names, the first row of chairs -->
+  <div class="babak" aria-hidden="true">
+    <div class="hias" data-hias="pilar"></div>
+    <div class="hias" data-hias="papan"><span class="papan__kata" data-nama-papan><small data-en="Welcome to the wedding of">Selamat datang di pernikahan</small><b>Laras</b><i>&amp;</i><b>Bima</b></span></div>
+    <div class="hias" data-hias="kursi"></div>
+    <div class="hias" data-hias="kandil"></div>
+  </div>
   <ul class="tiles3">
     <li data-reveal="blur"><b data-en="Every guest is greeted by name.">Setiap tamu disapa dengan namanya.</b><span data-en="Each link opens with the name of the person you sent it to.">Setiap tautan terbuka dengan nama orang yang kalian kirimi.</span></li>
     <li data-reveal="blur" data-delay="1"><b data-en="Opens smoothly on any phone.">Dibuka lancar di HP apa pun.</b><span data-en="Built light, so guests are not left waiting.">Dibuat ringan, supaya tamu tidak menunggu.</span></li>
@@ -87,9 +96,6 @@ try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem
 
 <!-- 3. Designs: can I see one -->
 <section class="sec" id="desain">
-  <div class="tmn tmn--sudut" data-taman="rumpun" data-benih="47"></div>
-  <div class="tmn tmn--sulur kiri" data-taman="sulur" data-sisi="kiri"></div>
-  <div class="tmn tmn--sulur kanan" data-taman="sulur" data-sisi="kanan"></div>
   <h2 class="duo"><span data-reveal="lines" data-en="Pick the one">Pilih yang paling</span><span class="soft" data-reveal="lines" data-delay=".12" data-en="that is most you.">kalian.</span></h2>
   <p class="sec__lede" data-reveal="blur" data-en="They already carry your names. Tap one to see it running.">Nama kalian sudah tertulis di semuanya. Ketuk satu untuk melihatnya berjalan.</p>
   <ul class="untaian" id="grid">
@@ -111,21 +117,18 @@ try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem
 
 <!-- 4. How it works: what do I do now -->
 <section class="sec" id="cara">
-  <div class="tmn tmn--sudut" data-taman="rumpun" data-benih="54"></div>
   <h2 class="duo"><span data-reveal="lines" data-en="Three steps.">Tiga langkah.</span><span class="soft" data-reveal="lines" data-delay=".12" data-en="We handle the rest.">Sisanya urusan kami.</span></h2>
   <ol class="steps">
-    <li data-reveal="blur"><i>01</i><b data-en="Pick a design and try it with your names.">Pilih desain dan coba dengan nama kalian.</b><span data-en="Free, with no sign-up.">Gratis, tanpa mendaftar.</span><span class="bunga" aria-hidden="true"><img src="assets/img/taman/rose.webp?v=1" width="4000" height="200" alt="" loading="lazy" decoding="async"></span></li>
-    <li data-reveal="blur" data-delay="1"><i>02</i><b data-en="Send your details and photos on WhatsApp.">Kirim data dan foto lewat WhatsApp.</b><span data-en="Once. We put everything in.">Cukup sekali. Kami yang memasukkan semuanya.</span><span class="bunga" aria-hidden="true"><img src="assets/img/taman/rose.webp?v=1" width="4000" height="200" alt="" loading="lazy" decoding="async"></span></li>
-    <li data-reveal="blur" data-delay="2"><i>03</i><b data-en="We build it, you check it, then send it to your guests.">Kami kerjakan, kalian periksa, lalu kirim ke tamu.</b><span data-en="Nothing goes out before you approve it.">Tidak ada yang terkirim sebelum kalian setuju.</span><span class="bunga" aria-hidden="true"><img src="assets/img/taman/rose.webp?v=1" width="4000" height="200" alt="" loading="lazy" decoding="async"></span></li>
+    <li data-reveal="blur"><i>01</i><b data-en="Pick a design and try it with your names.">Pilih desain dan coba dengan nama kalian.</b><span data-en="Free, with no sign-up.">Gratis, tanpa mendaftar.</span><span class="hias" data-hias="lilin1"></span></li>
+    <li data-reveal="blur" data-delay="1"><i>02</i><b data-en="Send your details and photos on WhatsApp.">Kirim data dan foto lewat WhatsApp.</b><span data-en="Once. We put everything in.">Cukup sekali. Kami yang memasukkan semuanya.</span><span class="hias" data-hias="lilin2"></span></li>
+    <li data-reveal="blur" data-delay="2"><i>03</i><b data-en="We build it, you check it, then send it to your guests.">Kami kerjakan, kalian periksa, lalu kirim ke tamu.</b><span data-en="Nothing goes out before you approve it.">Tidak ada yang terkirim sebelum kalian setuju.</span><span class="hias" data-hias="lilin3"></span></li>
   </ol>
 </section>
 
 <!-- 4b. See how: one short film per service. A new film is one more <li>; its files are assets/video/caranya-<name>.mp4,
      assets/img/caranya-<name>.webp and assets/teks/caranya-<name>-{id,en}.vtt. Nothing but the poster loads before a tap. -->
 <section class="sec caranya" id="caranya">
-  <div class="tmn tmn--sudut" data-taman="rumpun" data-benih="61"></div>
-  <div class="tmn tmn--sulur kiri" data-taman="sulur" data-sisi="kiri"></div>
-  <div class="tmn tmn--sulur kanan" data-taman="sulur" data-sisi="kanan"></div>
+  <div class="hias" data-hias="bola"></div>
   <div class="caranya__kata">
     <h2 class="duo"><span data-reveal="lines" data-en="See how">Lihat caranya</span><span class="soft" data-reveal="lines" data-delay=".12" data-en="it works.">dulu.</span></h2>
     <p class="sec__lede" data-reveal="blur" data-en="Four short films: trying your invitation, ordering it, sending it to your guests, and gathering their photos.">Empat film pendek: mencoba undangan, memesannya, mengirimnya ke tamu, lalu mengumpulkan foto dari tamu.</p>
@@ -161,10 +164,11 @@ try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem
 
 <!-- 5. Price: how much -->
 <section class="sec" id="harga">
-  <h2 class="duo"><span data-reveal="lines" data-en="Price.">Harga.</span><span class="soft" data-reveal="lines" data-delay=".12" data-en="No asterisks.">Tanpa tanda bintang.</span></h2>
+  <!-- the reception table: the price cards are the table it stands on -->
+  <div class="baris"><h2 class="duo"><span data-reveal="lines" data-en="Price.">Harga.</span><span class="soft" data-reveal="lines" data-delay=".12" data-en="No asterisks.">Tanpa tanda bintang.</span></h2><div class="meja" aria-hidden="true"><div class="hias" data-hias="kandil" style="--h:92%"></div><div class="hias" data-hias="kue"></div><div class="hias" data-hias="gelas" style="--h:78%"></div></div></div>
   <ul class="harga harga--2">
-    <li data-reveal="blur"><div class="tmn tmn--jepit" data-taman="rumpun" data-benih="12" data-warna="orch dahl rose dahl orch"></div><b>Klasik</b><strong>Rp449rb</strong><span data-en="A ready design, filled with your names, photos and events. Pick any Klasik design. Ready in 3 working days.">Desain siap pakai yang kami isi dengan nama, foto, dan acara kalian. Bebas pilih desain Klasik mana pun. Jadi dalam 3 hari kerja.</span><a class="pill" href="tema/?jenis=klasik" data-en="See Klasik designs">Lihat desain Klasik</a></li>
-    <li data-reveal="blur" data-delay="1"><div class="tmn tmn--jepit" data-taman="rumpun" data-benih="29"></div><b>Kustom</b><strong>Rp799rb <small data-en="launch price">harga peluncuran</small></strong><span data-en="Designed for the two of you, and worked on by Nawala's founder in person. Start from your own story, or from one of our Dunia designs that we reshape until it feels like yours.">Dirancang khusus untuk kalian dan dikerjakan langsung oleh pendiri Nawala. Mulai dari cerita kalian sendiri, atau dari salah satu desain Dunia yang kami ubah sampai terasa milik kalian.</span><em class="harga__batas" data-en="Only 10 couples a month.">Hanya 10 pasangan setiap bulan.</em><span class="harga__aksi"><a class="pill" data-wa="Halo Nawala, kami ingin memesan Undangan Kustom (Rp799rb)." href="https://wa.me/6281379211628" target="_blank" rel="noopener" data-en="Order Kustom">Pesan Kustom</a><a class="pill" href="tema/?jenis=dunia" data-en="See Dunia designs">Lihat desain Dunia</a></span></li>
+    <li data-reveal="blur"><b>Klasik</b><strong>Rp449rb</strong><span data-en="A ready design, filled with your names, photos and events. Pick any Klasik design. Ready in 3 working days.">Desain siap pakai yang kami isi dengan nama, foto, dan acara kalian. Bebas pilih desain Klasik mana pun. Jadi dalam 3 hari kerja.</span><a class="pill" href="tema/?jenis=klasik" data-en="See Klasik designs">Lihat desain Klasik</a></li>
+    <li data-reveal="blur" data-delay="1"><b>Kustom</b><strong>Rp799rb <small data-en="launch price">harga peluncuran</small></strong><span data-en="Designed for the two of you, and worked on by Nawala's founder in person. Start from your own story, or from one of our Dunia designs that we reshape until it feels like yours.">Dirancang khusus untuk kalian dan dikerjakan langsung oleh pendiri Nawala. Mulai dari cerita kalian sendiri, atau dari salah satu desain Dunia yang kami ubah sampai terasa milik kalian.</span><em class="harga__batas" data-en="Only 10 couples a month.">Hanya 10 pasangan setiap bulan.</em><span class="harga__aksi"><a class="pill" data-wa="Halo Nawala, kami ingin memesan Undangan Kustom (Rp799rb)." href="https://wa.me/6281379211628" target="_blank" rel="noopener" data-en="Order Kustom">Pesan Kustom</a><a class="pill" href="tema/?jenis=dunia" data-en="See Dunia designs">Lihat desain Dunia</a></span></li>
   </ul>
   <p class="harga__isi" data-reveal="blur" data-en="Every invitation includes: each guest greeted by name, RSVP and wishes in one list, gallery, map, music, digital envelope, a link that stays active, and two rounds of revision before it goes live. Paid in full before we start, by bank transfer.">Semua undangan sudah termasuk: sapaan nama untuk setiap tamu, konfirmasi hadir dan ucapan dalam satu daftar, galeri, peta, musik, amplop digital, tautan yang tetap aktif, dan dua kali revisi sebelum tayang. Dibayar penuh sebelum dikerjakan, lewat transfer bank.</p>
   <p class="harga__lain" data-reveal="blur"><span data-en="Extra: a guest camera, from Rp149k for 50 guests.">Tambahan: kamera tamu, mulai Rp149rb untuk 50 tamu.</span> <a href="kamera/atur.html?demo=1" data-en="Try the camera">Coba kameranya</a></p>
@@ -180,35 +184,35 @@ try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem
 
 <!-- 7. Close: five questions, then the names box again -->
 <section class="sec" id="tanya">
-  <div class="tmn tmn--sudut" data-taman="rumpun" data-benih="68"></div>
-  <div class="tmn tmn--sulur kiri" data-taman="sulur" data-sisi="kiri"></div>
-  <div class="tmn tmn--sulur kanan" data-taman="sulur" data-sisi="kanan"></div>
-  <h2 class="duo"><span data-reveal="lines" data-en="Five questions">Lima pertanyaan</span><span class="soft" data-reveal="lines" data-delay=".12" data-en="couples ask most.">yang paling sering ditanya.</span></h2>
+  <div class="baris"><h2 class="duo"><span data-reveal="lines" data-en="Five questions">Lima pertanyaan</span><span class="soft" data-reveal="lines" data-delay=".12" data-en="couples ask most.">yang paling sering ditanya.</span></h2><div class="meja" aria-hidden="true"><div class="hias" data-hias="lentera"></div></div></div>
   <div class="stack" data-single>
     <div class="panel" data-panel>
-      <h3 class="panel-head"><button class="panel-toggle" aria-expanded="false"><span class="panel-num bunga" aria-hidden="true"><img src="assets/img/taman/rose.webp?v=1" width="4000" height="200" alt="" loading="lazy" decoding="async"></span><span class="panel-title" data-en="How long does it take?">Berapa lama pengerjaannya?</span><span class="panel-icon" aria-hidden="true"></span></button></h3>
+      <h3 class="panel-head"><button class="panel-toggle" aria-expanded="false"><span class="panel-num lilin" aria-hidden="true"><span class="hias" data-hias="gelas-lilin" data-nyala="tangan"></span></span><span class="panel-title" data-en="How long does it take?">Berapa lama pengerjaannya?</span><span class="panel-icon" aria-hidden="true"></span></button></h3>
       <div class="panel-body"><div class="panel-inner"><p data-en="Three working days after your details and photos are complete. A Kustom invitation takes longer; we agree the date with you before we start.">Tiga hari kerja setelah data dan foto kalian lengkap. Undangan Kustom lebih lama; tanggalnya kita sepakati sebelum mulai.</p></div></div>
     </div>
     <div class="panel" data-panel>
-      <h3 class="panel-head"><button class="panel-toggle" aria-expanded="false"><span class="panel-num bunga" aria-hidden="true"><img src="assets/img/taman/rose.webp?v=1" width="4000" height="200" alt="" loading="lazy" decoding="async"></span><span class="panel-title" data-en="Can we ask for changes?">Bisa minta perubahan?</span><span class="panel-icon" aria-hidden="true"></span></button></h3>
+      <h3 class="panel-head"><button class="panel-toggle" aria-expanded="false"><span class="panel-num lilin" aria-hidden="true"><span class="hias" data-hias="gelas-lilin" data-nyala="tangan"></span></span><span class="panel-title" data-en="Can we ask for changes?">Bisa minta perubahan?</span><span class="panel-icon" aria-hidden="true"></span></button></h3>
       <div class="panel-body"><div class="panel-inner"><p data-en="Yes, two rounds before it goes live. Typos in names, dates and places are always fixed, before or after.">Bisa, dua kali sebelum tayang. Salah ketik nama, tanggal, dan tempat selalu kami perbaiki, sebelum maupun sesudahnya.</p></div></div>
     </div>
     <div class="panel" data-panel>
-      <h3 class="panel-head"><button class="panel-toggle" aria-expanded="false"><span class="panel-num bunga" aria-hidden="true"><img src="assets/img/taman/rose.webp?v=1" width="4000" height="200" alt="" loading="lazy" decoding="async"></span><span class="panel-title" data-en="Can we use our own photos and music?">Bisa pakai foto dan musik sendiri?</span><span class="panel-icon" aria-hidden="true"></span></button></h3>
+      <h3 class="panel-head"><button class="panel-toggle" aria-expanded="false"><span class="panel-num lilin" aria-hidden="true"><span class="hias" data-hias="gelas-lilin" data-nyala="tangan"></span></span><span class="panel-title" data-en="Can we use our own photos and music?">Bisa pakai foto dan musik sendiri?</span><span class="panel-icon" aria-hidden="true"></span></button></h3>
       <div class="panel-body"><div class="panel-inner"><p data-en="Yes. Send your photos on WhatsApp and tell us the song you want. The samples show a sample couple until yours go in.">Bisa. Kirim foto lewat WhatsApp dan sebutkan lagu yang kalian mau. Contoh di situs ini memakai pasangan contoh sampai foto kalian masuk.</p></div></div>
     </div>
     <div class="panel" data-panel>
-      <h3 class="panel-head"><button class="panel-toggle" aria-expanded="false"><span class="panel-num bunga" aria-hidden="true"><img src="assets/img/taman/rose.webp?v=1" width="4000" height="200" alt="" loading="lazy" decoding="async"></span><span class="panel-title" data-en="How long does the link stay active?">Tautannya aktif sampai kapan?</span><span class="panel-icon" aria-hidden="true"></span></button></h3>
+      <h3 class="panel-head"><button class="panel-toggle" aria-expanded="false"><span class="panel-num lilin" aria-hidden="true"><span class="hias" data-hias="gelas-lilin" data-nyala="tangan"></span></span><span class="panel-title" data-en="How long does the link stay active?">Tautannya aktif sampai kapan?</span><span class="panel-icon" aria-hidden="true"></span></button></h3>
       <div class="panel-body"><div class="panel-inner"><p data-en="It stays active after the wedding. Tell us if you would like it taken down.">Tetap aktif setelah hari pernikahan. Kabari kami kalau ingin diturunkan.</p></div></div>
     </div>
     <div class="panel" data-panel>
-      <h3 class="panel-head"><button class="panel-toggle" aria-expanded="false"><span class="panel-num bunga" aria-hidden="true"><img src="assets/img/taman/rose.webp?v=1" width="4000" height="200" alt="" loading="lazy" decoding="async"></span><span class="panel-title" data-en="How do we pay?">Bagaimana cara bayarnya?</span><span class="panel-icon" aria-hidden="true"></span></button></h3>
+      <h3 class="panel-head"><button class="panel-toggle" aria-expanded="false"><span class="panel-num lilin" aria-hidden="true"><span class="hias" data-hias="gelas-lilin" data-nyala="tangan"></span></span><span class="panel-title" data-en="How do we pay?">Bagaimana cara bayarnya?</span><span class="panel-icon" aria-hidden="true"></span></button></h3>
       <div class="panel-body"><div class="panel-inner"><p data-en="By bank transfer, in full, before we start. By then you have tried the design with your names. For Kustom, we agree the direction of the design with you first.">Lewat transfer bank, penuh, sebelum kami mulai. Saat itu kalian sudah mencoba desainnya dengan nama kalian. Untuk Kustom, arah desainnya kita sepakati dulu.</p></div></div>
     </div>
   </div>
 
-  <div class="tutup" data-reveal="blur" data-hujan>
+  <div class="tutup" data-hujan>
+    <div class="hias kiri" data-hias="tirai" data-angin="kain"></div>
+    <div class="hias kanan" data-hias="tirai" data-balik data-angin="kain"></div>
     <div class="tmn tmn--gapura" data-taman="gapura"></div>
+    <div class="hias" data-hias="altar" data-angin="rumput"></div>
     <p class="tutup__nama"><span id="t-b">Laras</span> &amp; <span id="t-g">Bima</span></p>
     <p class="tutup__ajak" data-en="See yours now.">Lihat punya kalian sekarang.</p>
     <a class="btn-main" href="#atas" data-fokus data-magnetic data-en="Type our names">Ketik nama kami</a>
@@ -217,8 +221,7 @@ try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem
 
 </main>
 
-<footer class="foot">
-  <div class="tmn tmn--padang" data-taman="padang" data-curam="1.1"></div>
+<footer class="foot foot--polos">
   <div class="foot__brand"><a class="mark" href="#atas"><img src="assets/img/icon-64.png" width="28" height="28" alt=""><span>Nawala</span></a><p data-en="The living letter.">Surat yang hidup.</p></div>
   <nav class="foot__links" aria-label="Lainnya">
     <a href="tema/" data-en="All designs">Semua desain</a>
@@ -235,9 +238,11 @@ try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem
 </footer>
 
 <script src="assets/js/taman-data.js?v=1"></script>
-<script src="assets/js/taman.js?v=1"></script>
+<script src="assets/js/taman.js?v=2"></script>
+<script src="assets/js/pesta-data.js?v=1"></script>
+<script src="assets/js/pesta.js?v=1"></script>
 <script src="assets/js/kartu.js?v=1"></script>
-<script src="assets/js/beranda.js?v=4"></script>
+<script src="assets/js/beranda.js?v=5"></script>
 <script src="assets/js/gerak.js?v=1"></script>
 <script src="assets/js/caranya.js?v=1" defer></script>
 </body>
