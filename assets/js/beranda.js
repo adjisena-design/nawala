@@ -33,6 +33,9 @@
     var n = read();
     pb.textContent = n.b || 'Laras';
     pg.textContent = n.g || 'Bima';
+    $('#t-b').textContent = n.b || 'Laras'; $('#t-g').textContent = n.g || 'Bima';
+    if (window.NAWALA_TAMAN) NAWALA_TAMAN.nama(n.b + n.g);          /* one flower per letter on both arches */
+    if (window.NAWALA_GANTUNG) NAWALA_GANTUNG.nama(n.b, n.g);       /* and their names on every card */
     names.style.fontSize = ''; [pb, pg].forEach(function (n) { n.style.cssText = 'white-space:nowrap;max-width:none'; });
     var k = names.clientWidth / Math.max(pb.offsetWidth, pg.offsetWidth, 1);   /* a long name gets smaller, never breaks */
     if (k < 1) names.style.fontSize = (parseFloat(getComputedStyle(names).fontSize) * k).toFixed(1) + 'px';
@@ -56,17 +59,23 @@
     var was = JSON.parse(sessionStorage.getItem('nawala-coba') || 'null');
     if (was) { if (was.b) fb.value = was.b; if (was.g) fg.value = was.g; }
   } catch (e) {}
-  paint();
-  [fb, fg].forEach(function (i) { i.addEventListener('input', function () { paint(); $('#hero').classList.toggle('is-nama', !!(fb.value.trim() || fg.value.trim())); }); });
+  var hero = $('#hero'), arch = $('#gapura'), wide = matchMedia('(min-width: 900px)');
+  function met() {   /* on wide screens the phone, and the arch around it, wait for the first letter */
+    var on = !!(fb.value.trim() || fg.value.trim()); hero.classList.toggle('is-nama', on);
+    if (window.NAWALA_TAMAN) NAWALA_TAMAN.tahan(arch, wide.matches && !on);
+  }
+  paint(); met();
+  [fb, fg].forEach(function (i) { i.addEventListener('input', function () { paint(); met(); }); });
   fb.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !fg.value) { e.preventDefault(); fg.focus(); } });
 
   /* the button opens the first design; a card opens its own. Both carry the names. */
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     keep();
-    location.href = $('.card').getAttribute('href') + (en ? '&lang=en' : '');
+    location.href = $('.kd').getAttribute('href') + (en ? '&lang=en' : '');
   });
-  $$('.card').forEach(function (a) {
+  if (window.NAWALA_GANTUNG) $$('.gantung').forEach(NAWALA_GANTUNG.lihat);
+  $$('.kd').forEach(function (a) {
     a.addEventListener('click', function () { keep(); if (en) a.href = a.getAttribute('href').replace(/&lang=en$/, '') + '&lang=en'; });
   });
   $$('[data-fokus]').forEach(function (a) {

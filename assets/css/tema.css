@@ -1,5 +1,51 @@
-/* All designs (tema/), rebuilt 26 Dec 2026 on top of beranda.css: the home page's cards, one bar to narrow them down. */
-.semua{max-width:var(--wide);margin:0 auto;padding:clamp(24px,5vh,56px) var(--pad) 0}
+/* Choosing a design (tema/), rebuilt 31 Dec 2026 on top of beranda.css and taman.css: a turning fan of designs that carry the
+   couple's own names under a flower arch, then every design hanging from jasmine, with one bar to narrow them down. */
+.panggung{position:relative;overflow:clip;display:grid;justify-items:center;padding:44px 0 10px;--kh:clamp(232px,100svh - 535px,440px);--kw:calc(var(--kh)*.6)}
+.panggung>:not(.tmn,.rona){position:relative;z-index:2}
+.panggung>.tmn--tirai{top:-20px;left:0;right:0;height:92px;z-index:1}
+.panggung h1{padding:0 var(--pad);font-size:clamp(26px,3.9vw,50px);font-weight:650;letter-spacing:-.035em;line-height:1.1;text-align:center;text-wrap:balance}
+.panggung h1 .soft{color:var(--muted)}
+.berdua{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;width:min(100% - 2*var(--pad),460px);margin-top:16px}
+.berdua i{font-family:"Fraunces",serif;font-style:normal;font-size:22px;color:var(--seal)}
+.berdua input{width:100%;min-height:50px;padding:0 14px;border:1px solid var(--glass-line);border-radius:999px;background:#fff;font:inherit;text-align:center;color:var(--ink)}
+.berdua input::placeholder{color:#75696F}
+.berdua input:focus{outline:0;border-color:var(--pink);box-shadow:0 0 0 4px rgba(244,166,192,.28)}
+
+.rona{position:absolute;inset:0;z-index:0}
+.rona i{position:absolute;left:50%;top:58%;width:max(100%,900px);height:86%;translate:-50% -50%;opacity:0;transition:opacity .9s;background:radial-gradient(closest-side,var(--c,#fff),transparent)}
+.rona i.is-on{opacity:.8}
+
+/* the fan: every card stands on the middle and is placed by script (transform only); sideways belongs to it, up and down to the page */
+.kipas{width:100%;height:calc(var(--kh) + 70px);margin-top:2px;perspective:1300px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;outline:0}
+.kipas:active{cursor:grabbing}
+.kipas:focus-visible .kipas__dek::after{content:"";position:absolute;inset:4px 14px;border-radius:20px;outline:3px solid var(--pink)}
+.kipas__dek{pointer-events:none;position:absolute;inset:0;transform-style:preserve-3d}
+.kipas .kd{pointer-events:auto;position:absolute;left:50%;top:44px;width:var(--kw);margin-left:calc(var(--kw)/-2);transform-origin:50% 50%;visibility:hidden;will-change:transform;-webkit-user-drag:none}
+.kipas .kd__gbr{border-radius:18px}
+.kipas .kd__gbr>img{-webkit-user-drag:none;pointer-events:none}
+.kipas .kd__gbr::after{content:"";position:absolute;inset:0;background:#fff;opacity:var(--v,0)}
+.kipas .tmn--gapura{left:50%;top:50%;width:calc(var(--kw) + 112px);height:calc(var(--kh) + 78px);translate:-50% -50%;z-index:3}
+.putar{position:absolute;z-index:4;top:50%;display:none;place-items:center;width:52px;height:52px;translate:0 -50%;border:1px solid var(--glass-line);border-radius:50%;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 10px 24px -14px rgba(120,60,85,.6);transition:scale .4s var(--ease-expo)}
+.putar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.putar:active{scale:.92}
+.putar--kiri{left:clamp(16px,4vw,64px)}.putar--kanan{right:clamp(16px,4vw,64px)}
+.depan{display:grid;justify-items:center;gap:12px;margin-top:8px;padding:0 var(--pad);text-align:center}
+.depan__nama b{display:block;font-size:21px;font-weight:650;letter-spacing:-.02em;line-height:1.25}
+.depan__nama span{color:var(--lede)}
+.depan__aksi{position:relative}
+.depan__aksi .simpan{position:absolute;top:50%;left:calc(100% + 10px);right:auto;translate:0 -50%}
+.suasana--bulat{justify-content:safe center;max-width:100vw;margin-top:12px!important}
+.suasana--bulat button{display:flex;align-items:center;gap:9px;padding:0 16px 0 5px}
+.suasana--bulat button:not(:has(img)){padding-left:16px}
+.suasana--bulat img{width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:50% 12%}
+@media (min-width:760px){.putar{display:grid}.kipas{height:calc(var(--kh) + 84px)}}
+@media (min-width:900px){.panggung{padding-top:clamp(44px,7vh,68px);--kh:clamp(196px,100svh - 560px,470px)}.panggung>.tmn--tirai{top:-10px;height:250px}.panggung h1{max-width:none}}
+@media (min-width:900px) and (max-height:780px){.panggung{padding-top:44px;--kh:clamp(196px,100svh - 478px,320px)}.panggung h1{font-size:40px}.berdua{margin-top:8px}.depan{margin-top:2px;gap:6px}.depan__nama b,.depan__nama span{display:inline;margin-right:8px}.panggung .suasana--bulat{margin-top:8px!important}}
+@media (hover:hover){.putar:hover{scale:1.06}}
+
+.semua{max-width:var(--wide);margin:0 auto;position:relative;padding:clamp(56px,10vh,110px) var(--pad) 0}
+.semua>:not(.tmn){position:relative;z-index:1}
+.semua>.tmn--sulur{top:60px}
 .semua .duo{font-size:clamp(32px,5vw,56px)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .top__nav a[aria-current]{color:var(--ink);font-weight:650}
@@ -19,18 +65,15 @@
 .suasana button[aria-pressed="true"]{background:var(--blush);border-color:var(--blush);color:var(--ink);font-weight:600}
 .arti{margin-top:18px;color:var(--lede)}
 
-.semua .grid{margin-top:18px}
-.kartu{position:relative}
-.kartu .card{height:100%}
-@media (max-width:519px){.semua .card__foot{flex-direction:column;gap:2px}}
-.card__gbr{position:relative;display:block;overflow:hidden}
-.simpan{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:46px;height:46px;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer}
+.semua .untaian{margin-top:22px}
+.kartu .simpan{z-index:3;top:calc((100cqw + var(--sela))*.236 + 100cqw*5/3 - 50px);right:4px}
+.simpan{position:absolute;top:6px;right:6px;padding:0;display:grid;place-items:center;width:46px;height:46px;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer}
 .simpan svg{box-sizing:content-box;width:19px;height:19px;padding:8px;border-radius:50%;background:rgba(255,255,255,.92);fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 .simpan[aria-pressed="true"] svg{fill:var(--seal);stroke:var(--seal)}
 .simpan:active{scale:.92}
-.intip{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .3s;pointer-events:none;background:#fff}
+.intip{position:absolute;z-index:2;inset:0;overflow:hidden;opacity:0;transition:opacity .3s;pointer-events:none;background:#fff}
 .intip.is-on{opacity:1}
-.card .intip img{aspect-ratio:auto;width:100%;height:auto;object-fit:initial;transform:none;transition:none}
+.kd__gbr .intip img{aspect-ratio:auto;width:100%;height:auto;object-fit:initial;transform:none;transition:none}
 .intip.is-on img{animation:intip var(--pd,8s) cubic-bezier(.45,.05,.4,1) .35s forwards}
 @keyframes intip{to{transform:translateY(var(--py,0))}}
 .lagi{display:flex;justify-content:center;margin-top:28px}
@@ -38,15 +81,15 @@
 .kosong{display:grid;justify-items:center;gap:16px;padding:56px 0;text-align:center;color:var(--lede)}
 .kosong[hidden],.pill[hidden]{display:none}
 
-.khusus{display:grid;justify-items:start;gap:12px;margin-top:clamp(56px,9vh,96px);padding:clamp(26px,5vw,44px);border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,#fff,var(--soft))}
+.khusus{background-color:#fff;display:grid;justify-items:start;gap:12px;margin-top:clamp(56px,9vh,96px);padding:clamp(26px,5vw,44px);border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,#fff,var(--soft))}
 .khusus h2{font-size:clamp(23px,3.4vw,34px);font-weight:650;letter-spacing:-.03em;line-height:1.15}
 .khusus p{max-width:52ch;color:var(--lede)}
-.khusus .pill{margin-top:6px}
+.khusus__aksi{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
 
 @media (min-width:760px){
   .pilah{grid-template-columns:auto minmax(220px,1fr)}
   .suasana{grid-column:1/-1;flex-wrap:wrap;overflow:visible}
   .jenis button{min-width:104px}
 }
-@media (min-width:760px) and (max-width:999px){.semua .grid{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:600px) and (max-width:999px){.semua .untaian{grid-template-columns:repeat(3,1fr)}}
 @media (hover:hover){.suasana button:hover,.jenis button:hover{color:var(--ink)}.suasana button:hover{border-color:#E4D5DA}}
